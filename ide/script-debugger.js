@@ -26,19 +26,26 @@
         return library;
     }
 
+    class ScriptError extends Error {
+        constructor(origin, message) {
+            super(message);
+            this.origin = origin;
+        }
+    }
+
     function bytes(hex) {
-        if (!/^(?:[a-f0-9]{2})*$/i.test(hex)) throw new Error('Expected complete hexadecimal bytes.');
+        if (!/^(?:[a-f0-9]{2})*$/i.test(hex)) throw new ScriptError('Editor', 'Expected complete hexadecimal bytes.');
         return Uint8Array.from(hex.match(/../g) || [], pair => parseInt(pair, 16));
     }
 
     function parse(sdk, input, encoding) {
-        if (input.length > 20000) throw new Error('Script input is too large.');
+        if (input.length > 20000) throw new ScriptError('Editor', 'Script input is too large.');
         if (encoding === 'hex') {
             const hex = input.replace(/\s/g, '');
             const parsed = new sdk.Script(bytes(hex), false);
-            if (!parsed.valid) throw new Error('Invalid script.');
+            if (!parsed.valid) throw new ScriptError('Knuth', 'Invalid script bytecode.');
             const ops = parsed.operations;
-            if (ops.length > maxOps) throw new Error('Maximum 256 operations.');
+            if (ops.length > maxOps) throw new ScriptError('Editor', 'Maximum 256 operations.');
             let offset = 0;
             const lines = ops.map(operation => {
                 const next = offset + operation.serializedSize * 2;
@@ -46,32 +53,19 @@
                 offset = next;
                 return line;
             });
-            if (offset !== hex.length) throw new Error('Unable to locate instruction boundaries.');
+            if (offset !== hex.length) throw new ScriptError('Knuth', 'Invalid or truncated bytecode.');
             return {parsed, ops, lines, instructionLines: ops.map((_, i) => i)};
         }
 
-        const ops = [], lines = [], instructionLines = [];
+        const mnemonics = [], lines = [], instructionLines = [];
         for (const line of input.split(/\r?\n/)) {
             const commentAt = line.indexOf('#');
             const code = commentAt < 0 ? line : line.slice(0, commentAt);
             for (const token of code.match(/\S+/g) || []) {
-                if (ops.length >= maxOps) throw new Error('Maximum 256 operations.');
-                let operation;
-                if (token.startsWith('<') && token.endsWith('>')) {
-                    operation = new sdk.Operation(bytes(token.slice(1, -1)));
-                } else if (/^OP_/i.test(token)) {
-                    const opcode = opcodeHelp.forToken(token);
-                    if (opcode?.byte === undefined) throw new Error('Unknown opcode: ' + token);
-                    const byte = opcode.byte.toString(16).padStart(2, '0');
-                    operation = sdk.Operation.fromString('0x' + byte);
-                } else {
-                    const name = token.toLowerCase();
-                    operation = sdk.Operation.fromString(name === 'false' ? '0' : name === 'true' ? '1' : name);
-                }
-                if (!operation?.isValid) throw new Error('Invalid instruction: ' + token);
+                if (mnemonics.length >= maxOps) throw new ScriptError('Editor', 'Maximum 256 operations.');
+                mnemonics.push(nativeMnemonic(sdk, token));
                 instructionLines.push(lines.length);
                 lines.push(token);
-                ops.push(operation);
             }
             if (commentAt >= 0) {
                 const comment = line.slice(commentAt);
@@ -79,8 +73,35 @@
                 else lines.push(comment);
             }
         }
-        const parsed = ops.length ? sdk.Script.fromOperations(ops) : new sdk.Script(new Uint8Array(), false);
+        // Send the whole normalized assembly to the Knuth script parser.
+        const parsed = sdk.Script.fromString(mnemonics.join(' '));
+        if (!parsed?.valid) throw new ScriptError('Knuth', 'Invalid script assembly.');
+        const ops = parsed.operations;
+        if (ops.length !== instructionLines.length) {
+            throw new ScriptError('Knuth', 'The decoded instruction count does not match the editor.');
+        }
         return {parsed, ops, lines, instructionLines};
+    }
+
+    function nativeMnemonic(sdk, token) {
+        if (/^OP_/i.test(token)) {
+            const opcode = opcodeHelp.forToken(token);
+            if (opcode?.byte === undefined) throw new ScriptError('Editor', 'Unknown opcode: ' + token);
+            return '0x' + opcode.byte.toString(16).padStart(2, '0');
+        }
+        if (token.startsWith('<') && token.endsWith('>')) {
+            const hex = token.slice(1, -1);
+            const data = bytes(hex);
+            const opcode = sdk.Operation.minimalOpcodeFromData(data);
+            return data.length === 0 || sdk.Operation.opcodeIsNumeric(opcode)
+                ? sdk.Opcode.toHexadecimal(opcode)
+                : '[' + hex + ']';
+        }
+        const lower = token.toLowerCase();
+        if (lower === 'false') return '0';
+        if (lower === 'true') return '1';
+        // Keep text literals case-sensitive. Knuth parses their contents.
+        return token.startsWith("'") ? token : lower;
     }
 
     function release() {
@@ -133,7 +154,7 @@
         syncEditor();
     }
 
-    function render(message = '', reveal = false) {
+    function render(message = '', reveal = false, problem) {
         const frame = history[position];
         const line = frame && !frame.done ? operationLines[frame.step] : undefined;
         byId('load').disabled = loading;
@@ -142,10 +163,15 @@
         byId('prev').disabled = !frame || position === 0;
         byId('next').disabled = !frame || (frame.done && position === history.length - 1);
         byId('run').disabled = byId('next').disabled;
-        byId('status').textContent = message || (frame.done
-            ? frame.result ? 'Execution stopped · native error ' + frame.result
-                : frame.truth ? 'Finished · true' : 'Finished · false'
-            : 'Step ' + frame.step + ' of ' + operations.length);
+        if (!problem && frame?.done && frame.result) {
+            problem = new ScriptError('Knuth', 'Execution stopped with error code ' + frame.result + '.');
+        }
+        byId('error').hidden = !problem;
+        byId('error-origin').textContent = problem ? 'Error · ' + (problem.origin || 'Debugger') : '';
+        byId('error-message').textContent = problem ? problem.message || String(problem) : '';
+        byId('status').textContent = message || (frame?.done
+            ? frame.result ? 'Execution stopped' : frame.truth ? 'Finished · true' : 'Finished · false'
+            : frame ? 'Step ' + frame.step + ' of ' + operations.length : 'Ready');
         let current = '';
         if (line !== undefined) {
             current = 'Line ' + (line + 1);
@@ -175,19 +201,18 @@
         operations = [];
         position = 0;
         render('Loading interpreter…');
-        let message = '';
+        let problem;
         try {
             release();
             const sdk = await loadSdk();
             const formatted = parse(sdk, source.value, format.value);
             script = formatted.parsed;
-            if (!script?.valid) throw new Error('Invalid script.');
             operations = formatted.ops.map(operation => operation.toString(flags));
             operationLines = formatted.instructionLines;
             tx = new sdk.Transaction(0, 0, [], []);
             program = new sdk.Program(script, tx, 0, flags, 0n);
             const session = sdk.Interpreter.debug(program);
-            if (typeof session === 'number') throw new Error('Native error ' + session);
+            if (typeof session === 'number') throw new ScriptError('Knuth', 'Could not start the interpreter. Error code ' + session + '.');
             debug = session;
             capture();
             source.value = formatted.lines.join('\n');
@@ -195,10 +220,10 @@
             source.scrollLeft = 0;
         } catch (error) {
             release();
-            message = error.message || String(error);
+            problem = error;
         } finally {
             loading = false;
-            render(message, true);
+            render(problem ? 'Could not load script' : '', true, problem);
         }
     };
 
@@ -214,7 +239,7 @@
         } catch (error) {
             release();
             history = [];
-            render(error.message || String(error));
+            render('Execution stopped', false, error);
         }
     }
     function onEdit() {
