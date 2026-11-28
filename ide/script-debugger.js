@@ -1,12 +1,17 @@
 (() => {
     const byId = id => document.getElementById('script-' + id);
     const maxOps = 256;
-    const flags = 0n;
-    let library, script, tx, program, debug;
+    const maxTransactionBytes = 1_000_000;
+    let library, script, program, debug;
     const source = byId('source');
     const format = byId('format');
     const example = byId('example');
     const loadExample = byId('example-load');
+    const rules = byId('rules');
+    const txSource = byId('transaction');
+    const txInput = byId('input-index');
+    const parseTx = byId('parse-tx');
+    let transactionContext, parsingTransaction = false, cleanStack = false;
     let history = [], operations = [], operationLines = [], position = 0, loading = false;
     let activeLine;
 
@@ -42,10 +47,67 @@
     }
 
     function decodeHex(sdk, hex) {
-        // Knuth decodes the payload of an explicit PUSHDATA2 mnemonic. Check
+        // Knuth decodes the payload of an explicit PUSHDATA4 mnemonic. Check
         // that its assembly syntax did not consume anything besides hex bytes.
-        const data = sdk.Script.fromString('[2.' + hex + ']')?.operations[0]?.data;
+        const data = sdk.Script.fromString('[4.' + hex + ']')?.operations[0]?.data;
         return data && data.length * 2 === hex.length ? data : undefined;
+    }
+
+    function updateContext() {
+        byId('context-fields').disabled = loading;
+        parseTx.disabled = loading || parsingTransaction || !txSource.value.trim();
+        const txLabel = transactionContext ? 'Input ' + txInput.value + ' · Spent outputs unavailable'
+            : txSource.value.trim() ? 'Transaction not parsed' : 'No transaction';
+        byId('context-summary').textContent = rules.selectedOptions[0].textContent + ' · ' + txLabel;
+    }
+
+    function transactionError(message = '') {
+        const error = byId('transaction-error');
+        error.textContent = message;
+        error.hidden = !message;
+    }
+
+    function readTransaction(sdk) {
+        if (transactionContext || !txSource.value.trim()) return transactionContext;
+
+        const hex = txSource.value.replace(/\s/g, '').replace(/^0x/i, '');
+        if (hex.length > maxTransactionBytes * 2) {
+            throw new ScriptError('Editor', 'Transaction hex exceeds the 1 MB input limit.');
+        }
+        const data = decodeHex(sdk, hex);
+        if (!data) throw new ScriptError('Knuth', 'Expected complete hexadecimal bytes for the transaction.');
+        const transaction = sdk.Transaction.fromData(data);
+        if (!transaction || sdk.bytesToHexStr(transaction.toData(true)) !== hex.toLowerCase()) {
+            throw new ScriptError('Knuth', 'Invalid BCH transaction. Paste one complete wire-format transaction.');
+        }
+        if (!transaction.inputs.length) {
+            throw new ScriptError('Editor', 'This transaction has no inputs to select.');
+        }
+
+        const txid = sdk.encodeHash(transaction.hash);
+        const result = byId('transaction-result');
+        result.textContent = txid + ' · Inputs ' + transaction.inputs.length
+            + ' · Outputs ' + transaction.outputs.length + ' · Version ' + transaction.version
+            + ' · Locktime ' + transaction.locktime;
+        result.hidden = false;
+        txInput.replaceChildren(...transaction.inputs.map((_, index) => new Option(index, index)));
+        txInput.disabled = false;
+        transactionError();
+        transactionContext = transaction;
+        updateContext();
+        return transaction;
+    }
+
+    function scriptFlags(sdk) {
+        if (!rules.value) return sdk.ScriptFlags.noRules;
+        const upgrade = rules.selectedOptions[0].dataset.upgrade || rules.value;
+        const features = sdk.ScriptUpgrades[upgrade];
+        if (typeof features !== 'bigint') {
+            throw new ScriptError('Debugger', 'The loaded Knuth runtime does not expose this ruleset.');
+        }
+        const {bip16Rule, bip65Rule, bip66Rule, bip112Rule} = sdk.ScriptFlags;
+        // These inherited Bitcoin Script flags predate all of the BCH presets.
+        return features | bip16Rule | bip65Rule | bip66Rule | bip112Rule;
     }
 
     function parse(sdk, input, encoding) {
@@ -130,9 +192,8 @@
     function release() {
         debug?.dispose();
         program?.dispose();
-        tx?.dispose?.();
         script?.dispose?.();
-        debug = program = tx = script = undefined;
+        debug = program = script = undefined;
     }
 
     function capture(status = 0) {
@@ -142,7 +203,7 @@
         const done = status !== 0 || !debug.stepsAvailable;
         const result = done && status === 0 ? debug.end() : status;
         history.push({step: debug.stepNumber, stack, done, status, result,
-            truth: done && result === 0 && snapshot.stackResult(false)});
+            truth: done && result === 0 && snapshot.stackResult(cleanStack)});
         position = history.length - 1;
     }
 
@@ -185,6 +246,7 @@
         format.disabled = loading;
         example.disabled = loading;
         loadExample.disabled = loading || !example.value;
+        updateContext();
         byId('prev').disabled = !frame || position === 0;
         byId('next').disabled = !frame || (frame.done && position === history.length - 1);
         byId('run').disabled = byId('next').disabled;
@@ -230,12 +292,15 @@
         try {
             release();
             const sdk = await loadSdk();
+            const flags = scriptFlags(sdk);
+            const transaction = readTransaction(sdk);
+            const inputIndex = transaction ? Number(txInput.value) : 0;
             const formatted = parse(sdk, source.value, format.value);
             script = formatted.parsed;
             operations = formatted.ops.map(operation => operation.toString(flags));
             operationLines = formatted.instructionLines;
-            tx = new sdk.Transaction(0, 0, [], []);
-            program = new sdk.Program(script, tx, 0, flags, 0n);
+            cleanStack = Boolean(flags & sdk.ScriptFlags.bchCleanstack);
+            program = new sdk.Program(script, transaction || new sdk.Transaction(0, 0, [], []), inputIndex, flags);
             const session = sdk.Interpreter.debug(program);
             if (typeof session === 'number') throw new ScriptError('Knuth', 'Could not start the interpreter. Error code ' + session + '.');
             debug = session;
@@ -257,10 +322,11 @@
             if (run && history.at(-1).done) position = history.length - 1;
             else if (!run && position < history.length - 1) position++;
             else {
-                do { capture(debug.stepForward()); }
-                while (run && !history.at(-1).done && history.length <= maxOps);
+                for (let remaining = run ? maxOps : 1; remaining > 0 && !history.at(-1).done; remaining--) {
+                    capture(debug.stepForward());
+                }
             }
-            render('', true);
+            render(run && !history.at(-1).done ? 'Paused · click Run to continue' : '', true);
         } catch (error) {
             release();
             history = [];
@@ -275,6 +341,29 @@
         position = 0;
         render('Validate and format the script to begin.');
     }
+
+    parseTx.onclick = async () => {
+        parsingTransaction = true;
+        updateContext();
+        try {
+            readTransaction(await loadSdk());
+        } catch (error) {
+            transactionError(error.origin ? error.origin + ' · ' + error.message : error.message);
+        } finally {
+            parsingTransaction = false;
+            updateContext();
+        }
+    };
+    txSource.addEventListener('input', () => {
+        transactionContext = undefined;
+        txInput.replaceChildren(new Option('—', ''));
+        txInput.disabled = true;
+        byId('transaction-result').hidden = true;
+        transactionError();
+        onEdit();
+    });
+    txInput.addEventListener('change', onEdit);
+    rules.addEventListener('change', onEdit);
 
     for (const [label, scripts] of Object.entries(scriptExamples)) {
         const group = document.createElement('optgroup');
