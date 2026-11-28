@@ -27,10 +27,10 @@ body { margin: 0; background: var(--page); color: var(--text); font: 14px/1.5 sy
 .engine-version { margin-inline-start: auto; color: var(--muted); font: 12px var(--mono); text-align: end; }
 .workbench { max-width: 1600px; margin: 20px auto; width: calc(100% - clamp(24px, 6vw, 80px)); border: 1px solid var(--border); border-radius: 9px; overflow: hidden; }
 .toolbar, .toolbar-group { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
-.toolbar { background: var(--chrome); border-bottom: 1px solid var(--border); padding: 8px 12px; gap: 8px 18px; }
+.toolbar { background: var(--chrome); border-bottom: 1px solid var(--border); padding: 8px 12px; gap: 8px 12px; }
 .debug-controls { border-left: 1px solid var(--border); padding-left: 16px; }
-#script-example { margin-inline-start: auto; }
 button, select { border: 1px solid #514161; border-radius: 5px; padding: 6px 10px; min-height: 34px; background: #292135; color: var(--text); font: inherit; }
+.toolbar :is(button, select) { min-height: 38px; }
 .toolbar-select { position: relative; }
 .toolbar-select select {
     appearance: none;
@@ -105,18 +105,19 @@ textarea { display: block; position: relative; width: 100%; height: 100%; paddin
     overflow-wrap: anywhere;
 }
 .script-error span { min-width: 0; }
-.context-bar {
+.context-controls {
     display: grid;
-    grid-template-columns: minmax(0, 285px) minmax(0, 240px);
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
     gap: 8px;
-    padding: 8px 12px;
-    border-bottom: 1px solid var(--border);
-    background: var(--chrome);
+    flex: 1 1 0;
+    min-width: min(220px, 100%);
+    max-width: 460px;
+    margin-inline-start: auto;
 }
-.context-trigger { min-width: 0; padding-block: 5px; }
+.context-trigger { min-width: 0; padding-block: 4px; }
 .context-trigger > span { display: grid; min-width: 0; }
-.context-label { color: var(--muted); font-size: 11px; }
-.context-trigger strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; font-weight: 600; }
+.context-label { color: var(--muted); font-size: 11px; line-height: 1.15; }
+.context-trigger strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; font-weight: 600; line-height: 1.15; }
 .context-note, .context-error { margin: 0; font-size: 12px; overflow-wrap: anywhere; }
 .context-note { color: var(--muted); }
 .context-error { color: #ffe0eb; }
@@ -209,9 +210,16 @@ textarea { display: block; position: relative; width: 100%; height: 100%; paddin
     .statusbar { border-top: 0; border-bottom: 1px solid var(--border); }
     .stack-pane { border-left: 0; border-top: 1px solid var(--border); }
     .editor { grid-template-columns: 36px minmax(0, 1fr); height: clamp(230px, 42dvh, 400px); }
+    .toolbar { column-gap: 8px; }
     .debug-controls { border-left: 0; padding-left: 0; }
-    #script-example { margin-inline-start: 0; }
-    .context-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .debug-controls button, #script-example { padding-inline: 8px; }
+    .context-controls {
+        flex-basis: 100%;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        max-width: none;
+        margin-inline-start: 0;
+    }
+    .context-trigger { gap: 8px; padding-inline: 8px 10px; }
     .script-stack { max-height: 220px; }
 }
 
