@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="dark">
 <title>Script IDE · Knuth</title>
 <link rel="icon" href="logo-white.svg" type="image/svg+xml">
-<link rel="stylesheet" href="script-debugger.css?v=12">
+<link rel="stylesheet" href="script-debugger.css?v=13">
 <script src="opcode-help.js?v=1" defer></script>
 <script src="script-examples.js?v=2" defer></script>
 <script src="script-rules.js?v=2" defer></script>
@@ -108,11 +108,8 @@
     <form id="script-rules-form" class="rules-form">
         <div id="script-rules-list" class="picker-list" role="group" aria-label="Available Script rules"></div>
         <footer class="rules-footer">
-            <a href="https://docs.bitcoincashnode.org/doc/bch-upgrades/" target="_blank" rel="noopener noreferrer">BCHN upgrade history ↗</a>
-            <div>
-                <button id="script-rules-cancel" type="button">Cancel</button>
-                <button type="submit" class="primary">Apply rules</button>
-            </div>
+            <button id="script-rules-cancel" type="button">Cancel</button>
+            <button type="submit" class="primary">Apply rules</button>
         </footer>
     </form>
 </dialog>
