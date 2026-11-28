@@ -6,9 +6,9 @@
 <meta name="color-scheme" content="dark">
 <title>Script IDE · Knuth</title>
 <link rel="icon" href="logo-white.svg" type="image/svg+xml">
-<link rel="stylesheet" href="script-debugger.css?v=6">
+<link rel="stylesheet" href="script-debugger.css?v=7">
 <script src="opcode-help.js?v=1" defer></script>
-<script src="script-debugger.js?v=4" defer></script>
+<script src="script-debugger.js?v=5" defer></script>
 <script src="opcode-popover.js?v=1" defer></script>
 </head>
 <body>
@@ -33,6 +33,10 @@
             <button id="script-next" type="button" disabled>Step</button>
             <button id="script-run" type="button" disabled>Run</button>
         </div>
+    </div>
+    <div id="script-error" class="script-error" role="alert" hidden>
+        <strong id="script-error-origin"></strong>
+        <span id="script-error-message"></span>
     </div>
     <div class="workspace">
         <section class="editor-pane" aria-label="Script editor">

@@ -78,6 +78,18 @@ textarea { display: block; position: relative; width: 100%; height: 100%; paddin
 .script-stack li:first-child { background: #261d33; color: #e6ccff; }
 .stack-index { color: var(--muted); }
 .statusbar { padding: 6px 12px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 20px; border-top: 1px solid var(--border); background: var(--chrome); }
+.script-error:not([hidden]) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 12px;
+    padding: 9px 12px;
+    background: #341b2b;
+    color: #ffe0eb;
+    border-block-end: 1px solid #84415d;
+    overflow-wrap: anywhere;
+}
+.script-error span { min-width: 0; }
 .statusbar p { margin: 0; font-size: 12px; overflow-wrap: anywhere; }
 #script-status { color: #e6ccff; }
 #script-hint { color: var(--muted); }
@@ -91,11 +103,12 @@ textarea { display: block; position: relative; width: 100%; height: 100%; paddin
         min-height: 420px;
     }
     .workbench {
-        display: grid;
-        grid-template-rows: auto minmax(0, 1fr) auto;
+        display: flex;
+        flex-direction: column;
         min-height: 0;
         margin-bottom: 0;
     }
+    .workspace { flex: 1; min-height: 0; }
     .editor-pane, .stack-pane {
         display: flex;
         flex-direction: column;
