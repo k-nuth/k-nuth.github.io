@@ -265,7 +265,7 @@ textarea { display: block; position: relative; width: 100%; height: 100%; paddin
 .ide-picker::backdrop { background: #0a0713a3; }
 #script-rules-picker { --picker-width: 710px; }
 #script-examples-picker { --picker-width: 610px; }
-#script-transaction-dialog { --picker-width: 610px; }
+#script-transaction-dialog { --picker-width: 720px; }
 .picker-header {
     display: flex;
     justify-content: space-between;
