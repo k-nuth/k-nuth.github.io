@@ -111,7 +111,6 @@
 
     function updateEditor(line, reveal) {
         activeLine = line;
-        byId('editor-label').textContent = format.value === 'hex' ? 'script.hex' : 'script.asm';
         byId('lines').replaceChildren(...Array.from({length: source.value.split('\n').length}, (_, index) => {
             const number = document.createElement('span');
             number.textContent = index + 1;

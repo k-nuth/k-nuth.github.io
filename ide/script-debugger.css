@@ -62,8 +62,7 @@ button.primary:hover:enabled { background: #543b71; }
 .pane-title { min-height: 38px; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 7px 13px; background: var(--chrome); border-bottom: 1px solid var(--border); }
 .pane-title h2 { margin: 0; font-size: 13px; font-weight: 600; }
 .pane-title span { color: var(--muted); font: 12px var(--mono); }
-.editor-title label { font: 13px var(--mono); color: var(--accent); }
-.current-instruction { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.current-instruction { color: var(--muted); font: 12px var(--mono); min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .editor { display: grid; grid-template-columns: 48px minmax(0, 1fr); height: clamp(330px, 59dvh, 760px); background: #13101b; }
 .gutter { position: relative; overflow: hidden; background: #181421; border-right: 1px solid #2e253a; }
 .gutter pre { position: absolute; top: var(--editor-padding); width: 100%; margin: 0; color: #92839e; padding-right: 10px; text-align: right; }
