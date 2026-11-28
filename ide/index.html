@@ -6,8 +6,10 @@
 <meta name="color-scheme" content="dark">
 <title>Script IDE · Knuth</title>
 <link rel="icon" href="logo-white.svg" type="image/svg+xml">
-<link rel="stylesheet" href="script-debugger.css?v=4">
+<link rel="stylesheet" href="script-debugger.css?v=5">
 <script src="script-debugger.js?v=2" defer></script>
+<script src="opcode-help.js?v=1" defer></script>
+<script src="opcode-popover.js?v=1" defer></script>
 </head>
 <body>
 <header class="ide-header">
@@ -42,7 +44,7 @@
                 <div class="gutter" aria-hidden="true"><pre id="script-lines">1</pre></div>
                 <div class="source">
                     <div id="script-highlight" aria-hidden="true" hidden></div>
-                    <textarea id="script-source" maxlength="20000" wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off" aria-describedby="script-hint">OP_2 OP_3 OP_ADD OP_5 OP_EQUAL</textarea>
+                    <textarea id="script-source" maxlength="20000" wrap="off" spellcheck="false" aria-keyshortcuts="F1" autocapitalize="off" autocomplete="off" aria-describedby="script-hint">OP_2 OP_3 OP_ADD OP_5 OP_EQUAL</textarea>
                 </div>
             </div>
         </section>
@@ -54,8 +56,24 @@
     </div>
     <div class="statusbar">
         <p id="script-status" role="status">Paste a script, then validate and format it.</p>
-        <p id="script-hint">Standalone script · no transaction context or flags. In assembly, use <code>&lt;abcd&gt;</code> to push hex bytes.</p>
+        <p id="script-hint">Standalone script · no transaction context or flags. Click an opcode for help, or press F1 in the editor.</p>
     </div>
 </main>
+<dialog id="opcode-popover" aria-labelledby="opcode-title">
+    <header class="opcode-header">
+        <div><h2 id="opcode-title"></h2><span id="opcode-byte"></span></div>
+        <form method="dialog"><button type="submit" class="opcode-close" aria-label="Close opcode help" autofocus>×</button></form>
+    </header>
+    <dl class="opcode-description">
+        <div><dt>Stack input</dt><dd id="opcode-input"></dd></div>
+        <div><dt>Operation</dt><dd id="opcode-action"></dd></div>
+        <div><dt>Stack output</dt><dd id="opcode-output"></dd></div>
+        <div id="opcode-condition-row"><dt>Rules &amp; failures</dt><dd id="opcode-conditions"></dd></div>
+    </dl>
+    <footer class="opcode-footer">
+        <span>Items are listed from bottom to top. Missing required items cause an error.</span>
+        <a href="https://documentation.cash/protocol/blockchain/script.html" target="_blank" rel="noopener noreferrer">BCH Script reference ↗</a>
+    </footer>
+</dialog>
 </body>
 </html>

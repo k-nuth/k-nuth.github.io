@@ -115,3 +115,38 @@ textarea { display: block; position: relative; width: 100%; height: 100%; paddin
     .debug-controls { border-left: 0; padding-left: 0; }
     .script-stack { max-height: 220px; }
 }
+
+#opcode-popover {
+    position: fixed;
+    inset: 0;
+    width: min(410px, calc(100vw - 24px));
+    max-height: calc(100dvh - 24px);
+    margin: auto;
+    padding: 0;
+    overflow: auto;
+    border: 1px solid #70538f;
+    border-radius: 9px;
+    background: var(--chrome);
+    color: var(--text);
+    box-shadow: 0 16px 44px #060409a6;
+}
+#opcode-popover[data-anchored] { inset: 0 auto auto 0; margin: 0; }
+#opcode-popover::backdrop { background: #0a07134d; }
+.opcode-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px 14px;
+    background: #2a2038;
+    border-bottom: 1px solid var(--border);
+}
+.opcode-header h2 { margin: 0; color: #ecdfff; font: 600 16px/1.5 var(--mono); overflow-wrap: anywhere; }
+#opcode-byte { color: var(--muted); font: 12px var(--mono); }
+.opcode-close { min-width: 30px; min-height: 30px; padding: 0 7px; font-size: 20px; line-height: 1; }
+.opcode-description { margin: 0; padding: 12px 14px; }
+.opcode-description div + div { margin-top: 10px; }
+.opcode-description dt { color: var(--accent); font-size: 12px; font-weight: 600; }
+.opcode-description dd { margin: 2px 0 0; overflow-wrap: anywhere; }
+.opcode-footer { display: grid; gap: 5px; padding: 10px 14px; border-top: 1px solid var(--border); color: var(--muted); font-size: 12px; }
+.opcode-footer a { color: var(--accent); width: fit-content; }
