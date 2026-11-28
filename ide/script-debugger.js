@@ -9,8 +9,10 @@
     const selectedRules = createScriptRules(onEdit);
     const txSource = byId('transaction');
     const txInput = byId('input-index');
+    const spentValueInput = byId('spent-value');
     const parseTx = byId('parse-tx');
-    let transactionContext, parsingTransaction = false, cleanStack = false;
+    let transactionContext, sampleTransaction, vmBudget;
+    let parsingTransaction = false, cleanStack = false;
     let history = [], operations = [], operationLines = [], position = 0, loading = false;
     let activeLine;
 
@@ -55,7 +57,8 @@
     function updateContext() {
         byId('context-fields').disabled = loading;
         parseTx.disabled = loading || parsingTransaction || !txSource.value.trim();
-        const txLabel = transactionContext ? 'Input ' + txInput.value + ' · Spent outputs unavailable'
+        const txLabel = transactionContext ? 'Input ' + txInput.value
+            + (spentValueInput.value.trim() ? ' · Spent value supplied' : ' · Spent outputs unavailable')
             : txSource.value.trim() ? 'Transaction not parsed' : 'No transaction';
         byId('context-summary').textContent = selectedRules().label + ' · ' + txLabel;
     }
@@ -91,6 +94,7 @@
         result.hidden = false;
         txInput.replaceChildren(...transaction.inputs.map((_, index) => new Option(index, index)));
         txInput.disabled = false;
+        spentValueInput.disabled = false;
         transactionError();
         transactionContext = transaction;
         updateContext();
@@ -222,7 +226,14 @@
         const alternateStack = readAlternateStack(snapshot);
         const done = status !== 0 || !debug.stepsAvailable;
         const result = done && status === 0 ? debug.end() : status;
-        history.push({step: debug.stepNumber, stack, alternateStack, done, status, result,
+        const native = snapshot.toNative();
+        const metrics = native.isChipVmLimitsEnabled() ? native.getMetrics() : undefined;
+        const vmUsage = metrics && {
+            cost: metrics.compositeOpCostBool(false),
+            hash: metrics.hashDigestIterations(),
+            sigs: metrics.sigChecks()
+        };
+        history.push({step: debug.stepNumber, stack, alternateStack, done, status, result, vmUsage,
             truth: done && result === 0 && snapshot.stackResult(cleanStack)});
         position = history.length - 1;
     }
@@ -290,6 +301,34 @@
 
         renderStack(frame?.stack || []);
         renderStack(frame?.alternateStack || [], 'alt-');
+        renderVmLimits(frame);
+    }
+
+    function renderVmLimits(frame) {
+        const group = value => value.toString().replace(/\B(?=(\d{3})+(?!\d))/g, "'");
+        const usage = frame?.vmUsage;
+        for (const key of ['cost', 'hash', 'sigs']) {
+            const cell = byId('vm-' + key);
+            const limit = vmBudget?.[key];
+            const exceeded = usage && limit !== undefined && usage[key] > limit;
+            cell.textContent = usage ? group(usage[key]) + (limit === undefined ? '' : ' / ' + group(limit)) : '—';
+            cell.toggleAttribute('data-exceeded', Boolean(exceeded));
+        }
+        byId('vm-note').textContent = !frame ? 'Validate a script to see usage.'
+            : !usage ? 'Requires Galois (2025-May) or later.'
+            : !vmBudget ? 'Add a transaction to see per-input budgets.'
+            : usage.cost > vmBudget.cost ? 'Operation cost budget exceeded.'
+            : usage.hash > vmBudget.hash ? 'Hash iteration budget exceeded.'
+            : 'Block validation budget for the selected input';
+    }
+
+    function readSpentValue() {
+        const input = spentValueInput.value.trim();
+        if (!input) return undefined;
+        if (!/^\d+$/.test(input) || BigInt(input) > 2_100_000_000_000_000n) {
+            throw new ScriptError('Editor', 'Spent value must be a whole number of satoshis within the BCH money range.');
+        }
+        return BigInt(input);
     }
 
     function renderStack(values, prefix = '') {
@@ -325,7 +364,15 @@
             operations = formatted.ops.map(operation => operation.toString(flags));
             operationLines = formatted.instructionLines;
             cleanStack = Boolean(flags & sdk.ScriptFlags.bchCleanstack);
-            program = new sdk.Program(script, transaction || new sdk.Transaction(0, 0, [], []), inputIndex, flags);
+            const spentValue = transaction ? readSpentValue() : undefined;
+            program = new sdk.Program(script, transaction || new sdk.Transaction(0, 0, [], []), inputIndex, flags, spentValue);
+            vmBudget = undefined;
+            if (transaction && program.toNative().isChipVmLimitsEnabled()) {
+                // CHIP-2021-05: unlocking bytecode length, plus the fixed input credit.
+                // The native debugger uses consensus (block-validation) budgets.
+                const credit = 41n + BigInt(transaction.inputs[inputIndex].script.toData(false).length);
+                vmBudget = {cost: credit * 800n, hash: credit * 7n / 2n};
+            }
             const session = sdk.Interpreter.debug(program);
             if (typeof session === 'number') throw new ScriptError('Knuth', 'Could not start the interpreter. Error code ' + session + '.');
             debug = session;
@@ -364,6 +411,7 @@
         operations = [];
         operationLines = [];
         position = 0;
+        vmBudget = undefined;
         render('Validate and format the script to begin.');
     }
 
@@ -380,21 +428,37 @@
             updateContext();
         }
     };
-    txSource.addEventListener('input', () => {
+    function resetTransaction() {
         transactionContext = undefined;
         txInput.replaceChildren(new Option('—', ''));
         txInput.disabled = true;
+        spentValueInput.value = '';
+        spentValueInput.disabled = true;
         byId('transaction-result').hidden = true;
         transactionError();
+    }
+    txSource.addEventListener('input', () => {
+        sampleTransaction = undefined;
+        resetTransaction();
         onEdit();
     });
-    txInput.addEventListener('change', onEdit);
+    txInput.addEventListener('change', () => {
+        spentValueInput.value = '';
+        onEdit();
+    });
+    spentValueInput.addEventListener('input', onEdit);
 
-    createScriptExamples(example, ({source: content, format: encoding = 'asm'}) => {
+    createScriptExamples(example, ({source: content, format: encoding = 'asm', transaction, spentValue = ''}) => {
         source.value = content;
         format.value = encoding;
         source.scrollTop = 0;
         source.scrollLeft = 0;
+        if (transaction || sampleTransaction) {
+            resetTransaction();
+            txSource.value = transaction || '';
+            spentValueInput.value = spentValue;
+            sampleTransaction = transaction;
+        }
         onEdit();
     });
 
