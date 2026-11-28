@@ -8,15 +8,37 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=Ubuntu+Mono&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=0.13.1">
-<link rel="stylesheet" href="headers.css?v=0.13.1">
-<link rel="stylesheet" href="live.css?v=0.13.1">
+<link rel="stylesheet" href="style.css?v=0.14.0">
+<link rel="stylesheet" href="headers.css?v=0.14.0">
+<link rel="stylesheet" href="live.css?v=0.14.0">
+<link rel="stylesheet" href="script-debugger.css?v=0.14.0">
 <script>window.KNUTH_PAGE_PATH = () => location.pathname.startsWith("/webnode/") ? "/" + location.pathname.slice(9) : location.pathname;</script>
 </head>
 <body>
 <div class="app-shell"><header><a class="brand brand-about" href="/webnode/about" data-view-link aria-label="About Knuth Web Node"><img src="logo-white.svg" width="84" height="49" alt="Knuth"><span>Web Node</span><small class="app-version" data-app-version aria-label="Web Node version"></small></a><div class="header-indicators"><div id="node-header-indicator" class="node-indicator" role="status" aria-live="polite" aria-label="Chipnet · Stopped" title="Chipnet · Stopped"><span id="header-network" class="headers-network" aria-hidden="true">CHIPNET</span><span class="node-status-dot" aria-hidden="true"></span><span id="node-status" class="visually-hidden" data-status="stopped">Stopped</span></div></div></header>
-<nav id="app-nav" class="dashboard-nav" aria-label="Views"><a href="/webnode/" data-view-link aria-current="page">Overview</a><a href="/webnode/headers" data-view-link>Blocks</a><a href="/webnode/live" data-view-link>Live</a><a href="/webnode/mempool" data-view-link>Mempool</a><a href="/webnode/chain-state" data-view-link aria-label="Chain state"><span class="nav-wide">Chain state</span><span class="nav-compact" aria-hidden="true">State</span></a><a href="/webnode/settings" data-view-link>Settings</a><a href="/webnode/about" data-view-link>About</a><a id="toggle-logs" href="/webnode/logs" data-view-link>Logs</a></nav><section id="node-loading" class="node-loading" role="status" aria-live="polite" hidden><span class="loading-spinner" aria-hidden="true"></span><div><strong id="loading-title">Loading node</strong><span id="loading-detail">Initializing the local engine…</span></div><span class="loading-stage">LOCAL DATA</span></section></div>
+<nav id="app-nav" class="dashboard-nav" aria-label="Views"><a href="/webnode/" data-view-link aria-current="page">Overview</a><a href="/webnode/headers" data-view-link>Blocks</a><a href="/webnode/script" data-view-link>Script</a><a href="/webnode/live" data-view-link>Live</a><a href="/webnode/mempool" data-view-link>Mempool</a><a href="/webnode/chain-state" data-view-link aria-label="Chain state"><span class="nav-wide">Chain state</span><span class="nav-compact" aria-hidden="true">State</span></a><a href="/webnode/settings" data-view-link>Settings</a><a href="/webnode/about" data-view-link>About</a><a id="toggle-logs" href="/webnode/logs" data-view-link>Logs</a></nav><section id="node-loading" class="node-loading" role="status" aria-live="polite" hidden><span class="loading-spinner" aria-hidden="true"></span><div><strong id="loading-title">Loading node</strong><span id="loading-detail">Initializing the local engine…</span></div><span class="loading-stage">LOCAL DATA</span></section></div>
 <section id="node-error" class="node-error" role="alert" hidden><div><strong>Node error</strong><span id="node-error-message"></span></div><button id="view-error-logs">View logs</button></section>
+<main id="script-view" class="headers-page" hidden>
+<h1>Script debugger</h1>
+<div class="script-grid">
+<section class="panel"><label for="script-source">Script</label>
+<textarea id="script-source" rows="7" spellcheck="false">OP_2 OP_3 OP_ADD OP_5 OP_EQUAL</textarea>
+<div class="script-controls"><label for="script-format">Format</label>
+<select id="script-format"><option value="asm">Assembly</option><option value="hex">Hex</option></select>
+<button id="script-load" type="button">Load script</button></div>
+<p class="script-hint">Standalone execution with no transaction context or verification flags. Use <code>&lt;abcd&gt;</code> to push hex bytes.</p>
+</section>
+<section class="panel"><h2>Execution</h2>
+<div class="script-controls">
+<button id="script-prev" type="button" disabled>Back</button>
+<button id="script-next" type="button" disabled>Step</button>
+<button id="script-run" type="button" disabled>Run</button>
+</div>
+<p id="script-status" role="status">Load a script to begin.</p>
+<ol id="script-ops" class="script-ops"></ol>
+</section>
+<section class="panel"><h2>Main stack</h2><p class="script-hint">Top first · hex bytes</p><ol id="script-stack" class="script-stack"></ol></section>
+</div></main>
 <main id="sync-view">
 
 <div class="dashboard-grid"><section class="panel sync-panel"><div class="section-heading"><h2>Chain status</h2></div>
@@ -115,25 +137,26 @@
 </aside>
 <aside id="block-age-tooltip" class="upgrade-story timestamp-tooltip" popover role="dialog" aria-labelledby="block-age-tooltip-title"><button class="upgrade-story-close" popovertarget="block-age-tooltip" popovertargetaction="hide" aria-label="Close block age">×</button><h2 id="block-age-tooltip-title">Block age</h2><p id="block-age-tooltip-value"></p></aside>
 
-<script src="number-format.js?v=0.13.1"></script>
-<script src="settings-display.js?v=0.13.1"></script>
-<script src="consensus-flags.js?v=0.13.1"></script>
-<script src="block-age.js?v=0.13.1"></script>
-<script src="sdk-version.js?v=0.13.1"></script>
-<script src="version.js?v=0.13.1"></script>
-<script src="transaction-utils.js?v=0.13.1"></script>
-<script src="live-model.js?v=0.13.1"></script>
-<script src="live-view.js?v=0.13.1"></script>
-<script src="headers-view.js?v=0.13.1"></script>
-<script src="content-view.js?v=0.13.1"></script>
-<script src="network-upgrades.js?v=0.13.1"></script>
-<script src="chain-state-view.js?v=0.13.1"></script>
-<script src="config.js?v=0.13.1"></script>
-<script src="chain-reset.js?v=0.13.1"></script>
-<script src="node-settings.js?v=0.13.1"></script>
-<script src="runtime-settings.js?v=0.13.1"></script>
-<script src="node-logs.js?v=0.13.1"></script>
-<script src="app.js?v=0.13.1"></script>
-<script src="libconfig-settings.js?v=0.13.1"></script>
-<script src="layout-debug.js?v=0.13.1"></script>
+<script src="number-format.js?v=0.14.0"></script>
+<script src="settings-display.js?v=0.14.0"></script>
+<script src="consensus-flags.js?v=0.14.0"></script>
+<script src="block-age.js?v=0.14.0"></script>
+<script src="sdk-version.js?v=0.14.0"></script>
+<script src="version.js?v=0.14.0"></script>
+<script src="transaction-utils.js?v=0.14.0"></script>
+<script src="live-model.js?v=0.14.0"></script>
+<script src="live-view.js?v=0.14.0"></script>
+<script src="script-debugger.js?v=0.14.0"></script>
+<script src="headers-view.js?v=0.14.0"></script>
+<script src="content-view.js?v=0.14.0"></script>
+<script src="network-upgrades.js?v=0.14.0"></script>
+<script src="chain-state-view.js?v=0.14.0"></script>
+<script src="config.js?v=0.14.0"></script>
+<script src="chain-reset.js?v=0.14.0"></script>
+<script src="node-settings.js?v=0.14.0"></script>
+<script src="runtime-settings.js?v=0.14.0"></script>
+<script src="node-logs.js?v=0.14.0"></script>
+<script src="app.js?v=0.14.0"></script>
+<script src="libconfig-settings.js?v=0.14.0"></script>
+<script src="layout-debug.js?v=0.14.0"></script>
 </body></html>
