@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="dark">
 <title>Script IDE · Knuth</title>
 <link rel="icon" href="logo-white.svg" type="image/svg+xml">
-<link rel="stylesheet" href="script-debugger.css?v=2">
+<link rel="stylesheet" href="script-debugger.css?v=3">
 <script src="script-debugger.js?v=2" defer></script>
 </head>
 <body>
@@ -17,8 +17,13 @@
 <main class="workbench">
     <div class="toolbar" aria-label="Script controls">
         <div class="toolbar-group">
-            <label class="sr-only" for="script-format">Script format</label>
-            <select id="script-format"><option value="asm">Assembly</option><option value="hex">Hex</option></select>
+            <div class="format-picker">
+                <label class="sr-only" for="script-format">Script format</label>
+                <select id="script-format">
+                    <option value="asm">Assembly</option>
+                    <option value="hex">Hex</option>
+                </select>
+            </div>
             <button id="script-load" class="primary" type="button">Validate &amp; format</button>
         </div>
         <div class="toolbar-group debug-controls">

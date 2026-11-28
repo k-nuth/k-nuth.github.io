@@ -29,6 +29,27 @@ body { margin: 0; background: var(--page); color: var(--text); font: 14px/1.5 sy
 .toolbar { background: var(--chrome); border-bottom: 1px solid var(--border); padding: 8px 12px; gap: 8px 18px; }
 .debug-controls { border-left: 1px solid var(--border); padding-left: 16px; }
 button, select { border: 1px solid #514161; border-radius: 5px; padding: 6px 10px; min-height: 34px; background: #292135; color: var(--text); font: inherit; }
+.format-picker { position: relative; }
+.format-picker select {
+    appearance: none;
+    width: 118px;
+    padding-inline: 11px 32px;
+    cursor: pointer;
+}
+.format-picker select:hover:enabled { background: #3b2d4f; border-color: #795aa0; }
+.format-picker select:disabled { opacity: .48; cursor: default; }
+.format-picker::after {
+    content: '';
+    position: absolute;
+    inset-inline-end: 13px;
+    top: 50%;
+    width: 7px;
+    height: 7px;
+    border: solid var(--accent);
+    border-width: 0 1.5px 1.5px 0;
+    transform: translateY(-70%) rotate(45deg);
+    pointer-events: none;
+}
 button { cursor: pointer; }
 button:hover:enabled { background: #3b2d4f; }
 button:disabled { opacity: .48; cursor: default; }
@@ -63,6 +84,28 @@ textarea { display: block; position: relative; width: 100%; height: 100%; paddin
 #script-status { color: #e6ccff; }
 #script-hint { color: var(--muted); }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+@media (min-width: 671px) {
+    body {
+        display: grid;
+        grid-template-rows: auto minmax(0, 1fr);
+        height: 100dvh;
+        min-height: 420px;
+    }
+    .workbench {
+        display: grid;
+        grid-template-rows: auto minmax(0, 1fr) auto;
+        min-height: 0;
+        margin-bottom: 0;
+    }
+    .editor-pane, .stack-pane {
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+    }
+    .editor { flex: 1; height: auto; min-height: 0; }
+    .script-stack { max-height: none; min-height: 0; }
+}
 
 @media (max-width: 670px) {
     .workbench { display: flex; flex-direction: column; margin-block: 12px; }
