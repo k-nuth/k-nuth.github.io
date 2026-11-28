@@ -6,10 +6,10 @@
 <meta name="color-scheme" content="dark">
 <title>Script IDE · Knuth</title>
 <link rel="icon" href="logo-white.svg" type="image/svg+xml">
-<link rel="stylesheet" href="script-debugger.css?v=9">
+<link rel="stylesheet" href="script-debugger.css?v=10">
 <script src="opcode-help.js?v=1" defer></script>
 <script src="script-examples.js?v=1" defer></script>
-<script src="script-debugger.js?v=7" defer></script>
+<script src="script-debugger.js?v=8" defer></script>
 <script src="opcode-popover.js?v=1" defer></script>
 </head>
 <body>
@@ -43,6 +43,45 @@
             <button id="script-example-load" type="submit" aria-label="Load selected example" disabled>Load</button>
         </form>
     </div>
+    <details class="execution-context">
+        <summary>Execution context <span id="script-context-summary">No rules · No transaction</span></summary>
+        <fieldset id="script-context-fields" class="context-fields" aria-label="Execution context">
+            <div class="context-field">
+                <label for="script-rules">Script rules</label>
+                <select id="script-rules" aria-describedby="script-rules-hint">
+                    <option value="">No rules</option>
+                    <option value="bchUahf">2017-Aug · UAHF</option>
+                    <option value="bchDaaCw144">2017-Nov · CW-144 · Cash Hard Fork</option>
+                    <option value="bchPythagoras">Pythagoras · 2018-May · Monolith</option>
+                    <option value="bchEuclid">Euclid · 2018-Nov · Magnetic Anomaly</option>
+                    <option value="bchPisano">Pisano · 2019-May · Great Wall</option>
+                    <option value="bchMersenne">Mersenne · 2019-Nov · Graviton</option>
+                    <option value="bchFermat">Fermat · 2020-May · Phonon</option>
+                    <option value="bchEuler">Euler · 2020-Nov · Axion</option>
+                    <option value="tachyon" data-upgrade="bchEuler">2021-May · Tachyon (relay only)</option>
+                    <option value="bchGauss">Gauss · 2022-May · Upgrade 8</option>
+                    <option value="bchDescartes">Descartes · 2023-May · Upgrade 9</option>
+                    <option value="bchLobachevski">Lobachevsky · 2024-May · Upgrade 10</option>
+                    <option value="bchGalois">Galois · 2025-May · Upgrade 11</option>
+                    <option value="bchLeibniz">Leibniz · 2026-May · Upgrade 12</option>
+                    <option value="bchCantor">Cantor · 2027-May · Upgrade 2027 (tentative)</option>
+                </select>
+                <p id="script-rules-hint" class="context-note">Each preset applies the cumulative Script flags exposed by Knuth. <a href="https://docs.bitcoincashnode.org/doc/bch-upgrades/" target="_blank" rel="noopener noreferrer">BCHN upgrade history ↗</a></p>
+            </div>
+            <div class="context-field">
+                <label for="script-transaction">Transaction hex</label>
+                <textarea id="script-transaction" class="context-hex" rows="3" wrap="off" placeholder="Paste a raw BCH transaction" spellcheck="false" autocapitalize="off" autocomplete="off" aria-describedby="script-transaction-hint"></textarea>
+                <div class="context-actions">
+                    <button id="script-parse-tx" type="button" disabled>Parse transaction</button>
+                    <label for="script-input-index">Input index</label>
+                    <select id="script-input-index" disabled><option value="">—</option></select>
+                </div>
+                <p id="script-transaction-result" class="context-note" role="status" hidden></p>
+                <p id="script-transaction-error" class="context-error" role="alert" hidden></p>
+                <p id="script-transaction-hint" class="context-note">Knuth runs the editor script with the transaction and selected input. Missing spent outputs can produce default values in UTXO introspection and limit signature checks.</p>
+            </div>
+        </fieldset>
+    </details>
     <div id="script-error" class="script-error" role="alert" hidden>
         <strong id="script-error-origin"></strong>
         <span id="script-error-message"></span>
@@ -66,7 +105,7 @@
     <div class="statusbar">
         <p id="script-status" role="status">Paste a script, then validate and format it.</p>
         <span id="script-current" class="current-instruction"></span>
-        <p id="script-hint">Standalone script · no transaction context or flags. Click an opcode for help, or press F1 in the editor.</p>
+        <p id="script-hint">Click an opcode for help, or press F1 in the editor.</p>
     </div>
 </main>
 <dialog id="opcode-popover" aria-labelledby="opcode-title">
