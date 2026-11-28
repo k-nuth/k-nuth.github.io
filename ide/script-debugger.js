@@ -10,6 +10,7 @@
 
     function loadSdk() {
         library ??= new Promise((resolve, reject) => {
+            byId('engine').textContent = 'Knuth · Loading…';
             const tag = document.createElement('script');
             const version = '?v=4.1.0';
             tag.src = 'script-sdk.js' + version;
@@ -18,11 +19,16 @@
                 try {
                     const sdk = globalThis.__KTH_MODULE__;
                     await sdk.loadLib('script-sdk.wasm' + version, tag.src);
+                    byId('engine').textContent = 'Knuth ' + sdk.Kth.getLibconfig().cppapiVersion;
                     resolve(sdk);
                 } catch (error) { reject(error); }
             };
             document.head.append(tag);
-        }).catch(error => { library = undefined; throw error; });
+        }).catch(error => {
+            byId('engine').textContent = 'Knuth · Unavailable';
+            library = undefined;
+            throw error;
+        });
         return library;
     }
 
@@ -33,37 +39,42 @@
         }
     }
 
-    function bytes(hex) {
-        if (!/^(?:[a-f0-9]{2})*$/i.test(hex)) throw new ScriptError('Editor', 'Expected complete hexadecimal bytes.');
-        return Uint8Array.from(hex.match(/../g) || [], pair => parseInt(pair, 16));
+    function decodeHex(sdk, hex) {
+        // Knuth decodes the payload of an explicit PUSHDATA2 mnemonic. Check
+        // that its assembly syntax did not consume anything besides hex bytes.
+        const data = sdk.Script.fromString('[2.' + hex + ']')?.operations[0]?.data;
+        return data && data.length * 2 === hex.length ? data : undefined;
     }
 
     function parse(sdk, input, encoding) {
         if (input.length > 20000) throw new ScriptError('Editor', 'Script input is too large.');
         if (encoding === 'hex') {
             const hex = input.replace(/\s/g, '');
-            const parsed = new sdk.Script(bytes(hex), false);
-            if (!parsed.valid) throw new ScriptError('Knuth', 'Invalid script bytecode.');
+            const data = decodeHex(sdk, hex);
+            if (!data) throw new ScriptError('Knuth', 'Expected complete hexadecimal bytes.');
+            const parsed = new sdk.Script(data, false);
+            if (!parsed.valid || !parsed.isValidOperations) {
+                throw new ScriptError('Knuth', 'Invalid or truncated bytecode.');
+            }
             const ops = parsed.operations;
             if (ops.length > maxOps) throw new ScriptError('Editor', 'Maximum 256 operations.');
-            let offset = 0;
-            const lines = ops.map(operation => {
-                const next = offset + operation.serializedSize * 2;
-                const line = hex.slice(offset, next);
-                offset = next;
-                return line;
-            });
-            if (offset !== hex.length) throw new ScriptError('Knuth', 'Invalid or truncated bytecode.');
+            // This SDK can serialize a failed decode as a reserved opcode.
+            // Compare with the source to catch a failed push before the last op.
+            const lines = ops.map(operation => sdk.bytesToHexStr(operation.toData()));
+            if (lines.join('') !== hex.toLowerCase()) {
+                throw new ScriptError('Knuth', 'Invalid or truncated bytecode.');
+            }
             return {parsed, ops, lines, instructionLines: ops.map((_, i) => i)};
         }
 
-        const mnemonics = [], lines = [], instructionLines = [];
+        const mnemonics = [], tokens = [], lines = [], instructionLines = [];
         for (const line of input.split(/\r?\n/)) {
             const commentAt = line.indexOf('#');
             const code = commentAt < 0 ? line : line.slice(0, commentAt);
             for (const token of code.match(/\S+/g) || []) {
                 if (mnemonics.length >= maxOps) throw new ScriptError('Editor', 'Maximum 256 operations.');
                 mnemonics.push(nativeMnemonic(sdk, token));
+                tokens.push(token);
                 instructionLines.push(lines.length);
                 lines.push(token);
             }
@@ -75,7 +86,14 @@
         }
         // Send the whole normalized assembly to the Knuth script parser.
         const parsed = sdk.Script.fromString(mnemonics.join(' '));
-        if (!parsed?.valid) throw new ScriptError('Knuth', 'Invalid script assembly.');
+        if (!parsed?.valid) {
+            const rejected = mnemonics.findIndex(mnemonic => !sdk.Script.fromString(mnemonic));
+            if (rejected < 0) throw new ScriptError('Knuth', 'Invalid script assembly.');
+            const token = tokens[rejected];
+            const reason = /^OP_/i.test(token) && token === mnemonics[rejected]
+                ? 'Unknown opcode: ' : 'Invalid instruction: ';
+            throw new ScriptError('Knuth', reason + token);
+        }
         const ops = parsed.operations;
         if (ops.length !== instructionLines.length) {
             throw new ScriptError('Knuth', 'The decoded instruction count does not match the editor.');
@@ -86,12 +104,15 @@
     function nativeMnemonic(sdk, token) {
         if (/^OP_/i.test(token)) {
             const opcode = opcodeHelp.forToken(token);
-            if (opcode?.byte === undefined) throw new ScriptError('Editor', 'Unknown opcode: ' + token);
+            // Keep the prefix on unfamiliar names so Knuth cannot interpret
+            // an unknown opcode such as OP_22 as a numeric literal.
+            if (opcode?.byte === undefined) return token;
             return '0x' + opcode.byte.toString(16).padStart(2, '0');
         }
         if (token.startsWith('<') && token.endsWith('>')) {
             const hex = token.slice(1, -1);
-            const data = bytes(hex);
+            const data = decodeHex(sdk, hex);
+            if (!data) throw new ScriptError('Knuth', 'Invalid hexadecimal push: ' + token);
             const opcode = sdk.Operation.minimalOpcodeFromData(data);
             return data.length === 0 || sdk.Operation.opcodeIsNumeric(opcode)
                 ? sdk.Opcode.toHexadecimal(opcode)
@@ -257,5 +278,7 @@
     byId('next').onclick = () => advance(false);
     byId('run').onclick = () => advance(true);
     updateEditor();
+    // Use the runtime version even before the first script is validated.
+    loadSdk().catch(() => {});
     window.addEventListener('pagehide', event => { if (!event.persisted) release(); });
 })();
