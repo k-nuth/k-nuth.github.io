@@ -195,13 +195,34 @@
         debug = program = script = undefined;
     }
 
+    function stackItemHex(bytes) {
+        return Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('');
+    }
+
+    function readAlternateStack(snapshot) {
+        if (snapshot.toNative().emptyAlternate()) return [];
+
+        // The SDK exposes pop, so read from a copy and leave the live VM untouched.
+        const copy = snapshot.copy();
+        try {
+            const native = copy.toNative();
+            const values = [];
+            while (!native.emptyAlternate()) {
+                values.push(stackItemHex(native.popAlternate()));
+            }
+            return values;
+        } finally {
+            copy.dispose();
+        }
+    }
+
     function capture(status = 0) {
         const snapshot = debug.lastProgram;
-        const stack = Array.from({length: snapshot.size}, (_, i) =>
-            Array.from(snapshot.item(i), byte => byte.toString(16).padStart(2, '0')).join(''));
+        const stack = Array.from({length: snapshot.size}, (_, i) => stackItemHex(snapshot.item(i)));
+        const alternateStack = readAlternateStack(snapshot);
         const done = status !== 0 || !debug.stepsAvailable;
         const result = done && status === 0 ? debug.end() : status;
-        history.push({step: debug.stepNumber, stack, done, status, result,
+        history.push({step: debug.stepNumber, stack, alternateStack, done, status, result,
             truth: done && result === 0 && snapshot.stackResult(cleanStack)});
         position = history.length - 1;
     }
@@ -265,10 +286,14 @@
         byId('current').textContent = current;
         updateEditor(line, reveal);
 
-        const values = frame?.stack || [];
-        byId('depth').textContent = values.length + (values.length === 1 ? ' item' : ' items');
-        byId('stack-empty').hidden = values.length > 0;
-        byId('stack').replaceChildren(...values.map((value, i) => {
+        renderStack(frame?.stack || []);
+        renderStack(frame?.alternateStack || [], 'alt-');
+    }
+
+    function renderStack(values, prefix = '') {
+        byId(prefix + 'depth').textContent = values.length + (values.length === 1 ? ' item' : ' items');
+        byId(prefix + 'stack-empty').hidden = values.length > 0;
+        byId(prefix + 'stack').replaceChildren(...values.map((value, i) => {
             const row = document.createElement('li');
             const index = document.createElement('span');
             index.className = 'stack-index';

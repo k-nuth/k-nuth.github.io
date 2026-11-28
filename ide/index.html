@@ -6,11 +6,11 @@
 <meta name="color-scheme" content="dark">
 <title>Script IDE · Knuth</title>
 <link rel="icon" href="logo-white.svg" type="image/svg+xml">
-<link rel="stylesheet" href="script-debugger.css?v=13">
+<link rel="stylesheet" href="script-debugger.css?v=14">
 <script src="opcode-help.js?v=1" defer></script>
 <script src="script-examples.js?v=2" defer></script>
 <script src="script-rules.js?v=2" defer></script>
-<script src="script-debugger.js?v=10" defer></script>
+<script src="script-debugger.js?v=11" defer></script>
 <script src="opcode-popover.js?v=1" defer></script>
 </head>
 <body>
@@ -75,11 +75,18 @@
                 </div>
             </div>
         </section>
-        <section class="stack-pane" aria-labelledby="stack-title">
-            <div class="pane-title"><h2 id="stack-title">Main stack</h2><span id="script-depth">0 items</span></div>
-            <p id="script-stack-empty" class="stack-empty">Empty stack</p>
-            <ol id="script-stack" class="script-stack"></ol>
-        </section>
+        <div class="stack-pane">
+            <section class="stack-section" aria-labelledby="stack-title">
+                <div class="pane-title"><h2 id="stack-title">Main stack</h2><span id="script-depth">0 items</span></div>
+                <p id="script-stack-empty" class="stack-empty">Empty stack</p>
+                <ol id="script-stack" class="script-stack"></ol>
+            </section>
+            <section class="stack-section" aria-labelledby="alt-stack-title">
+                <div class="pane-title"><h2 id="alt-stack-title">Alternate stack</h2><span id="script-alt-depth">0 items</span></div>
+                <p id="script-alt-stack-empty" class="stack-empty">Empty stack</p>
+                <ol id="script-alt-stack" class="script-stack"></ol>
+            </section>
+        </div>
     </div>
     <div class="statusbar">
         <p id="script-status" role="status">Paste a script, then validate and format it.</p>
