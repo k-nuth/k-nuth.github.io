@@ -6,11 +6,11 @@
 <meta name="color-scheme" content="dark">
 <title>Script IDE · Knuth</title>
 <link rel="icon" href="logo-white.svg" type="image/svg+xml">
-<link rel="stylesheet" href="script-debugger.css?v=14">
+<link rel="stylesheet" href="script-debugger.css?v=15">
 <script src="opcode-help.js?v=1" defer></script>
-<script src="script-examples.js?v=2" defer></script>
+<script src="script-examples.js?v=3" defer></script>
 <script src="script-rules.js?v=2" defer></script>
-<script src="script-debugger.js?v=12" defer></script>
+<script src="script-debugger.js?v=14" defer></script>
 <script src="opcode-popover.js?v=1" defer></script>
 </head>
 <body>
@@ -57,7 +57,11 @@
                 </div>
                 <p id="script-transaction-result" class="context-note" role="status" hidden></p>
                 <p id="script-transaction-error" class="context-error" role="alert" hidden></p>
-                <p id="script-transaction-hint" class="context-note">Knuth runs the editor script with the transaction and selected input. Missing spent outputs can produce default values in UTXO introspection and limit signature checks.</p>
+                <div class="context-actions">
+                    <label for="script-spent-value">Spent value (sat)</label>
+                    <input id="script-spent-value" type="text" inputmode="numeric" maxlength="16" placeholder="Optional" disabled>
+                </div>
+                <p id="script-transaction-hint" class="context-note">Use the selected input’s spent value for signature checks. UTXO introspection requires the spent outputs.</p>
             </div>
         </fieldset>
     </details>
@@ -86,6 +90,15 @@
                 <p id="script-alt-stack-empty" class="stack-empty">Empty stack</p>
                 <ol id="script-alt-stack" class="script-stack"></ol>
             </section>
+            <section class="vm-panel" aria-labelledby="vm-title">
+                <div class="pane-title"><h2 id="vm-title">VM limits</h2></div>
+                <dl class="vm-metrics">
+                    <dt>Operation cost</dt><dd id="script-vm-cost">—</dd>
+                    <dt>Hash iterations</dt><dd id="script-vm-hash">—</dd>
+                    <dt>Signature checks</dt><dd id="script-vm-sigs">—</dd>
+                </dl>
+                <p id="script-vm-note">Validate a script to see usage.</p>
+            </section>
         </div>
     </div>
     <div class="statusbar">
@@ -98,7 +111,7 @@
     <header class="picker-header">
         <div>
             <h2 id="script-examples-title">Script examples</h2>
-            <p id="script-examples-hint">Choose an example to replace the current script.</p>
+            <p id="script-examples-hint">Choose an example to load its script and any required transaction context.</p>
         </div>
         <form method="dialog"><button type="submit" class="opcode-close" aria-label="Close examples">×</button></form>
     </header>
