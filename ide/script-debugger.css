@@ -105,60 +105,54 @@ textarea { display: block; position: relative; width: 100%; height: 100%; paddin
     overflow-wrap: anywhere;
 }
 .script-error span { min-width: 0; }
-.execution-context { border-bottom: 1px solid var(--border); background: var(--chrome); }
-.execution-context summary {
-    padding: 7px 12px;
-    cursor: pointer;
-    font-size: 13px;
-    font-weight: 600;
-}
-.execution-context summary:hover { background: #292135; }
-.execution-context summary span {
-    margin-inline-start: 9px;
-    color: var(--muted);
-    font-size: 12px;
-    font-weight: 400;
-    overflow-wrap: anywhere;
-}
-.context-fields {
+.context-bar {
     display: grid;
-    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-    gap: 14px;
-    min-inline-size: 0;
-    max-block-size: min(46dvh, 330px);
-    overflow: auto;
-    margin: 0;
-    padding: 10px 12px 14px;
-    border: 0;
+    grid-template-columns: minmax(0, 285px) minmax(0, 240px);
+    gap: 8px;
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--border);
+    background: var(--chrome);
 }
-.context-field { display: grid; align-content: start; gap: 6px; min-inline-size: 0; }
-.context-field label, .context-label { font-size: 12px; font-weight: 600; }
-.context-field select { min-inline-size: 0; max-inline-size: 100%; }
-.context-field textarea {
+.context-trigger { min-width: 0; padding-block: 5px; }
+.context-trigger > span { display: grid; min-width: 0; }
+.context-label { color: var(--muted); font-size: 11px; }
+.context-trigger strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; font-weight: 600; }
+.context-note, .context-error { margin: 0; font-size: 12px; overflow-wrap: anywhere; }
+.context-note { color: var(--muted); }
+.context-error { color: #ffe0eb; }
+.transaction-fields { align-content: start; gap: 8px; padding: 14px 16px; }
+.transaction-fields label { font-size: 12px; font-weight: 600; }
+.transaction-fields textarea, #script-spent-value {
     height: auto;
-    min-height: 72px;
     padding: 8px 10px;
     border: 1px solid #514161;
     border-radius: 5px;
     background: #13101b;
+    color: var(--text);
     font: 13px/1.5 var(--mono);
 }
-.context-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
-#script-spent-value {
-    width: 19ch;
-    max-width: 100%;
-    padding: 6px 8px;
-    border: 1px solid #514161;
-    border-radius: 5px;
-    background: #13101b;
-    color: var(--text);
-    font: 13px var(--mono);
+.transaction-fields textarea { resize: vertical; min-height: 72px; max-height: 30dvh; }
+#script-parse-tx { justify-self: start; }
+#script-transaction-details:not([hidden]) { display: grid; gap: 12px; }
+.transaction-facts {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px 12px;
+    margin: 0;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--chrome);
 }
-#script-spent-value:disabled { opacity: .48; }
-.context-note, .context-error { margin: 0; font-size: 12px; overflow-wrap: anywhere; }
-.context-note { color: var(--muted); }
-.context-note a { color: var(--accent); }
-.context-error { color: #ffe0eb; }
+.transaction-facts dt { color: var(--muted); font-size: 12px; }
+.transaction-facts dd { margin: 2px 0 0; overflow-wrap: anywhere; font: 13px var(--mono); }
+.transaction-id { grid-column: 1 / -1; }
+.transaction-input-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.transaction-input-fields > div { display: grid; gap: 4px; min-width: 0; }
+.transaction-input-fields :is(select, input) { min-width: 0; }
+#script-spent-value:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+#script-transaction-dialog .picker-footer { gap: 6px; padding-inline: 10px; }
+#script-transaction-clear { margin-inline-end: auto; }
 .picker-trigger {
     display: flex;
     align-items: center;
@@ -217,7 +211,7 @@ textarea { display: block; position: relative; width: 100%; height: 100%; paddin
     .editor { grid-template-columns: 36px minmax(0, 1fr); height: clamp(230px, 42dvh, 400px); }
     .debug-controls { border-left: 0; padding-left: 0; }
     #script-example { margin-inline-start: 0; }
-    .context-fields { grid-template-columns: minmax(0, 1fr); max-block-size: 55dvh; }
+    .context-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .script-stack { max-height: 220px; }
 }
 
@@ -263,6 +257,7 @@ textarea { display: block; position: relative; width: 100%; height: 100%; paddin
 .ide-picker::backdrop { background: #0a0713a3; }
 #script-rules-picker { --picker-width: 710px; }
 #script-examples-picker { --picker-width: 610px; }
+#script-transaction-dialog { --picker-width: 610px; }
 .picker-header {
     display: flex;
     justify-content: space-between;
@@ -274,7 +269,7 @@ textarea { display: block; position: relative; width: 100%; height: 100%; paddin
 }
 .picker-header h2 { margin: 0; font-size: 17px; font-weight: 600; }
 .picker-header p { margin: 3px 0 0; color: var(--muted); font-size: 12px; }
-.rules-form { display: grid; grid-template-rows: minmax(0, 1fr) auto; min-height: 0; }
+.picker-form { display: grid; grid-template-rows: minmax(0, 1fr) auto; min-height: 0; }
 .picker-list {
     display: grid;
     gap: 6px;
@@ -313,7 +308,7 @@ textarea { display: block; position: relative; width: 100%; height: 100%; paddin
 .rules-choice-edition:empty { display: none; }
 .rules-choice-description { display: block; margin-top: 3px; color: var(--muted); font-size: 12px; }
 .rules-choice-unchanged { color: var(--accent); font-weight: 600; }
-.rules-footer {
+.picker-footer {
     display: flex;
     flex-wrap: wrap;
     justify-content: flex-end;

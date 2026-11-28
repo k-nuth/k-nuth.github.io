@@ -6,13 +6,18 @@
     const source = byId('source');
     const format = byId('format');
     const example = byId('example');
+    const rulesButton = byId('rules');
     const selectedRules = createScriptRules(onEdit);
+    const transactionButton = byId('open-transaction');
+    const transactionDialog = byId('transaction-dialog');
     const txSource = byId('transaction');
     const txInput = byId('input-index');
     const spentValueInput = byId('spent-value');
     const parseTx = byId('parse-tx');
-    let transactionContext, sampleTransaction, vmBudget;
-    let parsingTransaction = false, cleanStack = false;
+    const clearTx = byId('transaction-clear');
+    const applyTx = byId('transaction-apply');
+    let transactionContext, transactionDraft, vmBudget;
+    let cleanStack = false;
     let history = [], operations = [], operationLines = [], position = 0, loading = false;
     let activeLine;
 
@@ -55,12 +60,13 @@
     }
 
     function updateContext() {
-        byId('context-fields').disabled = loading;
-        parseTx.disabled = loading || parsingTransaction || !txSource.value.trim();
-        const txLabel = transactionContext ? 'Input ' + txInput.value
-            + (spentValueInput.value.trim() ? ' · Spent value supplied' : ' · Spent outputs unavailable')
-            : txSource.value.trim() ? 'Transaction not parsed' : 'No transaction';
-        byId('context-summary').textContent = selectedRules().label + ' · ' + txLabel;
+        rulesButton.disabled = transactionButton.disabled = loading;
+        const tx = transactionContext?.transaction;
+        const txLabel = tx ? `Input ${transactionContext.inputIndex} · ${tx.inputs.length} in / ${tx.outputs.length} out`
+            : transactionContext ? 'Example transaction' : 'No transaction';
+        byId('transaction-value').textContent = txLabel;
+        transactionButton.title = txLabel;
+        rulesButton.title = selectedRules().label;
     }
 
     function transactionError(message = '') {
@@ -69,36 +75,94 @@
         error.hidden = !message;
     }
 
-    function readTransaction(sdk) {
-        if (transactionContext || !txSource.value.trim()) return transactionContext;
-
-        const hex = txSource.value.replace(/\s/g, '').replace(/^0x/i, '');
+    function readTransaction(sdk, raw) {
+        const hex = raw.replace(/\s/g, '').replace(/^0x/i, '').toLowerCase();
         if (hex.length > maxTransactionBytes * 2) {
             throw new ScriptError('Editor', 'Transaction hex exceeds the 1 MB input limit.');
         }
         const data = decodeHex(sdk, hex);
         if (!data) throw new ScriptError('Knuth', 'Expected complete hexadecimal bytes for the transaction.');
         const transaction = sdk.Transaction.fromData(data);
-        if (!transaction || sdk.bytesToHexStr(transaction.toData(true)) !== hex.toLowerCase()) {
+        if (!transaction || sdk.bytesToHexStr(transaction.toData(true)) !== hex) {
             throw new ScriptError('Knuth', 'Invalid BCH transaction. Paste one complete wire-format transaction.');
         }
         if (!transaction.inputs.length) {
             throw new ScriptError('Editor', 'This transaction has no inputs to select.');
         }
 
-        const txid = sdk.encodeHash(transaction.hash);
-        const result = byId('transaction-result');
-        result.textContent = txid + ' · Inputs ' + transaction.inputs.length
-            + ' · Outputs ' + transaction.outputs.length + ' · Version ' + transaction.version
-            + ' · Locktime ' + transaction.locktime;
-        result.hidden = false;
+        return {hex, transaction, txid: sdk.encodeHash(transaction.hash)};
+    }
+
+    function showTransactionDetails(parsed, inputIndex = 0, spentValue) {
+        byId('transaction-details').hidden = !parsed;
+        spentValueInput.value = spentValue?.toString() ?? '';
+        if (!parsed) {
+            txInput.replaceChildren();
+            return;
+        }
+        const {transaction, txid} = parsed;
+        byId('transaction-id').textContent = txid;
+        byId('transaction-inputs').textContent = transaction.inputs.length;
+        byId('transaction-outputs').textContent = transaction.outputs.length;
+        byId('transaction-version').textContent = transaction.version;
+        byId('transaction-locktime').textContent = transaction.locktime;
         txInput.replaceChildren(...transaction.inputs.map((_, index) => new Option(index, index)));
-        txInput.disabled = false;
-        spentValueInput.disabled = false;
+        txInput.value = inputIndex;
+    }
+
+    function updateTransactionForm() {
+        const empty = !txSource.value.trim();
+        const {parsed, loading} = transactionDraft;
+        txSource.readOnly = txInput.disabled = spentValueInput.disabled = loading;
+        clearTx.disabled = loading || empty;
+        parseTx.hidden = Boolean(parsed);
+        parseTx.disabled = loading || empty;
+        applyTx.disabled = loading || (empty && !transactionContext);
+        applyTx.textContent = empty && transactionContext ? 'Remove transaction' : 'Apply transaction';
+    }
+
+    function applyTransaction(next) {
+        const previous = transactionContext;
+        const changed = previous?.hex !== next?.hex || previous?.inputIndex !== next?.inputIndex
+            || previous?.spentValue !== next?.spentValue;
+        transactionContext = next && {...next, sample: !changed && previous?.sample};
+        transactionDialog.close();
+        if (changed) onEdit();
+        else updateContext();
+    }
+
+    async function inspectTransaction(apply) {
+        const draft = transactionDraft;
+        if (draft.loading) return;
+        if (!txSource.value.trim()) {
+            if (apply) applyTransaction(undefined);
+            return;
+        }
+        draft.loading = true;
+        updateTransactionForm();
         transactionError();
-        transactionContext = transaction;
-        updateContext();
-        return transaction;
+        try {
+            if (!draft.parsed) {
+                const sdk = await loadSdk();
+                if (!transactionDialog.open || transactionDraft !== draft) return;
+                draft.parsed = readTransaction(sdk, txSource.value);
+                const previous = transactionContext?.hex === draft.parsed.hex ? transactionContext : undefined;
+                showTransactionDetails(draft.parsed, previous?.inputIndex, previous?.spentValue);
+            }
+            if (apply) {
+                const inputIndex = Number(txInput.value);
+                const spentValue = readSpentValue();
+                applyTransaction({...draft.parsed, inputIndex, spentValue});
+            }
+        } catch (error) {
+            if (transactionDraft === draft && transactionDialog.open) transactionError(error.message);
+        } finally {
+            draft.loading = false;
+            if (transactionDraft === draft && transactionDialog.open) {
+                updateTransactionForm();
+                if (!apply && draft.parsed) txInput.focus({preventScroll: true});
+            }
+        }
     }
 
     function scriptFlags(sdk) {
@@ -357,14 +421,15 @@
             release();
             const sdk = await loadSdk();
             const flags = scriptFlags(sdk);
-            const transaction = readTransaction(sdk);
-            const inputIndex = transaction ? Number(txInput.value) : 0;
+            if (transactionContext && !transactionContext.transaction) {
+                transactionContext = {...transactionContext, ...readTransaction(sdk, transactionContext.hex)};
+            }
+            const {transaction, inputIndex = 0, spentValue} = transactionContext || {};
             const formatted = parse(sdk, source.value, format.value);
             script = formatted.parsed;
             operations = formatted.ops.map(operation => operation.toString(flags));
             operationLines = formatted.instructionLines;
             cleanStack = Boolean(flags & sdk.ScriptFlags.bchCleanstack);
-            const spentValue = transaction ? readSpentValue() : undefined;
             program = new sdk.Program(script, transaction || new sdk.Transaction(0, 0, [], []), inputIndex, flags, spentValue);
             vmBudget = undefined;
             if (transaction && program.toNative().isChipVmLimitsEnabled()) {
@@ -415,49 +480,56 @@
         render('Validate and format the script to begin.');
     }
 
-    parseTx.onclick = async () => {
-        parsingTransaction = true;
-        updateContext();
-        try {
-            readTransaction(await loadSdk());
-        } catch (error) {
-            const origin = error.origin === 'Knuth' ? '' : error.origin;
-            transactionError(origin ? origin + ' · ' + error.message : error.message);
-        } finally {
-            parsingTransaction = false;
-            updateContext();
-        }
-    };
-    function resetTransaction() {
-        transactionContext = undefined;
-        txInput.replaceChildren(new Option('—', ''));
-        txInput.disabled = true;
-        spentValueInput.value = '';
-        spentValueInput.disabled = true;
-        byId('transaction-result').hidden = true;
+    transactionButton.onclick = () => {
+        const {hex = '', inputIndex, spentValue, transaction} = transactionContext || {};
+        transactionDraft = {parsed: transaction ? transactionContext : undefined, loading: false};
+        txSource.value = hex;
+        txSource.scrollTop = 0;
+        showTransactionDetails(transactionDraft.parsed, inputIndex, spentValue);
         transactionError();
-    }
-    txSource.addEventListener('input', () => {
-        sampleTransaction = undefined;
-        resetTransaction();
-        onEdit();
+        updateTransactionForm();
+        transactionDialog.showModal();
+    };
+    transactionDialog.addEventListener('click', event => {
+        if (event.target !== transactionDialog) return;
+        const {left, right, top, bottom} = transactionDialog.getBoundingClientRect();
+        if (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom) transactionDialog.close();
     });
+    transactionDialog.addEventListener('close', () => {
+        if (!transactionDialog.open) transactionDraft = undefined;
+    });
+    byId('transaction-cancel').onclick = () => transactionDialog.close();
+    byId('transaction-form').onsubmit = event => {
+        event.preventDefault();
+        inspectTransaction(true);
+    };
+    parseTx.onclick = () => inspectTransaction(false);
+    function editTransactionHex() {
+        transactionDraft.parsed = undefined;
+        showTransactionDetails();
+        transactionError();
+        updateTransactionForm();
+    }
+    clearTx.onclick = () => {
+        txSource.value = '';
+        editTransactionHex();
+        txSource.focus();
+    };
+    txSource.addEventListener('input', editTransactionHex);
     txInput.addEventListener('change', () => {
         spentValueInput.value = '';
-        onEdit();
+        transactionError();
     });
-    spentValueInput.addEventListener('input', onEdit);
+    spentValueInput.addEventListener('input', () => transactionError());
 
     createScriptExamples(example, ({source: content, format: encoding = 'asm', transaction, spentValue = ''}) => {
         source.value = content;
         format.value = encoding;
         source.scrollTop = 0;
         source.scrollLeft = 0;
-        if (transaction || sampleTransaction) {
-            resetTransaction();
-            txSource.value = transaction || '';
-            spentValueInput.value = spentValue;
-            sampleTransaction = transaction;
+        if (transaction || transactionContext?.sample) {
+            transactionContext = transaction ? {hex: transaction, inputIndex: 0,
+                spentValue: spentValue ? BigInt(spentValue) : undefined, sample: true} : undefined;
         }
         onEdit();
     });
@@ -469,6 +541,7 @@
     byId('next').onclick = () => advance(false);
     byId('run').onclick = () => advance(true);
     updateEditor();
+    updateContext();
     // Use the runtime version even before the first script is validated.
     loadSdk().catch(() => {});
     window.addEventListener('pagehide', event => { if (!event.persisted) release(); });

@@ -6,11 +6,11 @@
 <meta name="color-scheme" content="dark">
 <title>Script IDE · Knuth</title>
 <link rel="icon" href="logo-white.svg" type="image/svg+xml">
-<link rel="stylesheet" href="script-debugger.css?v=16">
+<link rel="stylesheet" href="script-debugger.css?v=17">
 <script src="opcode-help.js?v=1" defer></script>
 <script src="script-examples.js?v=3" defer></script>
 <script src="script-rules.js?v=3" defer></script>
-<script src="script-debugger.js?v=14" defer></script>
+<script src="script-debugger.js?v=15" defer></script>
 <script src="opcode-popover.js?v=1" defer></script>
 </head>
 <body>
@@ -38,33 +38,14 @@
         </div>
         <button id="script-example" class="picker-trigger" type="button" aria-haspopup="dialog" aria-controls="script-examples-picker">Examples</button>
     </div>
-    <details class="execution-context">
-        <summary>Execution context <span id="script-context-summary">Leibniz · 2026-May · Upgrade 12 · No transaction</span></summary>
-        <fieldset id="script-context-fields" class="context-fields" aria-label="Execution context">
-            <div class="context-field">
-                <span id="script-rules-label" class="context-label">Script rules</span>
-                <button id="script-rules" class="picker-trigger" type="button" aria-haspopup="dialog" aria-controls="script-rules-picker" aria-labelledby="script-rules-label script-rules-value">
-                    <span id="script-rules-value">Leibniz · 2026-May · Upgrade 12</span>
-                </button>
-            </div>
-            <div class="context-field">
-                <label for="script-transaction">Transaction hex</label>
-                <textarea id="script-transaction" class="context-hex" rows="3" wrap="off" placeholder="Paste a raw BCH transaction" spellcheck="false" autocapitalize="off" autocomplete="off" aria-describedby="script-transaction-hint"></textarea>
-                <div class="context-actions">
-                    <button id="script-parse-tx" type="button" disabled>Parse transaction</button>
-                    <label for="script-input-index">Input index</label>
-                    <select id="script-input-index" disabled><option value="">—</option></select>
-                </div>
-                <p id="script-transaction-result" class="context-note" role="status" hidden></p>
-                <p id="script-transaction-error" class="context-error" role="alert" hidden></p>
-                <div class="context-actions">
-                    <label for="script-spent-value">Spent value (sat)</label>
-                    <input id="script-spent-value" type="text" inputmode="numeric" maxlength="16" placeholder="Optional" disabled>
-                </div>
-                <p id="script-transaction-hint" class="context-note">Use the selected input’s spent value for signature checks. UTXO introspection requires the spent outputs.</p>
-            </div>
-        </fieldset>
-    </details>
+    <div class="context-bar" role="group" aria-label="Execution context">
+        <button id="script-rules" class="picker-trigger context-trigger" type="button" aria-haspopup="dialog" aria-controls="script-rules-picker">
+            <span><span class="context-label">Script rules</span><strong id="script-rules-value">Leibniz · 2026-May · Upgrade 12</strong></span>
+        </button>
+        <button id="script-open-transaction" class="picker-trigger context-trigger" type="button" aria-haspopup="dialog" aria-controls="script-transaction-dialog">
+            <span><span class="context-label">Transaction</span><strong id="script-transaction-value">No transaction</strong></span>
+        </button>
+    </div>
     <div id="script-error" class="script-error" role="alert" hidden>
         <strong id="script-error-origin"></strong>
         <span id="script-error-message"></span>
@@ -125,11 +106,50 @@
         </div>
         <form method="dialog"><button type="submit" class="opcode-close" aria-label="Close Script rules">×</button></form>
     </header>
-    <form id="script-rules-form" class="rules-form">
+    <form id="script-rules-form" class="picker-form">
         <div id="script-rules-list" class="picker-list" role="group" aria-label="Available Script rules"></div>
-        <footer class="rules-footer">
+        <footer class="picker-footer">
             <button id="script-rules-cancel" type="button">Cancel</button>
             <button type="submit" class="primary">Apply rules</button>
+        </footer>
+    </form>
+</dialog>
+<dialog id="script-transaction-dialog" class="ide-picker" aria-labelledby="script-transaction-title">
+    <header class="picker-header">
+        <h2 id="script-transaction-title">Transaction context</h2>
+        <form method="dialog"><button type="submit" class="opcode-close" aria-label="Close transaction context">×</button></form>
+    </header>
+    <form id="script-transaction-form" class="picker-form">
+        <div class="picker-list transaction-fields">
+            <label for="script-transaction">Transaction hex</label>
+            <textarea id="script-transaction" rows="4" placeholder="Paste a raw BCH transaction" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+            <button id="script-parse-tx" type="button" disabled>Parse transaction</button>
+            <p id="script-transaction-error" class="context-error" role="alert" hidden></p>
+            <section id="script-transaction-details" hidden>
+                <dl class="transaction-facts">
+                    <div class="transaction-id"><dt>Transaction ID</dt><dd id="script-transaction-id"></dd></div>
+                    <div><dt>Inputs</dt><dd id="script-transaction-inputs"></dd></div>
+                    <div><dt>Outputs</dt><dd id="script-transaction-outputs"></dd></div>
+                    <div><dt>Version</dt><dd id="script-transaction-version"></dd></div>
+                    <div><dt>Locktime</dt><dd id="script-transaction-locktime"></dd></div>
+                </dl>
+                <div class="transaction-input-fields">
+                    <div>
+                        <label for="script-input-index">Input index</label>
+                        <select id="script-input-index"></select>
+                    </div>
+                    <div>
+                        <label for="script-spent-value">Spent value (sat)</label>
+                        <input id="script-spent-value" type="text" inputmode="numeric" maxlength="16" placeholder="Optional" aria-describedby="script-transaction-hint">
+                    </div>
+                </div>
+                <p id="script-transaction-hint" class="context-note">The spent value is used for signature checks. UTXO introspection requires the spent outputs.</p>
+            </section>
+        </div>
+        <footer class="picker-footer">
+            <button id="script-transaction-clear" type="button">Clear</button>
+            <button id="script-transaction-cancel" type="button">Cancel</button>
+            <button id="script-transaction-apply" type="submit" class="primary">Apply transaction</button>
         </footer>
     </form>
 </dialog>
