@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="dark">
 <title>Script IDE · Knuth</title>
 <link rel="icon" href="logo-white.svg" type="image/svg+xml">
-<link rel="stylesheet" href="script-debugger.css?v=17">
+<link rel="stylesheet" href="script-debugger.css?v=18">
 <script src="opcode-help.js?v=1" defer></script>
 <script src="script-examples.js?v=3" defer></script>
 <script src="script-rules.js?v=3" defer></script>
@@ -37,14 +37,14 @@
             <button id="script-run" type="button" disabled>Run</button>
         </div>
         <button id="script-example" class="picker-trigger" type="button" aria-haspopup="dialog" aria-controls="script-examples-picker">Examples</button>
-    </div>
-    <div class="context-bar" role="group" aria-label="Execution context">
-        <button id="script-rules" class="picker-trigger context-trigger" type="button" aria-haspopup="dialog" aria-controls="script-rules-picker">
-            <span><span class="context-label">Script rules</span><strong id="script-rules-value">Leibniz · 2026-May · Upgrade 12</strong></span>
-        </button>
-        <button id="script-open-transaction" class="picker-trigger context-trigger" type="button" aria-haspopup="dialog" aria-controls="script-transaction-dialog">
-            <span><span class="context-label">Transaction</span><strong id="script-transaction-value">No transaction</strong></span>
-        </button>
+        <div class="context-controls" role="group" aria-label="Execution context">
+            <button id="script-rules" class="picker-trigger context-trigger" type="button" aria-haspopup="dialog" aria-controls="script-rules-picker">
+                <span><span class="context-label">Script rules</span><strong id="script-rules-value">Leibniz · 2026-May · Upgrade 12</strong></span>
+            </button>
+            <button id="script-open-transaction" class="picker-trigger context-trigger" type="button" aria-haspopup="dialog" aria-controls="script-transaction-dialog">
+                <span><span class="context-label">Transaction</span><strong id="script-transaction-value">No transaction</strong></span>
+            </button>
+        </div>
     </div>
     <div id="script-error" class="script-error" role="alert" hidden>
         <strong id="script-error-origin"></strong>
