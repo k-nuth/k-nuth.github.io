@@ -3,33 +3,55 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Script debugger · Knuth</title>
+<meta name="color-scheme" content="dark">
+<title>Script IDE · Knuth</title>
 <link rel="icon" href="logo-white.svg" type="image/svg+xml">
-<link rel="stylesheet" href="script-debugger.css?v=1">
-<script src="script-debugger.js?v=1" defer></script>
+<link rel="stylesheet" href="script-debugger.css?v=2">
+<script src="script-debugger.js?v=2" defer></script>
 </head>
 <body>
-<header class="ide-header"><a href="/" aria-label="Knuth home"><img src="logo-white.svg" alt="Knuth" width="72"></a></header>
-<main id="script-view" class="headers-page">
-<h1>Script debugger</h1>
-<div class="script-grid">
-<section class="panel"><label for="script-source">Script</label>
-<textarea id="script-source" rows="7" spellcheck="false">OP_2 OP_3 OP_ADD OP_5 OP_EQUAL</textarea>
-<div class="script-controls"><label for="script-format">Format</label>
-<select id="script-format"><option value="asm">Assembly</option><option value="hex">Hex</option></select>
-<button id="script-load" type="button">Load script</button></div>
-<p class="script-hint">Standalone execution with no transaction context or verification flags. Use <code>&lt;abcd&gt;</code> to push hex bytes.</p>
-</section>
-<section class="panel"><h2>Execution</h2>
-<div class="script-controls">
-<button id="script-prev" type="button" disabled>Back</button>
-<button id="script-next" type="button" disabled>Step</button>
-<button id="script-run" type="button" disabled>Run</button>
-</div>
-<p id="script-status" role="status">Load a script to begin.</p>
-<ol id="script-ops" class="script-ops"></ol>
-</section>
-<section class="panel"><h2>Main stack</h2><p class="script-hint">Top first · hex bytes</p><ol id="script-stack" class="script-stack"></ol></section>
-</div></main>
+<header class="ide-header">
+    <a href="/" aria-label="Knuth home"><img src="logo-white.svg" alt="Knuth" width="58" height="34"></a>
+    <h1>Script IDE</h1>
+</header>
+<main class="workbench">
+    <div class="toolbar" aria-label="Script controls">
+        <div class="toolbar-group">
+            <label class="sr-only" for="script-format">Script format</label>
+            <select id="script-format"><option value="asm">Assembly</option><option value="hex">Hex</option></select>
+            <button id="script-load" class="primary" type="button">Validate &amp; format</button>
+        </div>
+        <div class="toolbar-group debug-controls">
+            <button id="script-prev" type="button" disabled>Back</button>
+            <button id="script-next" type="button" disabled>Step</button>
+            <button id="script-run" type="button" disabled>Run</button>
+        </div>
+    </div>
+    <div class="workspace">
+        <section class="editor-pane" aria-labelledby="script-editor-label">
+            <div class="pane-title editor-title">
+                <label id="script-editor-label" for="script-source">script.asm</label>
+                <span id="script-current" class="current-instruction"></span>
+            </div>
+            <div class="editor">
+                <div class="gutter" aria-hidden="true"><pre id="script-lines">1</pre></div>
+                <div class="source">
+                    <div id="script-highlight" aria-hidden="true" hidden></div>
+                    <textarea id="script-source" maxlength="20000" wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off" aria-describedby="script-hint">OP_2 OP_3 OP_ADD OP_5 OP_EQUAL</textarea>
+                </div>
+            </div>
+        </section>
+        <section class="stack-pane" aria-labelledby="stack-title">
+            <div class="pane-title"><h2 id="stack-title">Main stack</h2><span id="script-depth">0 items</span></div>
+            <p class="stack-caption">Top first · hex bytes</p>
+            <p id="script-stack-empty" class="stack-empty">Empty stack</p>
+            <ol id="script-stack" class="script-stack"></ol>
+        </section>
+    </div>
+    <div class="statusbar">
+        <p id="script-status" role="status">Paste a script, then validate and format it.</p>
+        <p id="script-hint">Standalone script · no transaction context or flags. In assembly, use <code>&lt;abcd&gt;</code> to push hex bytes.</p>
+    </div>
+</main>
 </body>
 </html>
