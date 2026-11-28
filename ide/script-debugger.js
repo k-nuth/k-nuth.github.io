@@ -273,7 +273,9 @@
             problem = new ScriptError('Knuth', 'Execution stopped with error code ' + frame.result + '.');
         }
         byId('error').hidden = !problem;
-        byId('error-origin').textContent = problem ? 'Error · ' + (problem.origin || 'Debugger') : '';
+        const origin = problem?.origin || 'Debugger';
+        const errorLabel = origin === 'Knuth' ? 'Error' : 'Error · ' + origin;
+        byId('error-origin').textContent = problem ? errorLabel : '';
         byId('error-message').textContent = problem ? problem.message || String(problem) : '';
         byId('status').textContent = message || (frame?.done
             ? frame.result ? 'Execution stopped' : frame.truth ? 'Finished · true' : 'Finished · false'
@@ -371,7 +373,8 @@
         try {
             readTransaction(await loadSdk());
         } catch (error) {
-            transactionError(error.origin ? error.origin + ' · ' + error.message : error.message);
+            const origin = error.origin === 'Knuth' ? '' : error.origin;
+            transactionError(origin ? origin + ' · ' + error.message : error.message);
         } finally {
             parsingTransaction = false;
             updateContext();
