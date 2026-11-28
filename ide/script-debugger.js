@@ -59,8 +59,13 @@
                 let operation;
                 if (token.startsWith('<') && token.endsWith('>')) {
                     operation = new sdk.Operation(bytes(token.slice(1, -1)));
+                } else if (/^OP_/i.test(token)) {
+                    const opcode = opcodeHelp.forToken(token);
+                    if (opcode?.byte === undefined) throw new Error('Unknown opcode: ' + token);
+                    const byte = opcode.byte.toString(16).padStart(2, '0');
+                    operation = sdk.Operation.fromString('0x' + byte);
                 } else {
-                    const name = token.replace(/^OP_/i, '').toLowerCase();
+                    const name = token.toLowerCase();
                     operation = sdk.Operation.fromString(name === 'false' ? '0' : name === 'true' ? '1' : name);
                 }
                 if (!operation?.isValid) throw new Error('Invalid instruction: ' + token);
