@@ -6,11 +6,11 @@
 <meta name="color-scheme" content="dark">
 <title>Script IDE · Knuth</title>
 <link rel="icon" href="logo-white.svg" type="image/svg+xml">
-<link rel="stylesheet" href="script-debugger.css?v=11">
+<link rel="stylesheet" href="script-debugger.css?v=12">
 <script src="opcode-help.js?v=1" defer></script>
-<script src="script-examples.js?v=1" defer></script>
+<script src="script-examples.js?v=2" defer></script>
 <script src="script-rules.js?v=1" defer></script>
-<script src="script-debugger.js?v=9" defer></script>
+<script src="script-debugger.js?v=10" defer></script>
 <script src="opcode-popover.js?v=1" defer></script>
 </head>
 <body>
@@ -36,20 +36,14 @@
             <button id="script-next" type="button" disabled>Step</button>
             <button id="script-run" type="button" disabled>Run</button>
         </div>
-        <form id="script-example-form" class="toolbar-group example-controls">
-            <div class="toolbar-select">
-                <label class="sr-only" for="script-example">Script examples</label>
-                <select id="script-example"><option value="">Examples</option></select>
-            </div>
-            <button id="script-example-load" type="submit" aria-label="Load selected example" disabled>Load</button>
-        </form>
+        <button id="script-example" class="picker-trigger" type="button" aria-haspopup="dialog" aria-controls="script-examples-picker">Examples</button>
     </div>
     <details class="execution-context">
         <summary>Execution context <span id="script-context-summary">No rules · No transaction</span></summary>
         <fieldset id="script-context-fields" class="context-fields" aria-label="Execution context">
             <div class="context-field">
                 <span id="script-rules-label" class="context-label">Script rules</span>
-                <button id="script-rules" class="rules-trigger" type="button" aria-haspopup="dialog" aria-controls="script-rules-picker" aria-labelledby="script-rules-label script-rules-value">
+                <button id="script-rules" class="picker-trigger" type="button" aria-haspopup="dialog" aria-controls="script-rules-picker" aria-labelledby="script-rules-label script-rules-value">
                     <span id="script-rules-value">No rules</span>
                 </button>
             </div>
@@ -93,8 +87,18 @@
         <p id="script-hint">Click an opcode for help, or press F1 in the editor.</p>
     </div>
 </main>
-<dialog id="script-rules-picker" aria-labelledby="script-rules-title" aria-describedby="script-rules-hint">
-    <header class="rules-header">
+<dialog id="script-examples-picker" class="ide-picker" aria-labelledby="script-examples-title" aria-describedby="script-examples-hint">
+    <header class="picker-header">
+        <div>
+            <h2 id="script-examples-title">Script examples</h2>
+            <p id="script-examples-hint">Choose an example to replace the current script.</p>
+        </div>
+        <form method="dialog"><button type="submit" class="opcode-close" aria-label="Close examples">×</button></form>
+    </header>
+    <div id="script-examples-list" class="picker-list examples-list"></div>
+</dialog>
+<dialog id="script-rules-picker" class="ide-picker" aria-labelledby="script-rules-title" aria-describedby="script-rules-hint">
+    <header class="picker-header">
         <div>
             <h2 id="script-rules-title">Script rules</h2>
             <p id="script-rules-hint">Each upgrade includes the Script rules from earlier upgrades.</p>
@@ -102,7 +106,7 @@
         <form method="dialog"><button type="submit" class="opcode-close" aria-label="Close Script rules">×</button></form>
     </header>
     <form id="script-rules-form" class="rules-form">
-        <div id="script-rules-list" class="rules-list" role="group" aria-label="Available Script rules"></div>
+        <div id="script-rules-list" class="picker-list" role="group" aria-label="Available Script rules"></div>
         <footer class="rules-footer">
             <a href="https://docs.bitcoincashnode.org/doc/bch-upgrades/" target="_blank" rel="noopener noreferrer">BCHN upgrade history ↗</a>
             <div>

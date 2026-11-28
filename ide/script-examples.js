@@ -117,3 +117,38 @@ OP_ADD`
         }
     ]
 };
+
+function createScriptExamples(trigger, onSelect) {
+    const dialog = document.getElementById('script-examples-picker');
+    const list = document.getElementById('script-examples-list');
+    for (const [index, [label, examples]] of Object.entries(scriptExamples).entries()) {
+        const group = document.createElement('section');
+        const heading = document.createElement('h3');
+        heading.id = 'script-examples-group-' + index;
+        heading.textContent = label;
+        group.setAttribute('aria-labelledby', heading.id);
+        group.append(heading);
+        for (const example of examples) {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.textContent = example.name;
+            button.addEventListener('click', () => {
+                dialog.close();
+                onSelect(example);
+            });
+            group.append(button);
+        }
+        list.append(group);
+    }
+
+    trigger.addEventListener('click', () => {
+        dialog.showModal();
+        list.scrollTop = 0;
+        list.querySelector('button').focus({preventScroll: true});
+    });
+    dialog.addEventListener('click', event => {
+        if (event.target !== dialog) return;
+        const {left, right, top, bottom} = dialog.getBoundingClientRect();
+        if (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom) dialog.close();
+    });
+}

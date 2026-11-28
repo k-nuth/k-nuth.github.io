@@ -29,7 +29,7 @@ body { margin: 0; background: var(--page); color: var(--text); font: 14px/1.5 sy
 .toolbar, .toolbar-group { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
 .toolbar { background: var(--chrome); border-bottom: 1px solid var(--border); padding: 8px 12px; gap: 8px 18px; }
 .debug-controls { border-left: 1px solid var(--border); padding-left: 16px; }
-.example-controls { margin-inline-start: auto; }
+#script-example { margin-inline-start: auto; }
 button, select { border: 1px solid #514161; border-radius: 5px; padding: 6px 10px; min-height: 34px; background: #292135; color: var(--text); font: inherit; }
 .toolbar-select { position: relative; }
 .toolbar-select select {
@@ -38,7 +38,6 @@ button, select { border: 1px solid #514161; border-radius: 5px; padding: 6px 10p
     cursor: pointer;
 }
 #script-format { width: 118px; }
-#script-example { width: 210px; }
 .toolbar-select select:hover:enabled { background: #3b2d4f; border-color: #795aa0; }
 .toolbar-select select:disabled { opacity: .48; cursor: default; }
 .toolbar-select::after {
@@ -136,7 +135,7 @@ textarea { display: block; position: relative; width: 100%; height: 100%; paddin
 .context-note { color: var(--muted); }
 .context-note a { color: var(--accent); }
 .context-error { color: #ffe0eb; }
-.rules-trigger {
+.picker-trigger {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -144,7 +143,7 @@ textarea { display: block; position: relative; width: 100%; height: 100%; paddin
     padding-inline: 11px 14px;
     text-align: start;
 }
-.rules-trigger::after {
+.picker-trigger::after {
     content: '';
     flex: 0 0 7px;
     height: 7px;
@@ -187,12 +186,12 @@ textarea { display: block; position: relative; width: 100%; height: 100%; paddin
     .stack-pane { border-left: 0; border-top: 1px solid var(--border); }
     .editor { grid-template-columns: 36px minmax(0, 1fr); height: clamp(230px, 42dvh, 400px); }
     .debug-controls { border-left: 0; padding-left: 0; }
-    .example-controls { margin-inline-start: 0; }
+    #script-example { margin-inline-start: 0; }
     .context-fields { grid-template-columns: minmax(0, 1fr); max-block-size: 55dvh; }
     .script-stack { max-height: 220px; }
 }
 
-#opcode-popover, #script-rules-picker {
+#opcode-popover, .ide-picker {
     position: fixed;
     inset: 0;
     max-height: calc(100dvh - 24px);
@@ -226,15 +225,17 @@ textarea { display: block; position: relative; width: 100%; height: 100%; paddin
 .opcode-footer { display: grid; gap: 5px; padding: 10px 14px; border-top: 1px solid var(--border); color: var(--muted); font-size: 12px; }
 .opcode-footer a { color: var(--accent); width: fit-content; }
 
-#script-rules-picker {
-    width: min(710px, calc(100vw - 24px));
+.ide-picker {
+    width: min(var(--picker-width), calc(100vw - 24px));
     max-width: none;
     max-height: min(740px, calc(100dvh - 24px));
     overflow: hidden;
 }
-#script-rules-picker[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); }
-#script-rules-picker::backdrop { background: #0a0713a3; }
-.rules-header {
+.ide-picker[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); }
+.ide-picker::backdrop { background: #0a0713a3; }
+#script-rules-picker { --picker-width: 710px; }
+#script-examples-picker { --picker-width: 610px; }
+.picker-header {
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
@@ -243,10 +244,10 @@ textarea { display: block; position: relative; width: 100%; height: 100%; paddin
     border-bottom: 1px solid var(--border);
     background: #2a2038;
 }
-.rules-header h2 { margin: 0; font-size: 17px; font-weight: 600; }
-.rules-header p { margin: 3px 0 0; color: var(--muted); font-size: 12px; }
+.picker-header h2 { margin: 0; font-size: 17px; font-weight: 600; }
+.picker-header p { margin: 3px 0 0; color: var(--muted); font-size: 12px; }
 .rules-form { display: grid; grid-template-rows: minmax(0, 1fr) auto; min-height: 0; }
-.rules-list {
+.picker-list {
     display: grid;
     gap: 6px;
     overflow: auto;
@@ -254,6 +255,18 @@ textarea { display: block; position: relative; width: 100%; height: 100%; paddin
     scrollbar-gutter: stable;
     padding: 10px 12px;
     background: var(--panel);
+}
+.examples-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    padding: 12px;
+}
+.examples-list section { display: grid; align-content: start; gap: 5px; }
+.examples-list h3 { margin: 0 0 2px; color: var(--muted); font-size: 12px; font-weight: 600; }
+.examples-list button { background: #201b2b; border-color: var(--border); text-align: start; min-height: 38px; }
+.examples-list button:hover, .examples-list button:focus-visible { background: #30233f; border-color: #8363a5; }
+@media (max-width: 480px) {
+    .examples-list { grid-template-columns: minmax(0, 1fr); }
 }
 .rules-choice {
     display: grid;
