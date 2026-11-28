@@ -7,7 +7,7 @@
     const format = byId('format');
     const example = byId('example');
     const loadExample = byId('example-load');
-    const rules = byId('rules');
+    const selectedRules = createScriptRules(onEdit);
     const txSource = byId('transaction');
     const txInput = byId('input-index');
     const parseTx = byId('parse-tx');
@@ -58,7 +58,7 @@
         parseTx.disabled = loading || parsingTransaction || !txSource.value.trim();
         const txLabel = transactionContext ? 'Input ' + txInput.value + ' · Spent outputs unavailable'
             : txSource.value.trim() ? 'Transaction not parsed' : 'No transaction';
-        byId('context-summary').textContent = rules.selectedOptions[0].textContent + ' · ' + txLabel;
+        byId('context-summary').textContent = selectedRules().label + ' · ' + txLabel;
     }
 
     function transactionError(message = '') {
@@ -99,8 +99,8 @@
     }
 
     function scriptFlags(sdk) {
-        if (!rules.value) return sdk.ScriptFlags.noRules;
-        const upgrade = rules.selectedOptions[0].dataset.upgrade || rules.value;
+        const {upgrade} = selectedRules();
+        if (!upgrade) return sdk.ScriptFlags.noRules;
         const features = sdk.ScriptUpgrades[upgrade];
         if (typeof features !== 'bigint') {
             throw new ScriptError('Debugger', 'The loaded Knuth runtime does not expose this ruleset.');
@@ -363,7 +363,6 @@
         onEdit();
     });
     txInput.addEventListener('change', onEdit);
-    rules.addEventListener('change', onEdit);
 
     for (const [label, scripts] of Object.entries(scriptExamples)) {
         const group = document.createElement('optgroup');
