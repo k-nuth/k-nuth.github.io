@@ -73,8 +73,7 @@ button.primary:hover:enabled { background: #543b71; }
 .gutter pre, textarea { font: 14px/var(--row) var(--mono); }
 textarea { display: block; position: relative; width: 100%; height: 100%; padding: var(--editor-padding) 14px; resize: none; border: 0; border-radius: 0; background: transparent; color: var(--text); tab-size: 4; }
 #script-highlight { position: absolute; inset-inline: 0; height: var(--row); background: #35264b; border-left: 2px solid var(--accent); pointer-events: none; }
-.stack-caption, .stack-empty { padding: 0 14px; color: var(--muted); font-size: 12px; }
-.stack-caption { margin: 12px 0; }
+.stack-empty { padding: 0 14px; color: var(--muted); font-size: 12px; }
 .script-stack { margin: 0; padding: 0; list-style: none; max-height: clamp(280px, 52dvh, 680px); overflow: auto; font: 13px/1.5 var(--mono); }
 .script-stack li { display: grid; grid-template-columns: 3ch minmax(0, 1fr); gap: 10px; padding: 7px 14px; border-top: 1px solid #30263c; overflow-wrap: anywhere; }
 .script-stack li:first-child { background: #261d33; color: #e6ccff; }
