@@ -54,13 +54,6 @@ function createScriptRules(onChange) {
             description: 'Replaced CW-144 with ASERT for mining difficulty. The interpreter uses the same rules as Fermat.'
         },
         {
-            name: 'Tachyon',
-            edition: '2021-May',
-            upgrade: 'bchEuler',
-            unchanged: true,
-            description: 'Changed relay policy, including allowing multiple OP_RETURN outputs and longer unconfirmed transaction chains.'
-        },
-        {
             name: 'Gauss',
             edition: '2022-May · Upgrade 8',
             upgrade: 'bchGauss',
