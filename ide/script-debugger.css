@@ -24,6 +24,7 @@ body { margin: 0; background: var(--page); color: var(--text); font: 14px/1.5 sy
 }
 .ide-header img { display: block; width: 58px; height: auto; }
 .ide-header h1 { margin: 0; border-left: 1px solid var(--border); padding-left: 16px; font-size: 15px; font-weight: 600; }
+.engine-version { margin-inline-start: auto; color: var(--muted); font: 12px var(--mono); text-align: end; }
 .workbench { max-width: 1600px; margin: 20px auto; width: calc(100% - clamp(24px, 6vw, 80px)); border: 1px solid var(--border); border-radius: 9px; overflow: hidden; }
 .toolbar, .toolbar-group { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
 .toolbar { background: var(--chrome); border-bottom: 1px solid var(--border); padding: 8px 12px; gap: 8px 18px; }
