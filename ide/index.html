@@ -6,8 +6,8 @@
 <meta name="color-scheme" content="dark">
 <title>Script IDE · Knuth</title>
 <link rel="icon" href="logo-white.svg" type="image/svg+xml">
-<link rel="stylesheet" href="script-debugger.css?v=5">
-<script src="script-debugger.js?v=2" defer></script>
+<link rel="stylesheet" href="script-debugger.css?v=6">
+<script src="script-debugger.js?v=3" defer></script>
 <script src="opcode-help.js?v=1" defer></script>
 <script src="opcode-popover.js?v=1" defer></script>
 </head>
@@ -35,16 +35,12 @@
         </div>
     </div>
     <div class="workspace">
-        <section class="editor-pane" aria-labelledby="script-editor-label">
-            <div class="pane-title editor-title">
-                <label id="script-editor-label" for="script-source">script.asm</label>
-                <span id="script-current" class="current-instruction"></span>
-            </div>
+        <section class="editor-pane" aria-label="Script editor">
             <div class="editor">
                 <div class="gutter" aria-hidden="true"><pre id="script-lines">1</pre></div>
                 <div class="source">
                     <div id="script-highlight" aria-hidden="true" hidden></div>
-                    <textarea id="script-source" maxlength="20000" wrap="off" spellcheck="false" aria-keyshortcuts="F1" autocapitalize="off" autocomplete="off" aria-describedby="script-hint">OP_2 OP_3 OP_ADD OP_5 OP_EQUAL</textarea>
+                    <textarea id="script-source" aria-label="Script source" maxlength="20000" wrap="off" spellcheck="false" aria-keyshortcuts="F1" autocapitalize="off" autocomplete="off" aria-describedby="script-hint">OP_2 OP_3 OP_ADD OP_5 OP_EQUAL</textarea>
                 </div>
             </div>
         </section>
@@ -56,6 +52,7 @@
     </div>
     <div class="statusbar">
         <p id="script-status" role="status">Paste a script, then validate and format it.</p>
+        <span id="script-current" class="current-instruction"></span>
         <p id="script-hint">Standalone script · no transaction context or flags. Click an opcode for help, or press F1 in the editor.</p>
     </div>
 </main>
