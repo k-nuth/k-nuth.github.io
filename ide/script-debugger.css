@@ -29,17 +29,19 @@ body { margin: 0; background: var(--page); color: var(--text); font: 14px/1.5 sy
 .toolbar, .toolbar-group { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
 .toolbar { background: var(--chrome); border-bottom: 1px solid var(--border); padding: 8px 12px; gap: 8px 18px; }
 .debug-controls { border-left: 1px solid var(--border); padding-left: 16px; }
+.example-controls { margin-inline-start: auto; }
 button, select { border: 1px solid #514161; border-radius: 5px; padding: 6px 10px; min-height: 34px; background: #292135; color: var(--text); font: inherit; }
-.format-picker { position: relative; }
-.format-picker select {
+.toolbar-select { position: relative; }
+.toolbar-select select {
     appearance: none;
-    width: 118px;
     padding-inline: 11px 32px;
     cursor: pointer;
 }
-.format-picker select:hover:enabled { background: #3b2d4f; border-color: #795aa0; }
-.format-picker select:disabled { opacity: .48; cursor: default; }
-.format-picker::after {
+#script-format { width: 118px; }
+#script-example { width: 210px; }
+.toolbar-select select:hover:enabled { background: #3b2d4f; border-color: #795aa0; }
+.toolbar-select select:disabled { opacity: .48; cursor: default; }
+.toolbar-select::after {
     content: '';
     position: absolute;
     inset-inline-end: 13px;
@@ -126,6 +128,7 @@ textarea { display: block; position: relative; width: 100%; height: 100%; paddin
     .stack-pane { border-left: 0; border-top: 1px solid var(--border); }
     .editor { grid-template-columns: 36px minmax(0, 1fr); height: clamp(230px, 42dvh, 400px); }
     .debug-controls { border-left: 0; padding-left: 0; }
+    .example-controls { margin-inline-start: 0; }
     .script-stack { max-height: 220px; }
 }
 

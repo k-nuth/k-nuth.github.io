@@ -5,6 +5,8 @@
     let library, script, tx, program, debug;
     const source = byId('source');
     const format = byId('format');
+    const example = byId('example');
+    const loadExample = byId('example-load');
     let history = [], operations = [], operationLines = [], position = 0, loading = false;
     let activeLine;
 
@@ -181,6 +183,8 @@
         byId('load').disabled = loading;
         source.readOnly = loading;
         format.disabled = loading;
+        example.disabled = loading;
+        loadExample.disabled = loading || !example.value;
         byId('prev').disabled = !frame || position === 0;
         byId('next').disabled = !frame || (frame.done && position === history.length - 1);
         byId('run').disabled = byId('next').disabled;
@@ -271,6 +275,30 @@
         position = 0;
         render('Validate and format the script to begin.');
     }
+
+    for (const [label, scripts] of Object.entries(scriptExamples)) {
+        const group = document.createElement('optgroup');
+        group.label = label;
+        for (const {name, source, format = 'asm'} of scripts) {
+            const option = new Option(name);
+            option.dataset.source = source;
+            option.dataset.format = format;
+            group.append(option);
+        }
+        example.append(group);
+    }
+    example.addEventListener('change', () => { loadExample.disabled = !example.value; });
+    byId('example-form').addEventListener('submit', event => {
+        event.preventDefault();
+        if (loading || !example.value) return;
+        const selected = example.selectedOptions[0];
+        source.value = selected.dataset.source;
+        format.value = selected.dataset.format;
+        source.scrollTop = 0;
+        source.scrollLeft = 0;
+        onEdit();
+    });
+
     source.addEventListener('input', onEdit);
     source.addEventListener('scroll', syncEditor);
     format.addEventListener('change', onEdit);

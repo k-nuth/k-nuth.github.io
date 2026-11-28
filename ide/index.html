@@ -6,9 +6,10 @@
 <meta name="color-scheme" content="dark">
 <title>Script IDE · Knuth</title>
 <link rel="icon" href="logo-white.svg" type="image/svg+xml">
-<link rel="stylesheet" href="script-debugger.css?v=8">
+<link rel="stylesheet" href="script-debugger.css?v=9">
 <script src="opcode-help.js?v=1" defer></script>
-<script src="script-debugger.js?v=6" defer></script>
+<script src="script-examples.js?v=1" defer></script>
+<script src="script-debugger.js?v=7" defer></script>
 <script src="opcode-popover.js?v=1" defer></script>
 </head>
 <body>
@@ -20,7 +21,7 @@
 <main class="workbench">
     <div class="toolbar" aria-label="Script controls">
         <div class="toolbar-group">
-            <div class="format-picker">
+            <div class="toolbar-select">
                 <label class="sr-only" for="script-format">Script format</label>
                 <select id="script-format">
                     <option value="asm">Assembly</option>
@@ -34,6 +35,13 @@
             <button id="script-next" type="button" disabled>Step</button>
             <button id="script-run" type="button" disabled>Run</button>
         </div>
+        <form id="script-example-form" class="toolbar-group example-controls">
+            <div class="toolbar-select">
+                <label class="sr-only" for="script-example">Script examples</label>
+                <select id="script-example"><option value="">Examples</option></select>
+            </div>
+            <button id="script-example-load" type="submit" aria-label="Load selected example" disabled>Load</button>
+        </form>
     </div>
     <div id="script-error" class="script-error" role="alert" hidden>
         <strong id="script-error-origin"></strong>
