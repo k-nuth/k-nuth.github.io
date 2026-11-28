@@ -6,7 +6,6 @@
     const source = byId('source');
     const format = byId('format');
     const example = byId('example');
-    const loadExample = byId('example-load');
     const selectedRules = createScriptRules(onEdit);
     const txSource = byId('transaction');
     const txInput = byId('input-index');
@@ -245,7 +244,6 @@
         source.readOnly = loading;
         format.disabled = loading;
         example.disabled = loading;
-        loadExample.disabled = loading || !example.value;
         updateContext();
         byId('prev').disabled = !frame || position === 0;
         byId('next').disabled = !frame || (frame.done && position === history.length - 1);
@@ -364,24 +362,9 @@
     });
     txInput.addEventListener('change', onEdit);
 
-    for (const [label, scripts] of Object.entries(scriptExamples)) {
-        const group = document.createElement('optgroup');
-        group.label = label;
-        for (const {name, source, format = 'asm'} of scripts) {
-            const option = new Option(name);
-            option.dataset.source = source;
-            option.dataset.format = format;
-            group.append(option);
-        }
-        example.append(group);
-    }
-    example.addEventListener('change', () => { loadExample.disabled = !example.value; });
-    byId('example-form').addEventListener('submit', event => {
-        event.preventDefault();
-        if (loading || !example.value) return;
-        const selected = example.selectedOptions[0];
-        source.value = selected.dataset.source;
-        format.value = selected.dataset.format;
+    createScriptExamples(example, ({source: content, format: encoding = 'asm'}) => {
+        source.value = content;
+        format.value = encoding;
         source.scrollTop = 0;
         source.scrollLeft = 0;
         onEdit();
