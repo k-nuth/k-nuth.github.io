@@ -1,0 +1,11 @@
+.script-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:24px;align-items:start}
+.script-grid textarea{display:block;width:100%;box-sizing:border-box;margin:12px 0;background:#121018;color:#ebddff;border:1px solid #514164;border-radius:8px;padding:12px;resize:vertical;font:15px/1.5 'Ubuntu Mono',monospace}
+.script-controls{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:14px}
+.script-controls button{background:#271f36;color:#dfcbff;border:1px solid #675185;padding:8px 12px;border-radius:6px;cursor:pointer}
+.script-controls button:disabled{opacity:.45;cursor:default}
+.script-hint{color:#aea0be;font-size:12px;line-height:1.5}
+.script-ops,.script-stack{padding-left:2em;max-height:390px;overflow:auto;font:14px/1.6 'Ubuntu Mono',monospace}
+.script-ops li,.script-stack li{padding:4px 8px;overflow-wrap:anywhere}
+.script-ops [aria-current="step"]{color:#ebd7ff;background:#35264e;border-radius:4px}
+#script-status{color:#d4b9f7;overflow-wrap:anywhere}
+@media(max-width:850px){.script-grid{grid-template-columns:minmax(0,1fr)}}
