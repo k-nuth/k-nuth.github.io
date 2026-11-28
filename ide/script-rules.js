@@ -97,7 +97,7 @@ function createScriptRules(onChange) {
             upgrade: 'bchCantor',
             description: 'CHIP-2025-03 targets one-minute blocks. This Knuth WASM build adds no interpreter behavior for this preset.'
         }
-    ];
+    ].reverse();
 
     const trigger = document.getElementById('script-rules');
     const value = document.getElementById('script-rules-value');
@@ -105,11 +105,13 @@ function createScriptRules(onChange) {
     const form = document.getElementById('script-rules-form');
     const list = document.getElementById('script-rules-list');
     const template = document.getElementById('script-rule-option');
-    let selected = 0;
+    let selected = presets.findIndex(preset => preset.upgrade === 'bchLeibniz');
 
     function label({name, edition}) {
         return edition ? name + ' · ' + edition : name;
     }
+
+    value.textContent = label(presets[selected]);
 
     const options = presets.map((preset, index) => {
         const row = template.content.firstElementChild.cloneNode(true);
