@@ -2,7 +2,7 @@
     const byId = id => document.getElementById('script-' + id);
     const maxOps = 256;
     const maxTransactionBytes = 1_000_000;
-    let library, script, program, debug;
+    let library, script, program, debug, describeNativeError;
     const source = byId('source');
     const format = byId('format');
     const example = byId('example');
@@ -25,7 +25,7 @@
         library ??= new Promise((resolve, reject) => {
             byId('engine').textContent = 'Knuth · Loading…';
             const tag = document.createElement('script');
-            const version = '?v=4.1.0';
+            const version = '?v=4.2.0';
             tag.src = 'script-sdk.js' + version;
             tag.onerror = () => reject(new Error('Unable to load the Script SDK.'));
             tag.onload = async () => {
@@ -33,6 +33,7 @@
                     const sdk = globalThis.__KTH_MODULE__;
                     await sdk.loadLib('script-sdk.wasm' + version, tag.src);
                     byId('engine').textContent = 'Knuth ' + sdk.Kth.getLibconfig().cppapiVersion;
+                    describeNativeError = sdk.Kth.errorMessage?.bind(sdk.Kth);
                     resolve(sdk);
                 } catch (error) { reject(error); }
             };
@@ -50,6 +51,11 @@
             super(message);
             this.origin = origin;
         }
+    }
+
+    function nativeErrorMessage(code) {
+        const message = describeNativeError?.(code);
+        return message && message !== 'invalid code' ? message : 'Error code ' + code + '.';
     }
 
     function decodeHex(sdk, hex) {
@@ -345,7 +351,7 @@
         byId('next').disabled = !frame || (frame.done && position === history.length - 1);
         byId('run').disabled = byId('next').disabled;
         if (!problem && frame?.done && frame.result) {
-            problem = new ScriptError('Knuth', 'Execution stopped with error code ' + frame.result + '.');
+            problem = new ScriptError('Knuth', nativeErrorMessage(frame.result));
         }
         byId('error').hidden = !problem;
         const origin = problem?.origin || 'Debugger';
@@ -439,7 +445,9 @@
                 vmBudget = {cost: credit * 800n, hash: credit * 7n / 2n};
             }
             const session = sdk.Interpreter.debug(program);
-            if (typeof session === 'number') throw new ScriptError('Knuth', 'Could not start the interpreter. Error code ' + session + '.');
+            if (typeof session === 'number') {
+                throw new ScriptError('Knuth', 'Could not start the interpreter. ' + nativeErrorMessage(session));
+            }
             debug = session;
             capture();
             source.value = formatted.lines.join('\n');
