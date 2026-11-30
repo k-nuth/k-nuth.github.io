@@ -424,7 +424,7 @@ function readScriptBytecode(input) {
             cell.textContent = usage ? group(usage[key]) + (limit === undefined ? '' : ' / ' + group(limit)) : '—';
             cell.toggleAttribute('data-exceeded', Boolean(exceeded));
         }
-        byId('vm-note').textContent = !frame ? 'Validate a script to see usage.'
+        byId('vm-note').textContent = !frame ? 'Prepare a script to see usage.'
             : !usage ? 'Requires Galois (2025-May) or later.'
             : !vmBudget ? 'Add a transaction to see per-input budgets.'
             : usage.cost > vmBudget.cost ? 'Operation cost budget exceeded.'
@@ -526,7 +526,7 @@ function readScriptBytecode(input) {
         operationLines = [];
         position = 0;
         vmBudget = undefined;
-        render('Validate and format the script to begin.');
+        render('Select Prepare script to begin.');
     }
 
     transactionButton.onclick = () => {

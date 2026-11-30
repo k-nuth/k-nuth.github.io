@@ -13,7 +13,7 @@
 <script src="opcode-help.js?v=1" defer></script>
 <script src="script-examples.js?v=4" defer></script>
 <script src="script-rules.js?v=3" defer></script>
-<script src="script-debugger.js?v=18" defer></script>
+<script src="script-debugger.js?v=19" defer></script>
 <script src="opcode-popover.js?v=2" defer></script>
 </head>
 <body>
@@ -34,7 +34,7 @@
 </header>
 <main class="workbench">
     <div class="toolbar" aria-label="Script controls">
-        <button id="script-load" class="primary" type="button">Validate &amp; format</button>
+        <button id="script-load" class="primary" type="button">Prepare script</button>
         <div class="toolbar-group debug-controls">
             <button id="script-prev" type="button" disabled>Back</button>
             <button id="script-next" type="button" disabled>Step</button>
@@ -83,12 +83,12 @@
                     <dt>Hash iterations</dt><dd id="script-vm-hash">—</dd>
                     <dt>Signature checks</dt><dd id="script-vm-sigs">—</dd>
                 </dl>
-                <p id="script-vm-note">Validate a script to see usage.</p>
+                <p id="script-vm-note">Prepare a script to see usage.</p>
             </section>
         </div>
     </div>
     <div class="statusbar">
-        <p id="script-status" role="status">Paste Script assembly or hex bytecode, then validate and format it.</p>
+        <p id="script-status" role="status">Paste Script assembly or hex bytecode, then select Prepare script.</p>
         <span id="script-current" class="current-instruction"></span>
         <p id="script-hint">Click an opcode for help, or press F1 in the editor.</p>
     </div>
