@@ -3,6 +3,7 @@
     const maxOps = 256;
     const maxTransactionBytes = 1_000_000;
     let library, script, program, debug, describeNativeError;
+    const engine = byId('engine');
     const source = byId('source');
     const format = byId('format');
     const example = byId('example');
@@ -23,7 +24,7 @@
 
     function loadSdk() {
         library ??= new Promise((resolve, reject) => {
-            byId('engine').textContent = 'Knuth · Loading…';
+            engine.textContent = 'Loading…';
             const tag = document.createElement('script');
             const version = '?v=4.2.0';
             tag.src = 'script-sdk.js' + version;
@@ -32,30 +33,59 @@
                 try {
                     const sdk = globalThis.__KTH_MODULE__;
                     await sdk.loadLib('script-sdk.wasm' + version, tag.src);
-                    byId('engine').textContent = 'Knuth ' + sdk.Kth.getLibconfig().cppapiVersion;
+                    showRuntimeVersion(sdk.Kth.getLibconfig());
                     describeNativeError = sdk.Kth.errorMessage?.bind(sdk.Kth);
                     resolve(sdk);
                 } catch (error) { reject(error); }
             };
             document.head.append(tag);
         }).catch(error => {
-            byId('engine').textContent = 'Knuth · Unavailable';
+            engine.textContent = 'Unavailable';
             library = undefined;
             throw error;
         });
         return library;
     }
 
+    function showRuntimeVersion(config) {
+        const fields = [
+            ['Knuth Core', 'v' + config.cppapiVersion],
+            ['C API', config.capiVersion],
+            ['JS-WASM', config.wasmLibraryVersion],
+            ['Emscripten', config.emscriptenVersion],
+            ['Compiler', config.compilerVersion?.split(' (')[0]],
+            ['Target', config.typeSizesPointer * 8 + '-bit WebAssembly'],
+            ['Build', [config.debugMode ? 'Debug' : 'Release', config.optimizationLevel].filter(Boolean).join(' · ')]
+        ];
+        if (config.wasmBuildTimestamp > 0) {
+            const formatter = new Intl.DateTimeFormat('en-GB', {dateStyle: 'medium', timeStyle: 'short', timeZone: 'UTC'});
+            fields.push(['WASM built', formatter.format(config.wasmBuildTimestamp) + ' UTC']);
+        }
+        byId('version-fields').replaceChildren(...fields.filter(([, value]) => value).map(([label, value]) => {
+            const row = document.createElement('div');
+            const term = document.createElement('dt');
+            const description = document.createElement('dd');
+            term.textContent = label;
+            description.textContent = value;
+            row.append(term, description);
+            return row;
+        }));
+        engine.textContent = 'v' + config.cppapiVersion;
+        engine.setAttribute('aria-label', 'Runtime details for Knuth ' + engine.textContent);
+        engine.disabled = false;
+    }
+
     class ScriptError extends Error {
-        constructor(origin, message) {
+        constructor(origin, message, code) {
             super(message);
             this.origin = origin;
+            this.code = code;
         }
     }
 
     function nativeErrorMessage(code) {
         const message = describeNativeError?.(code);
-        return message && message !== 'invalid code' ? message : 'Error code ' + code + '.';
+        return message && message !== 'invalid code' ? message : 'Unknown native error';
     }
 
     function decodeHex(sdk, hex) {
@@ -351,11 +381,14 @@
         byId('next').disabled = !frame || (frame.done && position === history.length - 1);
         byId('run').disabled = byId('next').disabled;
         if (!problem && frame?.done && frame.result) {
-            problem = new ScriptError('Knuth', nativeErrorMessage(frame.result));
+            problem = new ScriptError('Knuth', nativeErrorMessage(frame.result), frame.result);
         }
         byId('error').hidden = !problem;
         const origin = problem?.origin || 'Debugger';
-        const errorLabel = origin === 'Knuth' ? 'Error' : 'Error · ' + origin;
+        const code = byId('error-code');
+        code.hidden = problem?.code === undefined;
+        code.textContent = code.hidden ? '' : 'Code ' + problem.code;
+        const errorLabel = !code.hidden ? 'Execution error' : origin === 'Knuth' ? 'Error' : 'Error · ' + origin;
         byId('error-origin').textContent = problem ? errorLabel : '';
         byId('error-message').textContent = problem ? problem.message || String(problem) : '';
         byId('status').textContent = message || (frame?.done
@@ -446,7 +479,7 @@
             }
             const session = sdk.Interpreter.debug(program);
             if (typeof session === 'number') {
-                throw new ScriptError('Knuth', 'Could not start the interpreter. ' + nativeErrorMessage(session));
+                throw new ScriptError('Knuth', 'Could not start the interpreter. ' + nativeErrorMessage(session), session);
             }
             debug = session;
             capture();

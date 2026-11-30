@@ -190,3 +190,11 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .node-indicator:has([data-status="error"]) .node-status-dot{background:#a167ca;border-color:#d7b2f4;outline:1px solid #c491e6;outline-offset:2px}
 @keyframes node-light-pulse{50%{opacity:.3}}
 @media(max-width:600px){.header-indicators .node-indicator{padding:6px 8px;gap:7px}.node-indicator .headers-network{font-size:9px}.node-indicator .node-status-dot{width:6px;height:6px}}
+
+.site-links{display:flex;align-items:center;gap:16px;margin-inline-start:auto;font-size:13px;white-space:nowrap}
+.site-links a{color:#bcb0d0;text-decoration:none}
+.site-links a:hover{color:#e6daff;text-decoration:underline;text-underline-offset:4px}
+@media(max-width:600px){
+    .site-links{grid-column:1/-1;grid-row:2;margin-inline-start:0;font-size:12px}
+    .header-indicators{grid-column:2;grid-row:1}
+}
