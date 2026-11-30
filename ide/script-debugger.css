@@ -22,7 +22,6 @@ body { margin: 0; background: var(--page); color: var(--text); font: 14px/1.5 sy
     justify-content: space-between;
     flex-wrap: wrap;
     align-items: center;
-    border-bottom: 1px solid var(--border);
 }
 .ide-brand { display: flex; align-items: center; gap: clamp(8px, 1.4vw, 16px); }
 .ide-brand img { display: block; width: clamp(42px, 5vw, 76px); height: auto; }
@@ -40,12 +39,14 @@ body { margin: 0; background: var(--page); color: var(--text); font: 14px/1.5 sy
 .version-details dl > div + div { border-top: 1px solid var(--border); }
 .version-details dt { color: var(--muted); font-size: 12px; }
 .version-details dd { margin: 0; color: var(--text); font: 13px/1.4 var(--mono); text-align: end; overflow-wrap: anywhere; }
-.workbench { max-width: 1600px; margin: 20px auto; width: calc(100% - clamp(24px, 6vw, 80px)); overflow: hidden; }
+.workbench { display: flex; flex-direction: column; min-width: 0; }
 .toolbar, .toolbar-group { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
-.toolbar { background: var(--chrome); border-bottom: 1px solid var(--border); padding: 8px 12px; gap: 8px 12px; }
-.debug-controls { border-left: 1px solid var(--border); padding-left: 16px; }
+.toolbar { background: var(--chrome); padding: 6px 12px; gap: 6px 12px; }
+.debug-controls { gap: 2px; }
 button, select { border: 1px solid #514161; border-radius: 5px; padding: 6px 10px; min-height: 34px; background: #292135; color: var(--text); font: inherit; }
-.toolbar button { min-height: 38px; }
+.toolbar button { min-height: 38px; border: 0; }
+.toolbar button:not(.primary, .context-trigger) { background: transparent; }
+.toolbar button:not(.primary):hover:enabled { background: #362a47; }
 button { cursor: pointer; }
 button:hover:enabled { background: #3b2d4f; }
 button:disabled { opacity: .48; cursor: default; }
@@ -56,14 +57,14 @@ button.primary:hover:enabled { background: #543b71; }
 .editor-pane, .stack-pane { min-width: 0; }
 .stack-pane { border-left: 1px solid var(--border); }
 .stack-section + .stack-section { border-top: 1px solid var(--border); }
-.pane-title { min-height: 38px; flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 7px 13px; background: var(--chrome); border-bottom: 1px solid var(--border); }
+.pane-title { min-height: 36px; flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 7px 13px; }
 .pane-title h2 { margin: 0; font-size: 13px; font-weight: 600; }
 .pane-title span { color: var(--muted); font: 12px var(--mono); }
 .current-instruction { color: var(--muted); font: 12px var(--mono); min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .editor { display: grid; grid-template-columns: 48px minmax(0, 1fr); height: clamp(330px, 59dvh, 760px); background: #13101b; }
-.gutter { position: relative; overflow: hidden; background: #181421; border-right: 1px solid #2e253a; }
-.gutter pre { position: absolute; top: var(--editor-padding); width: 100%; margin: 0; color: #92839e; padding-right: 10px; text-align: right; }
-.gutter span { display: block; }
+.gutter { position: relative; overflow: hidden; background: #181421; }
+.gutter pre { position: absolute; top: var(--editor-padding); width: 100%; margin: 0; color: #92839e; text-align: right; }
+.gutter span { display: block; padding-inline-end: 10px; }
 .gutter .active-line { color: #f1ddff; background: #35264b; }
 .source { position: relative; min-width: 0; overflow: hidden; }
 .gutter pre, textarea { font: 14px/var(--row) var(--mono); }
@@ -88,7 +89,7 @@ textarea { display: block; position: relative; width: 100%; height: 100%; paddin
 .vm-metrics dd { margin: 0; font: 12px/18px var(--mono); text-align: right; }
 .vm-metrics dd[data-exceeded] { color: #ffe0eb; font-weight: 700; }
 #script-vm-note { margin: 0; padding: 0 13px 8px; color: var(--muted); font-size: 12px; }
-.statusbar { padding: 6px 12px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 20px; border-top: 1px solid var(--border); background: var(--chrome); }
+.statusbar { padding: 6px 12px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 20px; background: var(--chrome); }
 .script-error:not([hidden]) {
     display: flex;
     flex-wrap: wrap;
@@ -181,12 +182,7 @@ textarea { display: block; position: relative; width: 100%; height: 100%; paddin
         height: 100dvh;
         min-height: 420px;
     }
-    .workbench {
-        display: flex;
-        flex-direction: column;
-        min-height: 0;
-        margin-bottom: 0;
-    }
+    .workbench { min-height: 0; }
     .workspace { flex: 1; min-height: 0; }
     .editor-pane, .stack-section {
         display: flex;
@@ -206,13 +202,10 @@ textarea { display: block; position: relative; width: 100%; height: 100%; paddin
 @media (max-width: 670px) {
     .ide-header { padding-block: 8px; }
     .version-details { top: 54px; }
-    .workbench { display: flex; flex-direction: column; margin-block: 12px; }
     .workspace { order: 1; grid-template-columns: minmax(0, 1fr); }
-    .statusbar { border-top: 0; border-bottom: 1px solid var(--border); }
     .stack-pane { border-left: 0; border-top: 1px solid var(--border); }
     .editor { grid-template-columns: 36px minmax(0, 1fr); height: clamp(230px, 42dvh, 400px); }
-    .toolbar { column-gap: 8px; }
-    .debug-controls { border-left: 0; padding-left: 0; }
+    .toolbar { column-gap: 6px; }
     .debug-controls button, #script-example { padding-inline: 8px; }
     .context-controls {
         flex-basis: 100%;
