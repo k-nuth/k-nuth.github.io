@@ -119,10 +119,12 @@
         <div class="flex justify-between items-center h-16">
           <a class="nav-brand" href="#home" aria-label="Knuth home"><img src="./img/logo-white.svg" width="76" height="46" alt="Knuth" /></a>
           <!-- Desktop Navigation -->
-          <div class="hidden lg:flex lg:items-center lg:space-x-8">
+          <div class="hidden lg:flex lg:items-center lg:space-x-4 xl:space-x-7">
             <a href="#home" class="text-white font-semibold hover:text-gray-200 transition-all duration-200 hover:scale-105">Overview</a>
             <a href="#architecture" class="nav-architecture">Architecture</a>
             <a href="#wasm-demo" class="text-white font-semibold hover:text-gray-200 transition-all duration-200 hover:scale-105">Live Demo</a>
+            <a href="/webnode/" class="text-white font-semibold hover:text-gray-200 transition-all duration-200 hover:scale-105">Web Node</a>
+            <a href="/ide/" class="text-white font-semibold hover:text-gray-200 transition-all duration-200 hover:scale-105">Script IDE</a>
             <a href="#performance" class="text-white font-semibold hover:text-gray-200 transition-all duration-200 hover:scale-105">Performance</a>
             <a href="https://fund.kth.cash" class="text-white font-semibold hover:text-gray-200 transition-all duration-200 hover:scale-105">Funding</a>
 
@@ -173,10 +175,12 @@
           </div>
 
           <!-- Desktop Navigation -->
-          <div class="hidden lg:flex lg:items-center lg:space-x-8">
+          <div class="hidden lg:flex lg:items-center lg:space-x-4 xl:space-x-7">
             <a href="#home" class="text-white font-semibold hover:text-gray-200 transition-all duration-200 hover:scale-105">Overview</a>
             <a href="#architecture" class="nav-architecture">Architecture</a>
             <a href="#wasm-demo" class="text-white font-semibold hover:text-gray-200 transition-all duration-200 hover:scale-105">Live Demo</a>
+            <a href="/webnode/" class="text-white font-semibold hover:text-gray-200 transition-all duration-200 hover:scale-105">Web Node</a>
+            <a href="/ide/" class="text-white font-semibold hover:text-gray-200 transition-all duration-200 hover:scale-105">Script IDE</a>
             <a href="#performance" class="text-white font-semibold hover:text-gray-200 transition-all duration-200 hover:scale-105">Performance</a>
             <a href="https://fund.kth.cash" class="text-white font-semibold hover:text-gray-200 transition-all duration-200 hover:scale-105">Funding</a>
 
@@ -228,7 +232,7 @@
       <div id="mobile-menu-backdrop" class="absolute inset-0 bg-black/50 backdrop-blur-sm opacity-0 transition-opacity duration-300"></div>
 
       <!-- Menu Panel -->
-      <div id="mobile-menu-panel" class="absolute top-0 right-0 h-full w-72 bg-white dark:bg-gray-900 shadow-2xl transform translate-x-full transition-transform duration-300">
+      <div id="mobile-menu-panel" class="absolute top-0 right-0 h-full w-72 overflow-y-auto bg-white dark:bg-gray-900 shadow-2xl transform translate-x-full transition-transform duration-300">
         <!-- Header with close button -->
         <div class="flex items-center justify-between p-4 border-b border-gray-200 dark:border-gray-700">
           <span class="text-lg font-bold text-gray-900 dark:text-white">Menu</span>
@@ -251,6 +255,8 @@
           <a href="#wasm-demo" class="mobile-menu-link flex items-center gap-3 px-4 py-3 text-gray-700 dark:text-gray-200 font-semibold rounded-xl hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors">
             Live Demo
           </a>
+          <a href="/webnode/" class="mobile-menu-link flex items-center gap-3 px-4 py-3 text-gray-700 dark:text-gray-200 font-semibold rounded-xl hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors">Web Node</a>
+          <a href="/ide/" class="mobile-menu-link flex items-center gap-3 px-4 py-3 text-gray-700 dark:text-gray-200 font-semibold rounded-xl hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors">Script IDE</a>
           <a href="#performance" class="mobile-menu-link flex items-center gap-3 px-4 py-3 text-gray-700 dark:text-gray-200 font-semibold rounded-xl hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors">
             Performance
           </a>
