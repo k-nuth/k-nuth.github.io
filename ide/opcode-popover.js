@@ -1,6 +1,5 @@
 (() => {
     const editor = document.getElementById('script-source');
-    const format = document.getElementById('script-format');
     const dialog = document.getElementById('opcode-popover');
     const hexDigit = /^[0-9a-f]$/i;
 
@@ -42,14 +41,14 @@
         }
     }
 
-    function hexAt(offset) {
+    function hexAt(offset, prefixEnd) {
         const text = editor.value;
-        if (!hexDigit.test(text[offset] || '')) return;
+        if (offset < prefixEnd || !hexDigit.test(text[offset] || '')) return;
         // Retain text offsets while decoding byte boundaries so that a click
         // on a length byte or a payload resolves to its owning push opcode.
         const digits = [];
         const offsets = [];
-        for (let i = 0; i < text.length; i++) {
+        for (let i = prefixEnd; i < text.length; i++) {
             if (hexDigit.test(text[i])) {
                 digits.push(text[i]);
                 offsets.push(i);
@@ -99,7 +98,10 @@
         }
     }
 
-    const entryAt = offset => format.value === 'hex' ? hexAt(offset) : assemblyAt(offset);
+    function entryAt(offset) {
+        const bytecode = readScriptBytecode(editor.value);
+        return bytecode ? hexAt(offset, bytecode.start) : assemblyAt(offset);
+    }
     editor.addEventListener('click', event => {
         if (editor.selectionStart !== editor.selectionEnd) return;
         const offset = offsetAtPoint(event.clientX, event.clientY);

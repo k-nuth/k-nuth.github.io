@@ -1,3 +1,12 @@
+function readScriptBytecode(input) {
+    const start = input.match(/^\s*0x/i)?.[0].length ?? 0;
+    const payload = input.slice(start).trim();
+    // A prefix explicitly requests hex. Without one, require whole bytes
+    // so assembly mnemonics such as "add" remain assembly.
+    const pattern = start ? /^[0-9a-f\s]*$/i : /^(?:[0-9a-f]{2})+(?:\s+(?:[0-9a-f]{2})+)*$/i;
+    if (pattern.test(payload)) return {hex: payload.replace(/\s/g, ''), start};
+}
+
 (() => {
     const byId = id => document.getElementById('script-' + id);
     const maxOps = 256;
@@ -5,7 +14,6 @@
     let library, script, program, debug, describeNativeError;
     const engine = byId('engine');
     const source = byId('source');
-    const format = byId('format');
     const example = byId('example');
     const rulesButton = byId('rules');
     const selectedRules = createScriptRules(onEdit);
@@ -20,7 +28,7 @@
     let transactionContext, transactionDraft, vmBudget;
     let cleanStack = false;
     let history = [], operations = [], operationLines = [], position = 0, loading = false;
-    let activeLine;
+    let activeLine, bytecode;
 
     function loadSdk() {
         library ??= new Promise((resolve, reject) => {
@@ -213,11 +221,11 @@
         return features | bip16Rule | bip65Rule | bip66Rule | bip112Rule;
     }
 
-    function parse(sdk, input, encoding) {
+    function parse(sdk, input, detectedBytecode) {
         if (input.length > 20000) throw new ScriptError('Editor', 'Script input is too large.');
-        if (encoding === 'hex') {
-            const hex = input.replace(/\s/g, '');
-            const data = decodeHex(sdk, hex);
+        if (detectedBytecode) {
+            const {hex} = detectedBytecode;
+            const data = hex && decodeHex(sdk, hex);
             if (!data) throw new ScriptError('Knuth', 'Expected complete hexadecimal bytes.');
             const parsed = new sdk.Script(data, false);
             if (!parsed.valid || !parsed.isValidOperations) {
@@ -374,7 +382,6 @@
         const line = frame && !frame.done ? operationLines[frame.step] : undefined;
         byId('load').disabled = loading;
         source.readOnly = loading;
-        format.disabled = loading;
         example.disabled = loading;
         updateContext();
         byId('prev').disabled = !frame || position === 0;
@@ -397,7 +404,7 @@
         let current = '';
         if (line !== undefined) {
             current = 'Line ' + (line + 1);
-            if (format.value === 'hex') current += ' · ' + operations[frame.step];
+            if (bytecode) current += ' · ' + operations[frame.step];
         }
         byId('current').textContent = current;
         updateEditor(line, reveal);
@@ -464,7 +471,8 @@
                 transactionContext = {...transactionContext, ...readTransaction(sdk, transactionContext.hex)};
             }
             const {transaction, inputIndex = 0, spentValue} = transactionContext || {};
-            const formatted = parse(sdk, source.value, format.value);
+            bytecode = readScriptBytecode(source.value);
+            const formatted = parse(sdk, source.value, bytecode);
             script = formatted.parsed;
             operations = formatted.ops.map(operation => operation.toString(flags));
             operationLines = formatted.instructionLines;
@@ -563,9 +571,8 @@
     });
     spentValueInput.addEventListener('input', () => transactionError());
 
-    createScriptExamples(example, ({source: content, format: encoding = 'asm', transaction, spentValue = ''}) => {
+    createScriptExamples(example, ({source: content, transaction, spentValue = ''}) => {
         source.value = content;
-        format.value = encoding;
         source.scrollTop = 0;
         source.scrollLeft = 0;
         if (transaction || transactionContext?.sample) {
@@ -577,7 +584,6 @@
 
     source.addEventListener('input', onEdit);
     source.addEventListener('scroll', syncEditor);
-    format.addEventListener('change', onEdit);
     byId('prev').onclick = () => { position--; render('', true); };
     byId('next').onclick = () => advance(false);
     byId('run').onclick = () => advance(true);

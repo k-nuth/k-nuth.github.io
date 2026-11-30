@@ -9,12 +9,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Ubuntu+Mono&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="script-debugger.css?v=20">
+<link rel="stylesheet" href="script-debugger.css?v=21">
 <script src="opcode-help.js?v=1" defer></script>
-<script src="script-examples.js?v=3" defer></script>
+<script src="script-examples.js?v=4" defer></script>
 <script src="script-rules.js?v=3" defer></script>
-<script src="script-debugger.js?v=17" defer></script>
-<script src="opcode-popover.js?v=1" defer></script>
+<script src="script-debugger.js?v=18" defer></script>
+<script src="opcode-popover.js?v=2" defer></script>
 </head>
 <body>
 <header class="ide-header">
@@ -34,16 +34,7 @@
 </header>
 <main class="workbench">
     <div class="toolbar" aria-label="Script controls">
-        <div class="toolbar-group">
-            <div class="toolbar-select">
-                <label class="sr-only" for="script-format">Script format</label>
-                <select id="script-format">
-                    <option value="asm">Assembly</option>
-                    <option value="hex">Hex</option>
-                </select>
-            </div>
-            <button id="script-load" class="primary" type="button">Validate &amp; format</button>
-        </div>
+        <button id="script-load" class="primary" type="button">Validate &amp; format</button>
         <div class="toolbar-group debug-controls">
             <button id="script-prev" type="button" disabled>Back</button>
             <button id="script-next" type="button" disabled>Step</button>
@@ -97,7 +88,7 @@
         </div>
     </div>
     <div class="statusbar">
-        <p id="script-status" role="status">Paste a script, then validate and format it.</p>
+        <p id="script-status" role="status">Paste Script assembly or hex bytecode, then validate and format it.</p>
         <span id="script-current" class="current-instruction"></span>
         <p id="script-hint">Click an opcode for help, or press F1 in the editor.</p>
     </div>

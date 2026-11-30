@@ -92,7 +92,6 @@ OP_EQUAL`
         },
         {
             name: 'Non-minimal push (hex)',
-            format: 'hex',
             source: `4c03616263
 82
 53
