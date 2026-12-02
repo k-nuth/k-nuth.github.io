@@ -184,6 +184,11 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .header-indicators{flex-direction:row;align-items:center;gap:0}
 .header-indicators .node-indicator{min-width:0;gap:9px;padding:7px 10px;border:1px solid #393242;background:#262035;color:#b499fa;white-space:nowrap}
 .node-indicator .headers-network{padding:0;border:0;background:transparent;font-size:10px;letter-spacing:.04em;line-height:1.2}
+.node-indicator .network-picker{font:inherit;color:inherit;background:transparent;border:0;cursor:pointer;color-scheme:dark;padding:0;letter-spacing:.04em;text-transform:uppercase}
+.network-picker:focus-visible{outline:2px solid #b499fa;outline-offset:3px;border-radius:2px}
+.network-picker:disabled{opacity:.65;cursor:default}
+.network-picker option{text-transform:none;background:#262035;color:#e6daff}
+.node-activity{display:flex;align-items:center}
 .node-indicator .node-status-dot{width:7px;height:7px;border:1px solid #81758f;background:transparent;box-shadow:none;outline:0;animation:none}
 .node-indicator:has([data-status="running"]) .node-status-dot{background:#d6c2ff;border-color:#d6c2ff;box-shadow:0 0 7px #b499fa55}
 .node-indicator:has([data-status="loading"],[data-status="starting"],[data-status="syncing"],[data-status="reconnecting"],[data-status="stopping"],[data-status="resetting"]) .node-status-dot{background:#b499fa;border-color:#b499fa;animation:node-light-pulse 1.2s ease-in-out infinite}
