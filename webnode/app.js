@@ -3,14 +3,18 @@ const labels = { idle: 'Preparing index', connecting: 'Connecting to peer', conn
 const config = window.KTH_BROWSER_CONFIG || {};
 const settings = window.KTH_NODE_SETTINGS;
 const networkNames = {tempnet:'Tempnet',mainnet:'Mainnet',chipnet:'Chipnet',testnet4:'Testnet4',testnet:'Testnet',scalenet:'Scalenet',regtest:'Regtest'};
-let network = networkNames[config.network] ? config.network : 'tempnet';
+const defaultNetwork = Object.hasOwn(networkNames, config.network) ? config.network : 'tempnet';
+const networkPicker = element('network');
+const availableNetworks = [...new Set([defaultNetwork, ...Object.keys(config.networks || {})])]
+    .filter(name => Object.hasOwn(networkNames, name) && peerFor(name));
+let network = availableNetworks[0] ?? defaultNetwork;
 try {
     if (config.networkRevision && sessionStorage.getItem('kth-network-revision') !== config.networkRevision) {
         sessionStorage.setItem('kth-network', network);
         sessionStorage.setItem('kth-network-revision', config.networkRevision);
     } else {
         const saved = sessionStorage.getItem('kth-network');
-        if (networkNames[saved]) network = saved;
+        if (availableNetworks.includes(saved)) network = saved;
     }
 } catch {}
 let switching = false;
@@ -18,7 +22,7 @@ let nextNetwork;
 function peersFor(name) {
     const entry = config.networks?.[name];
     let endpoints = entry?.peers ?? (entry?.peer ? [entry.peer] : null);
-    if (!endpoints && name === (config.network || 'tempnet'))
+    if (!endpoints && name === defaultNetwork)
         endpoints = config.peers ?? [config.peer || ((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/p2p')];
     if (!Array.isArray(endpoints)) return [];
     return [...new Set(endpoints.filter(value => typeof value === 'string').map(value => {
@@ -73,11 +77,18 @@ function peerState(status = 'Disconnected', userAgent = '', peers) {
         row.append(endpoint, agent, transport, state); extra.append(row);
     }
 }
-function updateHeaderNetwork() { element('header-network').textContent=element('node-status').dataset.status==='loading'?'Loading':networkNames[network].toUpperCase(); }
+function updateHeaderNetwork() {
+    const loading = element('node-status').dataset.status === 'loading';
+    const showPicker = networkPicker && availableNetworks.length > 1 && !loading;
+    const badge = element('header-network');
+    badge.textContent = loading ? 'Loading' : networkNames[network].toUpperCase();
+    badge.hidden = !!showPicker;
+    if (networkPicker) networkPicker.hidden = !showPicker;
+}
 function showNetwork() {
     showSettings();
     const peer = peerFor(network);
-    if (element('network')) element('network').value = network;
+    if (networkPicker) networkPicker.value = network;
     element('network-name').textContent = networkNames[network];
     element('peer-endpoint').textContent = peer || 'No endpoint configured';
     element('peer-transport').textContent = peer ? (peer.startsWith('wss:') ? 'WSS / TLS' : 'WS') : '—';
@@ -111,6 +122,7 @@ function nodeStatus(status) {
     element('node-loading').hidden = !isLoading;
     window.dispatchEvent(new CustomEvent('node-phase', {detail:{status}}));
     element('reset-chain').disabled = resetting || stopping || switching;
+    if (networkPicker) networkPicker.disabled = resetting || stopping || switching;
     element('node-status').textContent = names[status];
     element('node-status').dataset.status = status;
     const headerLabel=status==='loading'?'Loading':networkNames[network]+' · '+names[status];
@@ -343,7 +355,6 @@ function resetNetwork() {
     blocked = false;
     stopping = false; synced = false; tipTimestamp = undefined; blockInterval = undefined;
     nodeStatus('stopped'); updateMetric();
-    if (element('network')) element('network').disabled = false;
     element('stop').disabled = !desired || !peerFor(network);
     element('height').textContent = '—';
     element('rate').textContent = '—';
@@ -357,24 +368,37 @@ function resetNetwork() {
     element('detail').textContent = 'Saved chains are isolated by network. Start the node to restore this chain.';
     window.dispatchEvent(new CustomEvent('node-network-changed', {detail:{network}}));
 }
-if (element('network')) element('network').onchange = () => {
-    const selected = element('network').value;
-    if (!networkNames[selected] || selected === network || switching || resetting) return;
-    clearTimeout(restartTimer);
-    if (worker) {
-        switching = true;
-        nextNetwork = selected;
-        element('network').disabled = true;
-        element('start').disabled = true;
-        state('Saving chain before switching networks…');
-        worker.postMessage({type:'stop'});
-    } else {
-        network = selected;
-        try { sessionStorage.setItem('kth-network', network); } catch {}
-        resetNetwork();
-        if (desired) startNode();
-    }
-};
+if (networkPicker) {
+    networkPicker.replaceChildren(...availableNetworks.map(name => {
+        const option = document.createElement('option');
+        option.value = name;
+        option.textContent = networkNames[name];
+        return option;
+    }));
+    networkPicker.onchange = () => {
+        const selected = networkPicker.value;
+        if (!availableNetworks.includes(selected) || switching || resetting || stopping) {
+            networkPicker.value = nextNetwork ?? network;
+            return;
+        }
+        if (selected === network) return;
+        clearTimeout(restartTimer);
+        if (worker) {
+            switching = true;
+            nextNetwork = selected;
+            stopping = true;
+            nodeStatus('stopping');
+            element('start').disabled = true;
+            state('Saving chain before switching networks…');
+            worker.postMessage({type:'stop'});
+        } else {
+            network = selected;
+            try { sessionStorage.setItem('kth-network', network); } catch {}
+            resetNetwork();
+            if (desired) startNode();
+        }
+    };
+}
 showNetwork();
 peerState();
 nodeStatus('stopped');

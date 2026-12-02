@@ -1,8 +1,10 @@
-// Public Chipnet seed. The browser connects directly over native P2P/WSS.
-// Use `peers: [...]` to configure multiple seeds, or `networks` for other networks.
+// The browser connects directly to these public P2P/WSS peers.
 window.KTH_BROWSER_CONFIG = {
-    network: 'chipnet',
-    networkRevision: 'chipnet-2026-11-15',
-    peer: 'wss://chipnet.kth.cash/p2p',
+    network: 'mainnet',
+    networkRevision: 'mainnet-2026-12-02',
+    networks: {
+        mainnet: { peer: 'wss://mainnet.kth.cash/p2p' },
+        chipnet: { peer: 'wss://chipnet.kth.cash/p2p' }
+    },
     discovery: { enabled: true, allowPrivate: false }
 };
