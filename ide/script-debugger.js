@@ -9,7 +9,7 @@ function readScriptBytecode(input) {
 
 (() => {
     const byId = id => document.getElementById('script-' + id);
-    const maxOps = 256;
+    const runBatchSize = 128;
     const maxTransactionBytes = 1_000_000;
     let library, script, program, debug, describeNativeError;
     const engine = byId('engine');
@@ -232,7 +232,6 @@ function readScriptBytecode(input) {
                 throw new ScriptError('Knuth', 'Invalid or truncated bytecode.');
             }
             const ops = parsed.operations;
-            if (ops.length > maxOps) throw new ScriptError('Editor', 'Maximum 256 operations.');
             // This SDK can serialize a failed decode as a reserved opcode.
             // Compare with the source to catch a failed push before the last op.
             const lines = ops.map(operation => sdk.bytesToHexStr(operation.toData()));
@@ -247,7 +246,6 @@ function readScriptBytecode(input) {
             const commentAt = line.indexOf('#');
             const code = commentAt < 0 ? line : line.slice(0, commentAt);
             for (const token of code.match(/\S+/g) || []) {
-                if (mnemonics.length >= maxOps) throw new ScriptError('Editor', 'Maximum 256 operations.');
                 mnemonics.push(nativeMnemonic(sdk, token));
                 tokens.push(token);
                 instructionLines.push(lines.length);
@@ -384,8 +382,8 @@ function readScriptBytecode(input) {
         source.readOnly = loading;
         example.disabled = loading;
         updateContext();
-        byId('prev').disabled = !frame || position === 0;
-        byId('next').disabled = !frame || (frame.done && position === history.length - 1);
+        byId('prev').disabled = loading || !frame || position === 0;
+        byId('next').disabled = loading || !frame || (frame.done && position === history.length - 1);
         byId('run').disabled = byId('next').disabled;
         if (!problem && frame?.done && frame.result) {
             problem = new ScriptError('Knuth', nativeErrorMessage(frame.result), frame.result);
@@ -503,20 +501,35 @@ function readScriptBytecode(input) {
         }
     };
 
-    function advance(run) {
+    async function advance(run) {
+        if (loading || !debug || !history.length) return;
+        const session = debug;
+        let problem;
         try {
-            if (run && history.at(-1).done) position = history.length - 1;
-            else if (!run && position < history.length - 1) position++;
-            else {
-                for (let remaining = run ? maxOps : 1; remaining > 0 && !history.at(-1).done; remaining--) {
-                    capture(debug.stepForward());
+            if (run) {
+                loading = true;
+                render('Running…');
+                position = history.length - 1;
+                while (debug === session && !history.at(-1).done) {
+                    for (let step = 0; step < runBatchSize && !history.at(-1).done; step++) {
+                        capture(session.stepForward());
+                    }
+                    if (!history.at(-1).done) {
+                        await new Promise(resolve => setTimeout(resolve, 0));
+                    }
                 }
+            } else if (position < history.length - 1) {
+                position++;
+            } else if (!history.at(-1).done) {
+                capture(session.stepForward());
             }
-            render(run && !history.at(-1).done ? 'Paused · click Run to continue' : '', true);
         } catch (error) {
             release();
             history = [];
-            render('Execution stopped', false, error);
+            problem = error;
+        } finally {
+            loading = false;
+            render(problem ? 'Execution stopped' : '', !problem, problem);
         }
     }
     function onEdit() {
