@@ -282,6 +282,7 @@ OP_1`
     ],
     'Post-quantum signatures': [
         {
+            id: 'slh-dsa-vault',
             name: 'SLH-DSA vault spend',
             upgrade: 'bchLeibniz',
             spentValue: '20000',
@@ -763,6 +764,12 @@ function createScriptExamples(trigger, onSelect) {
             group.append(button);
         }
         list.append(group);
+    }
+
+    const requestedId = new URLSearchParams(window.location.search).get('example');
+    if (requestedId) {
+        const requestedExample = Object.values(scriptExamples).flat().find(example => example.id === requestedId);
+        if (requestedExample) onSelect(requestedExample);
     }
 
     trigger.addEventListener('click', () => {
