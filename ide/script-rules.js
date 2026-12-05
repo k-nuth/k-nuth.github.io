@@ -146,5 +146,14 @@ function createScriptRules(onChange) {
         if (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom) dialog.close();
     });
 
-    return () => ({label: label(presets[selected]), upgrade: presets[selected].upgrade});
+    return upgrade => {
+        if (upgrade !== undefined) {
+            const index = presets.findIndex(preset => preset.upgrade === upgrade);
+            if (index >= 0) {
+                selected = index;
+                value.textContent = label(presets[selected]);
+            }
+        }
+        return {label: label(presets[selected]), upgrade: presets[selected].upgrade};
+    };
 }

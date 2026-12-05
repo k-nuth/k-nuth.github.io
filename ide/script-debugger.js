@@ -222,7 +222,7 @@ function readScriptBytecode(input) {
     }
 
     function parse(sdk, input, detectedBytecode) {
-        if (input.length > 20000) throw new ScriptError('Editor', 'Script input is too large.');
+        if (input.length > source.maxLength) throw new ScriptError('Editor', 'Script input is too large.');
         if (detectedBytecode) {
             const {hex} = detectedBytecode;
             const data = hex && decodeHex(sdk, hex);
@@ -584,7 +584,8 @@ function readScriptBytecode(input) {
     });
     spentValueInput.addEventListener('input', () => transactionError());
 
-    createScriptExamples(example, ({source: content, transaction, spentValue = ''}) => {
+    createScriptExamples(example, ({source: content, transaction, spentValue = '', upgrade}) => {
+        selectedRules(upgrade);
         source.value = content;
         source.scrollTop = 0;
         source.scrollLeft = 0;
