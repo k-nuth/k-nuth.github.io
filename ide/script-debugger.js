@@ -34,7 +34,7 @@ function readScriptBytecode(input) {
         library ??= new Promise((resolve, reject) => {
             engine.textContent = 'Loading…';
             const tag = document.createElement('script');
-            const version = '?v=4.3.0';
+            const version = '?v=4.4.0';
             tag.src = 'script-sdk.js' + version;
             tag.onerror = () => reject(new Error('Unable to load the Script SDK.'));
             tag.onload = async () => {
@@ -169,7 +169,9 @@ function readScriptBytecode(input) {
         const previous = transactionContext;
         const changed = previous?.hex !== next?.hex || previous?.inputIndex !== next?.inputIndex
             || previous?.spentValue !== next?.spentValue;
-        transactionContext = next && {...next, sample: !changed && previous?.sample};
+        // The spent output of a sample belongs to its transaction, input and value.
+        transactionContext = next && {...next, sample: !changed && previous?.sample,
+            spentOutput: changed ? undefined : previous?.spentOutput};
         transactionDialog.close();
         if (changed) onEdit();
         else updateContext();
@@ -475,6 +477,17 @@ function readScriptBytecode(input) {
             operations = formatted.ops.map(operation => operation.toString(flags));
             operationLines = formatted.instructionLines;
             cleanStack = Boolean(flags & sdk.ScriptFlags.bchCleanstack);
+            // Introspection (OP_UTXOVALUE, OP_UTXOBYTECODE, OP_UTXOTOKEN*) reads the spent
+            // output from the input's output point. A sample brings the whole output;
+            // a transaction pasted by the user only has the value typed next to it.
+            const spentFrom = transaction?.inputs?.[inputIndex]?.previousOutput;
+            if (spentFrom) {
+                const spentOutput = transactionContext?.spentOutput;
+                const wholeOutput = spentOutput && sdk.Output.fromData(decodeHex(sdk, spentOutput));
+                if (spentOutput && !wholeOutput) throw new ScriptError('Editor', 'The spent output of the sample is not a valid output.');
+                spentFrom.cachedOutput = wholeOutput || (spentValue === undefined ? undefined
+                    : new sdk.Output(spentValue, new sdk.Script(new Uint8Array(0), false)));
+            }
             program = new sdk.Program(script, transaction || new sdk.Transaction(0, 0, [], []), inputIndex, flags, spentValue);
             vmBudget = undefined;
             if (transaction && program.toNative().isChipVmLimitsEnabled()) {
@@ -584,14 +597,14 @@ function readScriptBytecode(input) {
     });
     spentValueInput.addEventListener('input', () => transactionError());
 
-    createScriptExamples(example, ({source: content, transaction, spentValue = '', upgrade}) => {
+    createScriptExamples(example, ({source: content, transaction, spentValue = '', spentOutput, upgrade}) => {
         selectedRules(upgrade);
         source.value = content;
         source.scrollTop = 0;
         source.scrollLeft = 0;
         if (transaction || transactionContext?.sample) {
             transactionContext = transaction ? {hex: transaction, inputIndex: 0,
-                spentValue: spentValue ? BigInt(spentValue) : undefined, sample: true} : undefined;
+                spentValue: spentValue ? BigInt(spentValue) : undefined, spentOutput, sample: true} : undefined;
         }
         onEdit();
     });
