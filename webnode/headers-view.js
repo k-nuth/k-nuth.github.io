@@ -25,13 +25,6 @@
         row.append(td);
         return td;
     }
-    function decode(item) {
-        if (!/^[0-9a-f]{160}$/i.test(item.hex) || !/^[0-9a-f]{64}$/i.test(item.hash)) throw new Error('The index returned an incomplete block.');
-        const bytes = Uint8Array.from(item.hex.match(/../g), byte => parseInt(byte, 16));
-        const data = new DataView(bytes.buffer);
-        const reverse = (start, end) => Array.from(bytes.slice(start, end)).reverse().map(byte => byte.toString(16).padStart(2, '0')).join('');
-        return { ...item, version: data.getUint32(0, true), previous: reverse(4, 36), merkle: reverse(36, 68), timestamp: data.getUint32(68, true), bits: data.getUint32(72, true).toString(16).padStart(8, '0'), nonce: data.getUint32(76, true) };
-    }
     function empty(message = loading ? 'Loading local blocks…' : 'The browser node has not started yet.') {
         rows = [];
         const tr = document.createElement('tr');
@@ -107,6 +100,8 @@
         active = /^\/headers(?:\.html)?\/?$/.test(window.KNUTH_PAGE_PATH());
         const liveView = /^\/live\/?$/.test(window.KNUTH_PAGE_PATH());
         byId('live-view').hidden = !liveView;
+        const terminalView = /^\/terminal\/?$/.test(window.KNUTH_PAGE_PATH());
+        byId('terminal-view').hidden = !terminalView;
         const aboutView = /^\/about\/?$/.test(window.KNUTH_PAGE_PATH());
         byId('about-web-node').hidden = !aboutView;
         const logsView = /^\/logs\/?$/.test(window.KNUTH_PAGE_PATH());
@@ -117,15 +112,15 @@
         byId('mempool-view').hidden = !poolView;
         const settingsView = /^\/settings(?:\.html)?\/?$/.test(window.KNUTH_PAGE_PATH());
         byId('settings-view').hidden = !settingsView;
-        byId('sync-view').hidden = liveView || active || settingsView || poolView || chainView || logsView || aboutView;
+        byId('sync-view').hidden = liveView || active || settingsView || poolView || chainView || logsView || aboutView || terminalView;
         byId('headers-view').hidden = !active;
-        document.body.dataset.view = liveView ? 'live' : aboutView ? 'about' : logsView ? 'logs' : chainView ? 'chain-state' : poolView ? 'mempool' : settingsView ? 'settings' : active ? 'headers' : 'sync';
+        document.body.dataset.view = terminalView ? 'terminal' : liveView ? 'live' : aboutView ? 'about' : logsView ? 'logs' : chainView ? 'chain-state' : poolView ? 'mempool' : settingsView ? 'settings' : active ? 'headers' : 'sync';
         for (const link of document.querySelectorAll('#app-nav a')) {
-            const selected = link.getAttribute('href') === (liveView ? '/webnode/live' : aboutView ? '/webnode/about' : logsView ? '/webnode/logs' : chainView ? '/webnode/chain-state' : poolView ? '/webnode/mempool' : settingsView ? '/webnode/settings' : active ? '/webnode/headers' : '/webnode/');
+            const selected = link.getAttribute('href') === (terminalView ? '/webnode/terminal' : liveView ? '/webnode/live' : aboutView ? '/webnode/about' : logsView ? '/webnode/logs' : chainView ? '/webnode/chain-state' : poolView ? '/webnode/mempool' : settingsView ? '/webnode/settings' : active ? '/webnode/headers' : '/webnode/');
             if (selected) link.setAttribute('aria-current', 'page');
             else link.removeAttribute('aria-current');
         }
-        document.title = liveView ? 'Live · Knuth Web Node' : aboutView ? 'About · Knuth Web Node' : logsView ? 'Logs · Knuth Web Node' : chainView ? 'Chain state · Knuth Web Node' : poolView ? 'Mempool · Knuth Web Node' : settingsView ? 'Settings · Knuth Web Node' : active ? 'Blocks · Knuth Web Node' : 'Knuth Web Node';
+        document.title = terminalView ? 'Terminal · Knuth Web Node' : liveView ? 'Live · Knuth Web Node' : aboutView ? 'About · Knuth Web Node' : logsView ? 'Logs · Knuth Web Node' : chainView ? 'Chain state · Knuth Web Node' : poolView ? 'Mempool · Knuth Web Node' : settingsView ? 'Settings · Knuth Web Node' : active ? 'Blocks · Knuth Web Node' : 'Knuth Web Node';
         window.dispatchEvent(new Event('node-view-changed'));
         if (active) { updateAges(); request(true); }
     }
@@ -162,7 +157,7 @@
             if (!data.ready) { empty(); return; }
             tip = data.tip; tipHash = data.tipHash; dirty = false;
             if (!data.headers.length) { empty('This height is not in the validated index yet.'); return; }
-            try { rows = data.headers.map(decode); render(); }
+            try { rows = data.headers.map(window.KnuthBlockHeader.decode); render(); }
             catch (error) { byId('headers-error').textContent = error.message; }
         } else if (data.type === 'contentProgress') {
             dirty = true; if(active)request();

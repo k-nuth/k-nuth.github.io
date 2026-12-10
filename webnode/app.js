@@ -53,9 +53,11 @@ function showSettings() {
     };
     for (const [id, value] of Object.entries(values)) element(id).textContent = value;
 }
+let currentPeers;
 function peerState(status = 'Disconnected', userAgent = '', peers) {
     const connected = ['connected', 'synchronizing', 'caught_up'].includes(status);
     const states = peers || peersFor(network).map((endpoint, at) => ({endpoint, connected:at === 0 && connected, userAgent:at === 0 ? userAgent : '', status:at === 0 ? status : 'idle'}));
+    currentPeers = states;
     element('peer-count').textContent = String(states.filter(peer => peer.connected).length);
     const names = {idle:'Disconnected',stopped:'Stopped',connecting:'Connecting',retry:'Reconnecting',disconnected:'Disconnected',rejected:'Rejected',synchronizing:'Syncing',caught_up:'Up to date'};
     const first = states[0];
@@ -99,6 +101,8 @@ const intentKey = 'kth-headers-started';
 let desired = false;
 try { desired = sessionStorage.getItem(intentKey) === '1'; } catch {}
 let worker;
+let latestProgress;
+let latestContent;
 let blocked = false;
 let restartTimer;
 let restartDelay = settings.retryInitial;
@@ -198,6 +202,8 @@ function startNode() {
     state('Loading node…');
     worker = new Worker('worker.js?v=' + encodeURIComponent(window.KNUTH_WEB_NODE_VERSION || 'dev'));
     worker.onmessage = ({ data }) => {
+        if (data.type === 'progress') latestProgress = data;
+        if (data.type === 'contentProgress') latestContent = data;
         window.dispatchEvent(new CustomEvent('node-message', { detail: data }));
         if (['headerWindow','observedPool','contentProgress'].includes(data.type)) return;
         if (data.type === 'loading') showLoading('engine');
@@ -265,6 +271,8 @@ function startNode() {
 function finish() {
     clearInterval(clock);
     worker?.terminate(); worker = undefined;
+    latestProgress = undefined;
+    latestContent = undefined;
     if (resetting) { void completeChainReset(); return; }
     peerState();
     element('start').disabled = !peerFor(network) || (desired && !blocked);
@@ -411,8 +419,16 @@ window.requestHeaderWindow = request => {
     if (worker) worker.postMessage({ type: 'getHeaders', ...request });
     else window.dispatchEvent(new CustomEvent('node-message', { detail: { type: 'headerWindow', requestId: request.requestId, ready: false } }));
 };
-window.dispatchEvent(new Event('node-ui-ready'));
-
 window.requestObservedPool = request => { if (worker) worker.postMessage({type:'getPool',...request}); else window.dispatchEvent(new CustomEvent('node-message',{detail:{type:'observedPool',requestId:request.requestId,transactions:[]}})); };
 
 window.requestChainState = request => { if(worker) worker.postMessage({type:'getChainState',...request}); else window.dispatchEvent(new CustomEvent('node-message',{detail:{type:'chainState',requestId:request.requestId,state:null}})); };
+
+window.getNodeConsoleContext = () => ({
+    network: networkNames[network],
+    status: element('node-status').textContent,
+    phase: element('node-status').dataset.status,
+    peers: currentPeers,
+    progress: latestProgress,
+    content: latestContent,
+});
+window.dispatchEvent(new Event('node-ui-ready'));
