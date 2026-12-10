@@ -1,0 +1,121 @@
+.terminal-panel {
+    overflow: hidden;
+    border: 1px solid #3a314b;
+    border-radius: 12px;
+    background: #131119;
+    box-shadow: 0 16px 40px #08060d50;
+}
+
+.terminal-bar,
+.terminal-form {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 18px;
+}
+
+.terminal-bar {
+    justify-content: space-between;
+    color: #d3bfff;
+    background: #211b2c;
+    border-bottom: 1px solid #3a314b;
+    font: 14px "Ubuntu Mono", monospace;
+}
+
+.terminal-bar button {
+    padding: 6px 12px;
+}
+
+.terminal-output {
+    height: clamp(240px, 53vh, 590px);
+    overflow: auto;
+    padding: 16px 20px;
+    color: #ebe6f4;
+    font: 15px/1.5 "Ubuntu Mono", monospace;
+}
+
+.terminal-welcome {
+    margin: 0 0 12px;
+    color: #b7aec7;
+}
+
+.terminal-welcome code,
+.terminal-echo,
+.terminal-prompt {
+    color: #cab4ff;
+    font: inherit;
+}
+
+.terminal-echo {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.terminal-entry + .terminal-entry {
+    margin-top: 12px;
+}
+
+.terminal-output pre {
+    margin: 3px 0 0;
+    max-height: none;
+    overflow: visible;
+    font: inherit;
+}
+
+.terminal-output .terminal-error {
+    color: #ffc0ca;
+}
+
+.terminal-form {
+    border-top: 1px solid #3a314b;
+    background: #191521;
+    font: 16px "Ubuntu Mono", monospace;
+}
+
+.terminal-form input {
+    flex: 1;
+    min-width: 0;
+    width: 100%;
+    border: 0;
+    border-radius: 4px;
+    padding: 9px 5px;
+    background: transparent;
+    color: #f3f0fa;
+    caret-color: #cab4ff;
+    font: inherit;
+}
+
+.terminal-form input::placeholder {
+    color: #a9a0bb;
+}
+
+.terminal-output:focus-visible,
+.terminal-form input:focus-visible {
+    outline: 2px solid #b499fa;
+    outline-offset: -2px;
+}
+
+.terminal-form button {
+    color: #181025;
+    background: #cab4ff;
+    border-color: #cab4ff;
+}
+
+@media (max-width: 600px) {
+    .terminal-bar,
+    .terminal-form,
+    .terminal-output {
+        padding-left: 12px;
+        padding-right: 12px;
+    }
+
+    .terminal-form {
+        gap: 7px;
+    }
+
+    .terminal-form button,
+    .terminal-bar button {
+        min-height: 44px;
+        padding: 6px 12px;
+    }
+}
