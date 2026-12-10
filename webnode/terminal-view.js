@@ -14,7 +14,7 @@
 
     function requireIndex() {
         const { phase, progress } = context();
-        if (phase === 'stopped') throw new Error('Start the node from Overview.');
+        if (phase === 'stopped') throw new Error('Run start before querying the local index.');
         if (['stopping', 'resetting', 'error'].includes(phase)) {
             throw new Error('The local index is unavailable while the node is ' + phase + '.');
         }
@@ -133,6 +133,8 @@
 
     const commands = new Map([
         ['help', { usage: 'help', description: 'List available commands.', execute: help }],
+        ['start', { usage: 'start', description: 'Start the local browser node.', execute: () => window.requestNodeStart() }],
+        ['stop', { usage: 'stop', description: 'Save the local chain and stop the node.', execute: () => window.requestNodeStop() }],
         ['status', { usage: 'status', description: 'Network, node phase, local height and versions.', execute: status }],
         ['tip', { usage: 'tip', description: 'Height, hash and timestamp of the validated tip.', execute: tip }],
         ['peers', { usage: 'peers', description: 'Known endpoints and connection states.', execute: () => context().peers }],
