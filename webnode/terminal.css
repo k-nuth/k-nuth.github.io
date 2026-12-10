@@ -1,121 +1,116 @@
 .terminal-panel {
     overflow: hidden;
-    border: 1px solid #3a314b;
-    border-radius: 12px;
-    background: #131119;
+    border: 1px solid #342d42;
+    border-radius: 10px;
+    background: #0e0d13;
     box-shadow: 0 16px 40px #08060d50;
 }
 
-.terminal-bar,
-.terminal-form {
+.terminal-title {
     display: flex;
     align-items: center;
-    gap: 12px;
-    padding: 8px 18px;
+    gap: 10px;
+    margin: 0;
+    padding: 11px 18px;
+    border-bottom: 1px solid #342d42;
+    background: #1b1723;
+    color: #e7deef;
+    font: 600 13px/1.35 "DM Sans", sans-serif;
+    letter-spacing: 0;
 }
 
-.terminal-bar {
-    justify-content: space-between;
-    color: #d3bfff;
-    background: #211b2c;
-    border-bottom: 1px solid #3a314b;
-    font: 14px "Ubuntu Mono", monospace;
+.terminal-title span {
+    color: #cbb4ff;
+    font-family: monospace;
 }
 
-.terminal-bar button {
-    padding: 6px 12px;
-}
-
-.terminal-output {
-    height: clamp(240px, 53vh, 590px);
+.terminal-screen {
+    height: clamp(20rem, 66dvh, 58rem);
     overflow: auto;
-    padding: 16px 20px;
-    color: #ebe6f4;
-    font: 15px/1.5 "Ubuntu Mono", monospace;
+    overscroll-behavior: contain;
+    padding: 16px 18px;
+    color: #eee8f5;
+    font: 14px/1.55 ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+
+#terminal-output {
+    display: flow-root;
 }
 
 .terminal-welcome {
-    margin: 0 0 12px;
-    color: #b7aec7;
+    margin: 0 0 10px;
+    color: #afa4bd;
 }
 
 .terminal-welcome code,
-.terminal-echo,
 .terminal-prompt {
-    color: #cab4ff;
+    color: #cbb4ff;
     font: inherit;
 }
 
-.terminal-echo {
+.terminal-line {
+    display: flex;
+    align-items: baseline;
+    gap: 1ch;
+    margin: 0;
+    cursor: text;
+}
+
+.terminal-line .terminal-prompt {
+    flex: none;
+    white-space: pre;
+}
+
+.terminal-line input {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    outline: none;
+    background: transparent;
+    color: inherit;
+    caret-color: #d3baff;
+    caret-shape: block;
+    font: inherit;
+}
+
+.terminal-line input:read-only {
+    caret-color: transparent;
+}
+
+.terminal-screen:focus-visible {
+    outline: 2px solid #b499fa;
+    outline-offset: -2px;
+}
+
+.terminal-echo,
+#terminal-output pre {
     white-space: pre-wrap;
     overflow-wrap: anywhere;
 }
 
-.terminal-entry + .terminal-entry {
-    margin-top: 12px;
-}
-
-.terminal-output pre {
-    margin: 3px 0 0;
+#terminal-output pre {
+    margin: 0 0 10px;
     max-height: none;
     overflow: visible;
     font: inherit;
 }
 
-.terminal-output .terminal-error {
-    color: #ffc0ca;
-}
-
-.terminal-form {
-    border-top: 1px solid #3a314b;
-    background: #191521;
-    font: 16px "Ubuntu Mono", monospace;
-}
-
-.terminal-form input {
-    flex: 1;
-    min-width: 0;
-    width: 100%;
-    border: 0;
-    border-radius: 4px;
-    padding: 9px 5px;
-    background: transparent;
-    color: #f3f0fa;
-    caret-color: #cab4ff;
-    font: inherit;
-}
-
-.terminal-form input::placeholder {
-    color: #a9a0bb;
-}
-
-.terminal-output:focus-visible,
-.terminal-form input:focus-visible {
-    outline: 2px solid #b499fa;
-    outline-offset: -2px;
-}
-
-.terminal-form button {
-    color: #181025;
-    background: #cab4ff;
-    border-color: #cab4ff;
+.terminal-error {
+    color: #ffb5c3;
 }
 
 @media (max-width: 600px) {
-    .terminal-bar,
-    .terminal-form,
-    .terminal-output {
+    .terminal-title,
+    .terminal-screen {
         padding-left: 12px;
         padding-right: 12px;
     }
 
-    .terminal-form {
-        gap: 7px;
-    }
-
-    .terminal-form button,
-    .terminal-bar button {
-        min-height: 44px;
-        padding: 6px 12px;
+    .terminal-screen {
+        height: clamp(15rem, 58dvh, 40rem);
+        font-size: 16px;
     }
 }

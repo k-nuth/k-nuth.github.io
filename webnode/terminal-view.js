@@ -2,8 +2,9 @@
     const form = document.getElementById('terminal-form');
     const input = document.getElementById('terminal-command');
     const output = document.getElementById('terminal-output');
-    const clear = document.getElementById('terminal-clear');
-    const run = document.getElementById('terminal-run');
+    const screen = document.getElementById('terminal-screen');
+    const prompt = document.getElementById('terminal-session');
+    const terminal = document.getElementById('terminal-view');
     const context = () => window.getNodeConsoleContext();
     const history = [];
     let historyIndex = 0;
@@ -40,12 +41,12 @@
         });
     }
 
-    function cancelRequest() {
+    function cancelRequest(message = 'The node session changed. Run the command again when it is ready.') {
         if (!pending) return;
         const { timeout, reject } = pending;
         pending = undefined;
         clearTimeout(timeout);
-        reject(new Error('The node session changed. Run the command again when it is ready.'));
+        reject(new Error(message));
     }
 
     window.addEventListener('node-message', ({ detail: data }) => {
@@ -139,7 +140,7 @@
         ['chainstate', { usage: 'chainstate', description: 'Consensus state at the current tip.', execute: chainstate }],
         ['mempool', { usage: 'mempool', description: 'Statistics for locally observed transactions.', execute: mempool }],
         ['tx', { usage: 'tx <txid>', minArgs: 1, maxArgs: 1, description: 'Look up a transaction in this session’s observed mempool.', execute: transaction }],
-        ['clear', { usage: 'clear', description: 'Clear the output.', execute: () => output.replaceChildren() }],
+        ['clear', { usage: 'clear', description: 'Clear the output.', execute: clearScreen }],
     ]);
 
     function help() {
@@ -148,11 +149,33 @@
     }
 
     function updatePrompt() {
-        document.getElementById('terminal-session').textContent = context().network;
+        prompt.textContent = 'kth@' + context().network.toLowerCase() + ' $';
     }
 
     function scrollToLatest() {
-        output.scrollTop = output.scrollHeight;
+        screen.scrollTop = screen.scrollHeight;
+    }
+
+    function clearScreen() {
+        output.replaceChildren();
+        scrollToLatest();
+    }
+
+    function appendEcho(line) {
+        if (output.children.length >= 80) output.firstElementChild.remove();
+        const entry = document.createElement('div');
+        entry.className = 'terminal-entry';
+        const echo = document.createElement('div');
+        const prefix = document.createElement('span');
+        prefix.className = 'terminal-prompt';
+        prefix.setAttribute('aria-hidden', 'true');
+        prefix.textContent = prompt.textContent;
+        echo.className = 'terminal-echo';
+        echo.append(prefix, ' ' + line);
+        entry.append(echo);
+        output.append(entry);
+        scrollToLatest();
+        return entry;
     }
 
     function showResult(entry, value, error) {
@@ -166,26 +189,18 @@
     form.addEventListener('submit', async event => {
         event.preventDefault();
         const line = input.value.trim();
-        if (run.disabled || !line) return;
+        if (input.readOnly || !line) return;
         if (history.at(-1) !== line) {
             history.push(line);
             if (history.length > 50) history.shift();
         }
         historyIndex = history.length;
         draft = input.value = '';
-        if (output.children.length >= 80) output.firstElementChild.remove();
-        const entry = document.createElement('div');
-        entry.className = 'terminal-entry';
-        const echo = document.createElement('div');
-        echo.className = 'terminal-echo';
-        echo.textContent = context().network.toLowerCase() + ' ❯ ' + line;
-        entry.append(echo);
-        output.append(entry);
-        scrollToLatest();
+        const entry = appendEcho(line);
 
         const [name, ...args] = line.split(/\s+/);
         const command = commands.get(name.toLowerCase());
-        run.disabled = clear.disabled = true;
+        input.readOnly = true;
         try {
             if (!command) throw new Error('Unknown command. Type help to see available commands.');
             if (args.length < (command.minArgs ?? 0) || args.length > (command.maxArgs ?? 0)) {
@@ -196,12 +211,37 @@
         } catch (error) {
             showResult(entry, error.message, true);
         } finally {
-            run.disabled = clear.disabled = false;
+            input.readOnly = false;
         }
     });
 
     input.addEventListener('keydown', event => {
-        if (event.isComposing || event.shiftKey || event.altKey || event.ctrlKey || event.metaKey) return;
+        if (event.isComposing || event.shiftKey || event.altKey || event.metaKey) return;
+        if (event.ctrlKey) {
+            if (event.key === 'l' && !input.readOnly) {
+                event.preventDefault();
+                clearScreen();
+            } else if (event.key === 'c' && input.selectionStart === input.selectionEnd && window.getSelection().isCollapsed) {
+                event.preventDefault();
+                if (pending) {
+                    cancelRequest('^C');
+                } else if (!input.readOnly) {
+                    appendEcho(input.value + '^C');
+                    historyIndex = history.length;
+                    draft = input.value = '';
+                }
+            }
+            return;
+        }
+        if (input.readOnly) return;
+        if (event.key === 'Tab' && /^[a-z]+$/i.test(input.value) && input.selectionStart === input.value.length) {
+            const matches = [...commands.keys()].filter(name => name.startsWith(input.value.toLowerCase()));
+            if (matches.length === 1) {
+                event.preventDefault();
+                input.value = matches[0] + ' ';
+            }
+            return;
+        }
         if (!history.length || !['ArrowUp', 'ArrowDown'].includes(event.key)) return;
         event.preventDefault();
         if (historyIndex === history.length) draft = input.value;
@@ -209,9 +249,17 @@
         input.value = history[historyIndex] ?? draft;
         input.setSelectionRange(input.value.length, input.value.length);
     });
-    clear.addEventListener('click', () => {
-        output.replaceChildren();
-        input.focus();
+
+    screen.addEventListener('click', event => {
+        if (event.target === input || !window.getSelection().isCollapsed) return;
+        input.focus({ preventScroll: true });
+        scrollToLatest();
+    });
+    input.addEventListener('focus', scrollToLatest);
+    window.addEventListener('node-view-changed', () => {
+        if (!terminal.hidden && matchMedia('(pointer: fine)').matches) {
+            input.focus({ preventScroll: true });
+        }
     });
     window.addEventListener('node-ui-ready', updatePrompt);
     window.addEventListener('node-network-changed', () => {
