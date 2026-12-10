@@ -343,18 +343,36 @@ element('confirm-chain-reset').onclick = () => {
     if (worker) worker.postMessage({type:'stop'});
     else void completeChainReset();
 };
-element('start').onclick = () => { blocked = false; intent(true); startNode(); };
-element('stop').onclick = () => {
+function requestNodeStart() {
+    if (stopping || resetting || switching) return 'The node is busy. Run status to check its state.';
+    if (!peerFor(network)) return 'No peer is configured for ' + networkNames[network] + '.';
+    if (desired && !blocked) return 'The node is already started.';
+    if (worker) return 'The previous session is closing. Try start again shortly.';
+    blocked = false;
+    intent(true);
+    startNode();
+    return 'Starting the ' + networkNames[network] + ' node. Run status to check progress.';
+}
+function requestNodeStop() {
+    if (resetting) return 'The local chain is being reset. Try stop again when it is ready.';
+    if (!desired) return stopping ? 'The node is already stopping.' : 'The node is already stopped.';
     intent(false);
+    element('stop').disabled = true;
+    if (switching) return 'The node will stay stopped after switching networks.';
     stopping = true;
     nodeStatus('stopping');
     element('start').disabled = true;
     clearTimeout(restartTimer);
-    element('stop').disabled = true;
     state('Saving and stopping…');
-    if (worker) worker.postMessage({ type: 'stop' });
-    else finish();
-};
+    if (worker) {
+        worker.postMessage({ type: 'stop' });
+        return 'Stopping the ' + networkNames[network] + ' node. Run status to check progress.';
+    }
+    finish();
+    return 'The node is stopped.';
+}
+element('start').onclick = requestNodeStart;
+element('stop').onclick = requestNodeStop;
 document.addEventListener('visibilitychange', () => { if (!document.hidden) resumeNode(); });
 document.addEventListener('resume', resumeNode);
 window.addEventListener('online', resumeNode);
@@ -422,6 +440,9 @@ window.requestHeaderWindow = request => {
 window.requestObservedPool = request => { if (worker) worker.postMessage({type:'getPool',...request}); else window.dispatchEvent(new CustomEvent('node-message',{detail:{type:'observedPool',requestId:request.requestId,transactions:[]}})); };
 
 window.requestChainState = request => { if(worker) worker.postMessage({type:'getChainState',...request}); else window.dispatchEvent(new CustomEvent('node-message',{detail:{type:'chainState',requestId:request.requestId,state:null}})); };
+
+window.requestNodeStart = requestNodeStart;
+window.requestNodeStop = requestNodeStop;
 
 window.getNodeConsoleContext = () => ({
     network: networkNames[network],
