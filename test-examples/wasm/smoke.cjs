@@ -23,7 +23,7 @@ const expected = {
     'script-execution': ['Status: 0', 'Stack [0]: 05'],
     'script-debugger': ['Step 1: [02]', 'Step 2: [03, 02]', 'Step 3: [05]'],
     'cashtokens-data': ['Valid: true', 'Kind: both', 'Amount: 1000', 'NFT capability: mutable', 'Commitment: cafe', 'Encoded: ' + '11'.repeat(32) + '7102cafefde803'],
-    'libconfig': ['JS-WASM: 3.0.0', 'C++ API: 1.5.2', 'Emscripten: 6.0.13']
+    'libconfig': ['JS-WASM: 4.5.0', 'C++ API: 1.11.0', 'Emscripten: 6.0.13']
 };
 async function main() {
     for (const [name, digest] of Object.entries(manifest.sha256)) {

@@ -148,7 +148,7 @@
         <textarea id="libraryInfo" readonly></textarea>
     </div>
 
-    <script type="text/javascript" src="kth.js?v=3.0.0"></script>
+    <script type="text/javascript" src="kth.js?v=4.5.0"></script>
     <script type="text/javascript">
         function delay(ms) {
             return new Promise(resolve => setTimeout(resolve, ms));
@@ -168,7 +168,7 @@
         }
         animateLoadingDots();
 
-        loadLib('kth.wasm?v=3.0.0', 'kth.js?v=3.0.0').then(async function() {
+        loadLib('kth.wasm?v=4.5.0', 'kth.js?v=4.5.0').then(async function() {
             document.getElementById('loadingMessage').style.display = 'none';
             document.getElementById('inputBox').disabled = false;
             document.getElementById('analyzeButton').disabled = false;
