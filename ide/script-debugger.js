@@ -34,7 +34,7 @@ function readScriptBytecode(input) {
         library ??= new Promise((resolve, reject) => {
             engine.textContent = 'Loading…';
             const tag = document.createElement('script');
-            const version = '?v=4.4.0';
+            const version = '?v=4.5.0';
             tag.src = 'script-sdk.js' + version;
             tag.onerror = () => reject(new Error('Unable to load the Script SDK.'));
             tag.onload = async () => {
