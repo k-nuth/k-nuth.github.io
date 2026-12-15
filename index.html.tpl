@@ -106,12 +106,20 @@
     <!-- ClipboardJs -->
     <script src="https://cdn.jsdelivr.net/npm/clipboard@2/dist/clipboard.min.js"></script>
 
-    <link rel="stylesheet" href="./css/site.css?v=20261006-architecture-notes" />
+    <link rel="stylesheet" href="./css/site.css?v=20261215-campaign-banner" />
   </head>
 
   <body class="font-cairo antialiased transition-colors duration-300 m-0 p-0">
 
     <a class="skip-link" href="#main-content">Skip to content</a>
+
+    <!-- Funding campaign banner (filled in and shown by js/campaign-banner.js) -->
+    <a id="campaign-banner" class="campaign-banner" href="https://fund.kth.cash" hidden>
+      <span class="campaign-banner-tag">Campaign active</span>
+      <span class="campaign-banner-title"></span>
+      <span class="campaign-banner-stats"></span>
+      <span class="campaign-banner-arrow" aria-hidden="true">&rarr;</span>
+    </a>
 
     <!-- Initial Menu (visible at top only) -->
     <nav id="initial-menu" class="fixed top-0 left-0 right-0 z-50">
@@ -1341,6 +1349,7 @@ console.log(address.encodedCashTokens());</code></pre></div>
     <!-- Knuth WASM Library -->
     <script type="text/javascript" src="./kth.js?v=4.5.0"></script>
     <script src="./js/wasm-examples.js?v=4.5.0"></script>
+    <script src="./js/campaign-banner.js?v=20261215"></script>
 
     <!-- JavaScript -->
     <script>
