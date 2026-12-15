@@ -250,3 +250,20 @@ footer { background:#100f15!important; border-top:1px solid #292331; color:#8f86
 #architecture .architecture-notes>div { background:var(--surface); border:1px solid var(--line); border-radius:12px; }
 #architecture .architecture-notes h4 { color:var(--ink); }
 #architecture .architecture-notes p { color:var(--muted); }
+
+/* Funding campaign banner. Shown only while a campaign is open. */
+.campaign-banner { position:fixed; top:0; left:0; right:0; z-index:55; height:36px; display:flex; align-items:center; justify-content:center; gap:12px; padding:0 16px; background:#6e43d8; color:#fff; font-size:13px; line-height:1; white-space:nowrap; text-decoration:none; }
+.campaign-banner:hover { background:#5f37c4; }
+.campaign-banner:focus-visible { outline-offset:-3px; outline-color:#fff; }
+.campaign-banner-tag { font:11px 'Ubuntu Mono',monospace; letter-spacing:.14em; text-transform:uppercase; border:1px solid rgba(255,255,255,.55); border-radius:4px; padding:4px 7px; }
+.campaign-banner-title { font-weight:600; min-width:0; overflow:hidden; text-overflow:ellipsis; }
+.campaign-banner-stats { color:#e9defe; }
+.campaign-banner-tag, .campaign-banner-stats, .campaign-banner-arrow { flex-shrink:0; }
+body.has-campaign-banner #initial-menu, body.has-campaign-banner #floating-navbar { top:36px; }
+body.has-campaign-banner .site-hero { padding-top:116px; }
+html:has(body.has-campaign-banner) { scroll-padding-top:126px; }
+@media (max-width:767px) {
+  .campaign-banner { gap:8px; padding:0 10px; font-size:12px; }
+  .campaign-banner-tag { display:none; }
+  body.has-campaign-banner .site-hero { padding-top:104px; }
+}
