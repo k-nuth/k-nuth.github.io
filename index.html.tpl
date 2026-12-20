@@ -455,14 +455,13 @@ console.log(address.encodedCashTokens());</code></pre></div>
     <section id="performance" class="sync-section" aria-labelledby="sync-title">
       <div class="page-width sync-layout">
         <div class="sync-story">
-          <p class="eyebrow">BITCOIN CASH BENCHMARKS</p>
-          <h2 id="sync-title">From genesis to tip.<br /><span>15 min 16 s.</span></h2>
-          <p>Knuth 1.10.0 synced the full mainnet history in 15 min 16 s. Bitcoin Cash Node 29.2.0 took 79 min 6 s. Both read blocks from the same local node and kept every block.</p>
-          <p class="sync-conditions">One run each on a Ryzen 9 9950X3D. Each node used its own defaults for historical validation.</p>
-          <a class="inline-block mt-5 font-semibold underline underline-offset-4" href="/benchmarks/">Explore all benchmarks and test conditions →</a>
+          <p class="eyebrow">FULL MAINNET SYNC</p>
+          <h2 id="sync-title">Full history.<br /><span>Under one hour.</span></h2>
+          <p>Knuth syncs Bitcoin Cash mainnet from genesis to tip by downloading and processing the complete block history. No fast sync or UTXO commitments.</p>
+          <p class="sync-conditions">On a home computer with a fast <strong>1 Gbps internet connection.</strong></p>
         </div>
         <div class="sync-engine">
-          <div class="sync-metric"><strong>14,314 <span>tx/s</span></strong><span>MEMPOOL ADMISSION · ONE JSON-RPC CONNECTION</span></div>
+          <div class="sync-metric"><strong>&lt; 1 <span>hour</span></strong><span>GENESIS → MAINNET TIP</span></div>
           <div class="sync-engine-description">
             <h3>Powered by UTXO-Z.</h3>
             <p>Knuth integrates UTXO-Z, a purpose-built database for Bitcoin Cash's unspent transaction outputs. Its cache-efficient storage and optimized UTXO lookups help remove a key bottleneck in block processing.</p>
