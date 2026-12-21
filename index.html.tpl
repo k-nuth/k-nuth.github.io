@@ -25,6 +25,10 @@
 
     <link rel="icon" href="./img/logo-white.svg" />
 
+    <link rel="stylesheet" href="./css/splash.css" />
+    <link rel="preload" href="./js/splash.js" as="script" />
+    <link rel="preload" href="./img/logo-white.svg" as="image" />
+
     <!-- CodeMirror for syntax highlighting -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/codemirror.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/theme/dracula.min.css">
@@ -111,6 +115,7 @@
 
   <body class="font-cairo antialiased transition-colors duration-300 m-0 p-0">
 
+    <script src="./js/splash.js"></script>
     <a class="skip-link" href="#main-content">Skip to content</a>
 
     <!-- Funding campaign banner (filled in and shown by js/campaign-banner.js) -->
