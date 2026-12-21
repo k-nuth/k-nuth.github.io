@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Bitcoin Cash benchmarks · Knuth 1.10.0</title>
   <meta name="description" content="Knuth and Bitcoin Cash Node on the same hardware, plus 53 native operations against libauth-rs and 45 WebAssembly operations against Libauth. Includes raw data and test methods.">
+  <meta name="robots" content="noindex">
   <link rel="canonical" href="https://kth.cash/benchmarks/">
   <link rel="icon" href="/img/logo-white.svg">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=Space+Grotesk:wght@400;500;600;700&amp;display=swap">
@@ -55,14 +56,22 @@
     <h2>Transaction admission</h2>
     <div class="pair">
       <div>
-        <p>Knuth accepted <strong>2.2× as many transactions per second</strong> over one local JSON-RPC connection. Both nodes accepted all 250,000 transactions in each of three runs.</p>
-        <p>One <code>sendrawtransaction</code> call per independent P2PKH transaction, with one input and two outputs. Each run began with an empty mempool and no peers. These rates exclude network relay and block confirmation.</p>
+        <p>Knuth accepted <strong>7.9× as many transactions per second</strong> over 32 local JSON-RPC connections, and 2.6× as many over one. Both nodes accepted all 250,000 transactions in each of three runs.</p>
+        <p>One <code>sendrawtransaction</code> call per independent P2PKH transaction, with one input and two outputs. A call returns once the transaction is validated, its signature verified, and admitted to the mempool. Each run began with an empty mempool and no peers. These rates exclude network relay and block confirmation.</p>
+        <p>Measured on 20 Dec 2026 with Knuth 1.12 pre, the development version after 1.11.0. BCHN ran with <code style="white-space:nowrap">-checkmempool=0</code>, as it does on mainnet.</p>
       </div>
-      <figure>
-        <figcaption>Median transactions/s · higher is better</figcaption>
-        <div>Knuth 1.10.0 <b>14,314</b></div><i></i>
-        <div>BCHN 29.2.0 <b>6,613</b></div><i class="ref" style="width:46.2%"></i>
-      </figure>
+      <div>
+        <figure>
+          <figcaption>32 connections · median transactions/s · higher is better</figcaption>
+          <div>Knuth 1.12 pre <b>129,425</b></div><i></i>
+          <div>BCHN 29.2.0 <b>16,444</b></div><i class="ref" style="width:12.7%"></i>
+        </figure>
+        <figure style="margin-top:16px">
+          <figcaption>1 connection · median transactions/s · higher is better</figcaption>
+          <div>Knuth 1.12 pre <b>17,668</b></div><i></i>
+          <div>BCHN 29.2.0 <b>6,862</b></div><i class="ref" style="width:38.8%"></i>
+        </figure>
+      </div>
     </div>
     <a href="https://github.com/k-nuth/benchmarks/tree/ad676854f58d50551829a0daa106e532b374a53a/transactions/results/2026-12-09-ryzen-9-9950x3d">Transaction inputs, settings and runs ↗</a>
   </section>
