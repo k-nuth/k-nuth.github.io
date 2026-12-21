@@ -1,16 +1,13 @@
 // A block reaches Knuth and fans out to its peers.
 (() => {
-  const preview = new URLSearchParams(location.search).get('splash') === 'replay';
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  if (reduced.matches || location.hash) return;
-  try {
-    if (!preview && sessionStorage.getItem('kth-intro')) return;
-  } catch {}
+  if (reduced.matches) return;
+  if (location.hash && performance.getEntriesByType('navigation')[0]?.type !== 'reload') return;
 
   const layer = document.createElement('div');
   layer.id = 'kth-intro';
   layer.setAttribute('aria-hidden', 'true');
-  layer.innerHTML = '<canvas></canvas><div><img src="./img/logo-white.svg" alt=""><span>Bitcoin Cash</span></div>';
+  layer.innerHTML = '<canvas></canvas><div><img src="./img/logo-white.svg" alt=""><span>Bitcoin Cash. At Full Speed.</span></div>';
   const canvas = layer.firstChild;
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
@@ -112,6 +109,5 @@
     requestAnimationFrame(draw);
   }
   document.body.append(layer);
-  try { sessionStorage.setItem('kth-intro', '1'); } catch {}
   requestAnimationFrame(draw);
 })();

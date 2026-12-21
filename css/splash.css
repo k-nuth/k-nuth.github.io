@@ -16,6 +16,9 @@
 }
 #kth-intro > div {
   position:relative;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
   width:min(37vw,42vh,295px);
   animation:kth-arrive 650ms cubic-bezier(.16,.76,.25,1) both;
 }
@@ -29,10 +32,11 @@
   display:block;
   color:#d5c1ff;
   text-align:center;
+  white-space:nowrap;
   text-transform:uppercase;
-  font:500 min(2.1vw,2.4vh,15px)/1.4 system-ui,sans-serif;
-  letter-spacing:.38em;
-  padding-left:.38em;
+  font:500 min(3.5vw,3.8vh,15px)/1.4 system-ui,sans-serif;
+  letter-spacing:.16em;
+  padding-left:.16em;
   margin-top:10%;
   animation:kth-arrive 480ms 340ms both;
 }

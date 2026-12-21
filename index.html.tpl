@@ -111,6 +111,7 @@
     <script src="https://cdn.jsdelivr.net/npm/clipboard@2/dist/clipboard.min.js"></script>
 
     <link rel="stylesheet" href="./css/site.css?v=20261215-campaign-banner" />
+    <script defer src="./js/logo-spark.js"></script>
   </head>
 
   <body class="font-cairo antialiased transition-colors duration-300 m-0 p-0">
