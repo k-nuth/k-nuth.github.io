@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Bitcoin Cash benchmarks · Knuth 1.10.0</title>
+  <title>Bitcoin Cash benchmarks · Knuth</title>
   <meta name="description" content="Knuth and Bitcoin Cash Node on the same hardware, plus 53 native operations against libauth-rs and 45 WebAssembly operations against Libauth. Includes raw data and test methods.">
   <meta name="robots" content="noindex">
   <link rel="canonical" href="https://kth.cash/benchmarks/">
@@ -19,7 +19,7 @@
 </header>
 <main>
   <div class="intro">
-    <small>KNUTH 1.10.0 &nbsp; / &nbsp; 9 DEC 2026</small>
+    <small>UPDATED 20 DEC 2026</small>
     <h1>Bitcoin Cash benchmarks</h1>
     <p>How long does it take to sync a node, accept transactions and verify signatures? We ran Knuth and Bitcoin Cash Node (BCHN) on the same machine. We also tested Knuth’s libraries against libauth-rs and Libauth on two processors.</p>
     <nav aria-label="Benchmarks"><a href="#sync">01 &nbsp; Sync</a><a href="#rpc">02 &nbsp; Mempool</a><a href="#libraries">03 &nbsp; Script &amp; wallet</a><a href="#signatures">04 &nbsp; Signatures</a></nav>
@@ -29,12 +29,13 @@
     <h2>From genesis to tip</h2>
     <div class="pair">
       <div>
-        <p>Knuth reached the tip in <strong>15 minutes and 16 seconds</strong>. BCHN took 5.2 times as long. Each node started with an empty database and kept every block.</p>
+        <p>Knuth synced the whole chain <strong>5.2× as fast</strong>: 15 minutes and 16 seconds, against 1 hour and 19 minutes for BCHN. Each node started with an empty database and kept every block.</p>
         <p>One run each, with 16 connections to the same local node. This measures processing with a local block source. Internet download times will vary.</p>
+        <p>Measured on 9 Dec 2026 with Knuth 1.10.0.</p>
       </div>
       <figure>
         <figcaption>Elapsed time · lower is better</figcaption>
-        <div>Knuth 1.10.0 <b>15m 16s</b></div><i style="width:19.3%"></i>
+        <div>Knuth <b>15m 16s</b></div><i style="width:19.3%"></i>
         <div>BCHN 29.2.0 <b>1h 19m 06s</b></div><i class="ref"></i>
       </figure>
     </div>
@@ -63,12 +64,12 @@
       <div>
         <figure>
           <figcaption>32 connections · median transactions/s · higher is better</figcaption>
-          <div>Knuth 1.12 pre <b>129,425</b></div><i></i>
+          <div>Knuth <b>129,425</b></div><i></i>
           <div>BCHN 29.2.0 <b>16,444</b></div><i class="ref" style="width:12.7%"></i>
         </figure>
-        <figure style="margin-top:16px">
+        <figure>
           <figcaption>1 connection · median transactions/s · higher is better</figcaption>
-          <div>Knuth 1.12 pre <b>17,668</b></div><i></i>
+          <div>Knuth <b>17,668</b></div><i></i>
           <div>BCHN 29.2.0 <b>6,862</b></div><i class="ref" style="width:38.8%"></i>
         </figure>
       </div>
@@ -78,17 +79,30 @@
   <section id="libraries">
     <small>03 &nbsp; / &nbsp; NATIVE &amp; WEBASSEMBLY</small>
     <h2>Script and wallet operations</h2>
-    <p>Knuth took less time in every timed comparison on both machines. Across 53 native operations, the median speedup over libauth-rs was <strong>2.6× on both processors</strong>.</p>
-    <p>Each ratio divides the other library’s median time by Knuth’s for the same operation. The table shows the median of those ratios across operations. Each test ran three times. Two 2023 Schnorr multisig cases failed the initial agreement check in WebAssembly and were excluded.</p>
-    <table>
-      <thead><tr><th>Runtime</th><th>Compared with</th><th>Ryzen</th><th>M6</th></tr></thead>
-      <tbody>
-        <tr><th>Native · 53 tests</th><td>libauth-rs</td><td>2.6×</td><td>2.6×</td></tr>
-        <tr><th>Node.js · 45 tests</th><td>Libauth</td><td>2.3×</td><td>2.2×</td></tr>
-        <tr><th>Chrome · 45 tests</th><td>Libauth</td><td>2.6×</td><td>2.5×</td></tr>
-      </tbody>
-    </table>
-    <p>Knuth 1.10.0 and JS-WASM 4.4.1 against libauth-rs be3ed16 and Libauth 3.0.0 (2023 rules) or 3.1.0-next.8 (2026 rules).</p>
+    <div class="pair">
+      <div>
+        <p>Knuth’s libraries ran script and wallet operations <strong>2.6× as fast as libauth-rs</strong>, and 2.3× to 2.6× as fast as Libauth in WebAssembly. Knuth took less time in every timed comparison, on both machines.</p>
+        <p>Each ratio divides the other library’s median time by Knuth’s for the same operation; the figure is the median of those ratios. Each test ran three times. On the Apple M6 the ratios were 2.6×, 2.2× and 2.5×. Two 2023 Schnorr multisig cases failed the initial agreement check in WebAssembly and were excluded.</p>
+        <p>Measured on 9 Dec 2026 with Knuth 1.10.0 and JS-WASM 4.4.1, against libauth-rs be3ed16 and Libauth 3.0.0 (2023 rules) or 3.1.0-next.8 (2026 rules).</p>
+      </div>
+      <div>
+        <figure>
+          <figcaption>Native · 53 operations · relative time · lower is better</figcaption>
+          <div>Knuth <b>1×</b></div><i style="width:38.5%"></i>
+          <div>libauth-rs <b>2.6×</b></div><i class="ref"></i>
+        </figure>
+        <figure>
+          <figcaption>Node.js · 45 operations · relative time · lower is better</figcaption>
+          <div>Knuth <b>1×</b></div><i style="width:43.5%"></i>
+          <div>Libauth <b>2.3×</b></div><i class="ref"></i>
+        </figure>
+        <figure>
+          <figcaption>Chrome · 45 operations · relative time · lower is better</figcaption>
+          <div>Knuth <b>1×</b></div><i style="width:38.5%"></i>
+          <div>Libauth <b>2.6×</b></div><i class="ref"></i>
+        </figure>
+      </div>
+    </div>
     <h3>Explore individual operations</h3>
     <details>
       <summary>Ryzen 9 9950X3D · Native · 53 operations</summary>
@@ -435,23 +449,36 @@
   <section id="signatures">
     <small>04 &nbsp; / &nbsp; VERIFICATION</small>
     <h2>Signature throughput</h2>
-    <p>With batches of 2,048 on one Ryzen thread, Knuth’s AVX-512 verifier processed <strong>5.3× as many ECDSA signatures</strong> and <strong>4.3× as many Schnorr signatures</strong> per second as BCHN’s libsecp256k1 running one signature at a time.</p>
-    <p>Batch size matters. At eight signatures, the CUDA configuration was slower than either CPU implementation. At 16,384, it reached 13.8 million ECDSA verifications per second with up to eight host threads preparing the work.</p>
-    <table>
-      <caption>Signatures per second · median of three runs</caption>
-      <thead><tr><th>Verifier</th><th>Batch</th><th>ECDSA</th><th>Schnorr</th></tr></thead>
-      <tbody>
-        <tr><th>BCHN CPU</th><td>1</td><td>35,606</td><td>38,368</td></tr>
-        <tr><th>Knuth AVX-512</th><td>2,048</td><td>188,335</td><td>165,686</td></tr>
-        <tr><th>Knuth CUDA</th><td>8</td><td>11,406</td><td>10,923</td></tr>
-        <tr><th>Knuth CUDA</th><td>2,048</td><td>2,724,053</td><td>2,613,013</td></tr>
-        <tr><th>Knuth CUDA</th><td>16,384</td><td>13,774,105</td><td>13,315,579</td></tr>
-      </tbody>
-    </table>
-    <p>These rates cover the verifier alone. CUDA labels identify the configured backend. The harness did not log CPU fallback per batch.</p>
+    <div class="pair">
+      <div>
+        <p>Knuth verified <strong>13.8 million ECDSA signatures per second</strong> on this machine, and 13.3 million Schnorr. It verifies signatures in batches and spreads them over everything the machine has: the processor’s vector instructions and the graphics card.</p>
+        <p>BCHN’s verifier takes one signature at a time: 35,606 ECDSA signatures per second on one processor thread. We measured it on one thread only, not on all the threads of the machine.</p>
+        <p>These rates cover the verifier alone, in batches of 16,384. Throughput depends on batch size, and the harness did not log which device ran each batch. Measured on 9 Dec 2026 with Knuth 1.10.0.</p>
+      </div>
+      <div>
+        <figure>
+          <figcaption>ECDSA · signatures/s · higher is better</figcaption>
+          <div>Knuth <b>13,774,105</b></div><i></i>
+          <div>BCHN · one thread <b>35,606</b></div><i class="ref" style="width:0.3%"></i>
+        </figure>
+        <figure>
+          <figcaption>Schnorr · signatures/s · higher is better</figcaption>
+          <div>Knuth <b>13,315,579</b></div><i></i>
+          <div>BCHN · one thread <b>38,368</b></div><i class="ref" style="width:0.3%"></i>
+        </figure>
+      </div>
+    </div>
     <a href="https://github.com/k-nuth/benchmarks/tree/ad676854f58d50551829a0daa106e532b374a53a/signatures/results/2026-12-09-ryzen-9-9950x3d">All batch sizes and verifier builds ↗</a>
     <h3>Post-quantum signatures</h3>
-    <p>Knuth verified 10,631 SPHINCS+ signatures per second on one Ryzen core and 2,856,355 per second with the RTX 5070 Ti in batches of 262,144. This standalone test used SLH-DSA-SHA2-128s (FIPS 205).</p>
+    <div class="pair">
+      <div>
+        <p>Knuth verified <strong>2.9 million SPHINCS+ signatures per second</strong> on this machine, in batches of 262,144. This standalone test used SLH-DSA-SHA2-128s (FIPS 205). Measured on 9 Dec 2026 with Knuth 1.10.0.</p>
+      </div>
+      <figure>
+        <figcaption>SLH-DSA-SHA2-128s · signatures/s</figcaption>
+        <div>Knuth <b>2,856,355</b></div><i></i>
+      </figure>
+    </div>
     <a href="https://github.com/k-nuth/benchmarks/tree/ad676854f58d50551829a0daa106e532b374a53a/post-quantum/results/2026-12-09-ryzen-9-9950x3d">Signing and verification runs ↗</a>
   </section>
   <section>

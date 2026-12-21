@@ -22,6 +22,8 @@ nav { display:flex; flex-wrap:wrap; gap:12px 32px; margin-top:32px; }
 figure { margin:0; background:var(--surface); padding:clamp(18px,3vw,32px); border-radius:14px; }
 figcaption, caption { color:var(--muted); font-size:14px; text-align:left; }
 figure div { margin:20px 0 8px; }
+figure + figure { margin-top:16px; }
+.pair + a { display:inline-block; margin-top:22px; }
 b { font:600 20px 'Space Grotesk',sans-serif; }
 i { display:block; height:12px; border-radius:2px; background:linear-gradient(90deg,#8450ee,#c6acff); }
 .ref { background:#817e94; }
