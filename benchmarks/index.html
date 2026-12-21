@@ -31,12 +31,12 @@
       <div>
         <p>Knuth synced the whole chain <strong>5.2× as fast</strong>: 15 minutes and 16 seconds, against 1 hour and 19 minutes for BCHN. Each node started with an empty database and kept every block.</p>
         <p>One run each, with 16 connections to the same local node. This measures processing with a local block source. Internet download times will vary.</p>
-        <p>Measured on 9 Dec 2026 with Knuth 1.10.0.</p>
+        <p>Measured with Knuth 1.10.0 and BCHN 29.2.0.</p>
       </div>
       <figure>
         <figcaption>Elapsed time · lower is better</figcaption>
         <div>Knuth <b>15m 16s</b></div><i style="width:19.3%"></i>
-        <div>BCHN 29.2.0 <b>1h 19m 06s</b></div><i class="ref"></i>
+        <div>BCHN <b>1h 19m 06s</b></div><i class="ref"></i>
       </figure>
     </div>
     <h3>What each node checked</h3>
@@ -59,18 +59,18 @@
       <div>
         <p>Knuth accepted <strong>7.9× as many transactions per second</strong> over 32 local JSON-RPC connections, and 2.6× as many over one. Both nodes accepted all 250,000 transactions in each of three runs.</p>
         <p>One <code>sendrawtransaction</code> call per independent P2PKH transaction, with one input and two outputs. A call returns once the transaction is validated, its signature verified, and admitted to the mempool. Each run began with an empty mempool and no peers. These rates exclude network relay and block confirmation.</p>
-        <p>Measured on 20 Dec 2026 with Knuth 1.12 pre, the development version after 1.11.0. BCHN ran with <code style="white-space:nowrap">-checkmempool=0</code>, as it does on mainnet.</p>
+        <p>Measured with Knuth 1.12 pre, the development version after 1.11.0, and BCHN 29.2.0. BCHN ran with <code style="white-space:nowrap">-checkmempool=0</code>, as it does on mainnet.</p>
       </div>
       <div>
         <figure>
           <figcaption>32 connections · median transactions/s · higher is better</figcaption>
           <div>Knuth <b>129,425</b></div><i></i>
-          <div>BCHN 29.2.0 <b>16,444</b></div><i class="ref" style="width:12.7%"></i>
+          <div>BCHN <b>16,444</b></div><i class="ref" style="width:12.7%"></i>
         </figure>
         <figure>
           <figcaption>1 connection · median transactions/s · higher is better</figcaption>
           <div>Knuth <b>17,668</b></div><i></i>
-          <div>BCHN 29.2.0 <b>6,862</b></div><i class="ref" style="width:38.8%"></i>
+          <div>BCHN <b>6,862</b></div><i class="ref" style="width:38.8%"></i>
         </figure>
       </div>
     </div>
@@ -79,90 +79,77 @@
   <section id="libraries">
     <small>03 &nbsp; / &nbsp; NATIVE &amp; WEBASSEMBLY</small>
     <h2>Script and wallet operations</h2>
-    <div class="pair">
-      <div>
-        <p>Knuth’s libraries ran script and wallet operations <strong>2.6× as fast as libauth-rs</strong>, and 2.3× to 2.6× as fast as Libauth in WebAssembly. Knuth took less time in every timed comparison, on both machines.</p>
-        <p>Each ratio divides the other library’s median time by Knuth’s for the same operation; the figure is the median of those ratios. Each test ran three times. On the Apple M6 the ratios were 2.6×, 2.2× and 2.5×. Two 2023 Schnorr multisig cases failed the initial agreement check in WebAssembly and were excluded.</p>
-        <p>Measured on 9 Dec 2026 with Knuth 1.10.0 and JS-WASM 4.4.1, against libauth-rs be3ed16 and Libauth 3.0.0 (2023 rules) or 3.1.0-next.8 (2026 rules).</p>
-      </div>
-      <div>
-        <figure>
-          <figcaption>Native · 53 operations · relative time · lower is better</figcaption>
-          <div>Knuth <b>1×</b></div><i style="width:38.5%"></i>
-          <div>libauth-rs <b>2.6×</b></div><i class="ref"></i>
-        </figure>
-        <figure>
-          <figcaption>Node.js · 45 operations · relative time · lower is better</figcaption>
-          <div>Knuth <b>1×</b></div><i style="width:43.5%"></i>
-          <div>Libauth <b>2.3×</b></div><i class="ref"></i>
-        </figure>
-        <figure>
-          <figcaption>Chrome · 45 operations · relative time · lower is better</figcaption>
-          <div>Knuth <b>1×</b></div><i style="width:38.5%"></i>
-          <div>Libauth <b>2.6×</b></div><i class="ref"></i>
-        </figure>
-      </div>
-    </div>
-    <h3>Explore individual operations</h3>
-    <details>
+    <p>Knuth’s libraries took less time than libauth-rs and Libauth in <strong>every one of the operations timed</strong>, natively and in WebAssembly, on both machines. Each operation is shown on its own below, with the time each library took.</p>
+    <table>
+      <caption>Knuth is faster by · slowest and fastest case of each set</caption>
+      <thead><tr><th>Runtime</th><th>Compared with</th><th>Ryzen 9 9950X3D</th><th>Apple M6</th></tr></thead>
+      <tbody>
+        <tr><th>Native · 53 operations</th><td>libauth-rs</td><td>1.2× to 4.6×</td><td>1.2× to 4.5×</td></tr>
+        <tr><th>Node.js · 45 operations</th><td>Libauth</td><td>1.3× to 10.3×</td><td>1.3× to 7.9×</td></tr>
+        <tr><th>Chrome · 45 operations</th><td>Libauth</td><td>1.4× to 9.1×</td><td>1.2× to 8.4×</td></tr>
+      </tbody>
+    </table>
+    <p>Each test ran three times; the times are medians. Two 2023 Schnorr multisig cases failed the initial agreement check in WebAssembly and were excluded. Measured with Knuth 1.10.0 and JS-WASM 4.4.1, libauth-rs be3ed16 and Libauth 3.0.0 (2023 rules) or 3.1.0-next.8 (2026 rules).</p>
+    <h3>Every operation</h3>
+    <details open>
       <summary>Ryzen 9 9950X3D · Native · 53 operations</summary>
       <table>
         <caption>Microseconds per operation · lower is better</caption>
-        <thead><tr><th>Operation and rules</th><th>Knuth</th><th>libauth-rs</th><th>Speedup</th></tr></thead>
+        <thead><tr><th>Operation and rules</th><th>Knuth</th><th>libauth-rs</th><th>Relative time</th><th>Speedup</th></tr></thead>
         <tbody>
-          <tr><th>wallet seed to first address</th><td>52.3</td><td>238.1</td><td>4.6×</td></tr>
-          <tr><th>evaluate: verify P2PKH spend (ecdsa) 2023</th><td>21.2</td><td>60.7</td><td>2.9×</td></tr>
-          <tr><th>debug: verify P2PKH spend (ecdsa) 2023</th><td>21.4</td><td>60.9</td><td>2.9×</td></tr>
-          <tr><th>evaluate: verify P2PKH spend (ecdsa) 2026</th><td>21.3</td><td>60.8</td><td>2.9×</td></tr>
-          <tr><th>debug: verify P2PKH spend (ecdsa) 2026</th><td>21.4</td><td>60.8</td><td>2.8×</td></tr>
-          <tr><th>evaluate: verify P2PKH spend (schnorr) 2023</th><td>21.5</td><td>56.8</td><td>2.6×</td></tr>
-          <tr><th>debug: verify P2PKH spend (schnorr) 2023</th><td>21.6</td><td>57.0</td><td>2.6×</td></tr>
-          <tr><th>evaluate: verify P2PKH spend (schnorr) 2026</th><td>21.6</td><td>56.9</td><td>2.6×</td></tr>
-          <tr><th>debug: verify P2PKH spend (schnorr) 2026</th><td>21.7</td><td>57.5</td><td>2.7×</td></tr>
-          <tr><th>evaluate: arithmetic: 38 x (dup, 2 mul, swap, sub) 2023</th><td>4.2</td><td>14.3</td><td>3.4×</td></tr>
-          <tr><th>debug: arithmetic: 38 x (dup, 2 mul, swap, sub) 2023</th><td>15.4</td><td>25.9</td><td>1.7×</td></tr>
-          <tr><th>evaluate: arithmetic: 38 x (dup, 2 mul, swap, sub) 2026</th><td>5.5</td><td>14.6</td><td>2.6×</td></tr>
-          <tr><th>debug: arithmetic: 38 x (dup, 2 mul, swap, sub) 2026</th><td>17.1</td><td>26.3</td><td>1.5×</td></tr>
-          <tr><th>evaluate: hashing: SHA-256 chained 198 times 2023</th><td>9.4</td><td>17.3</td><td>1.8×</td></tr>
-          <tr><th>debug: hashing: SHA-256 chained 198 times 2023</th><td>17.2</td><td>24.5</td><td>1.4×</td></tr>
-          <tr><th>evaluate: hashing: SHA-256 chained 198 times 2026</th><td>9.5</td><td>17.5</td><td>1.8×</td></tr>
-          <tr><th>debug: hashing: SHA-256 chained 198 times 2026</th><td>17.3</td><td>24.7</td><td>1.4×</td></tr>
-          <tr><th>evaluate: hashing: HASH256 of a 520-byte item, 65 times 2023</th><td>19.4</td><td>26.7</td><td>1.4×</td></tr>
-          <tr><th>debug: hashing: HASH256 of a 520-byte item, 65 times 2023</th><td>29.5</td><td>37.0</td><td>1.3×</td></tr>
-          <tr><th>evaluate: hashing: HASH256 of a 520-byte item, 65 times 2026</th><td>19.5</td><td>26.7</td><td>1.4×</td></tr>
-          <tr><th>debug: hashing: HASH256 of a 520-byte item, 65 times 2026</th><td>29.7</td><td>37.9</td><td>1.3×</td></tr>
-          <tr><th>evaluate: stack: 49 x (rot, toalt, fromalt, swap) 2023</th><td>2.6</td><td>8.7</td><td>3.3×</td></tr>
-          <tr><th>debug: stack: 49 x (rot, toalt, fromalt, swap) 2023</th><td>18.8</td><td>23.4</td><td>1.2×</td></tr>
-          <tr><th>evaluate: stack: 49 x (rot, toalt, fromalt, swap) 2026</th><td>2.9</td><td>9.1</td><td>3.1×</td></tr>
-          <tr><th>debug: stack: 49 x (rot, toalt, fromalt, swap) 2026</th><td>18.6</td><td>23.5</td><td>1.3×</td></tr>
-          <tr><th>evaluate: bytes: 39 x (dup cat, split, drop, reverse) on 200 bytes 2023</th><td>7.8</td><td>12.0</td><td>1.5×</td></tr>
-          <tr><th>debug: bytes: 39 x (dup cat, split, drop, reverse) on 200 bytes 2023</th><td>19.5</td><td>25.3</td><td>1.3×</td></tr>
-          <tr><th>evaluate: bytes: 39 x (dup cat, split, drop, reverse) on 200 bytes 2026</th><td>8.3</td><td>12.7</td><td>1.5×</td></tr>
-          <tr><th>debug: bytes: 39 x (dup cat, split, drop, reverse) on 200 bytes 2026</th><td>19.3</td><td>26.2</td><td>1.4×</td></tr>
-          <tr><th>evaluate: introspection: 28 x (utxo value, output bytecode, version) 2023</th><td>3.9</td><td>10.3</td><td>2.6×</td></tr>
-          <tr><th>debug: introspection: 28 x (utxo value, output bytecode, version) 2023</th><td>12.7</td><td>18.0</td><td>1.4×</td></tr>
-          <tr><th>evaluate: introspection: 28 x (utxo value, output bytecode, version) 2026</th><td>4.1</td><td>10.7</td><td>2.6×</td></tr>
-          <tr><th>debug: introspection: 28 x (utxo value, output bytecode, version) 2026</th><td>12.8</td><td>18.3</td><td>1.4×</td></tr>
-          <tr><th>evaluate: signatures: pay to public key (Schnorr) 2023</th><td>20.3</td><td>56.4</td><td>2.8×</td></tr>
-          <tr><th>debug: signatures: pay to public key (Schnorr) 2023</th><td>20.2</td><td>56.0</td><td>2.8×</td></tr>
-          <tr><th>evaluate: signatures: pay to public key (Schnorr) 2026</th><td>20.2</td><td>56.3</td><td>2.8×</td></tr>
-          <tr><th>debug: signatures: pay to public key (Schnorr) 2026</th><td>20.2</td><td>56.2</td><td>2.8×</td></tr>
-          <tr><th>evaluate: signatures: CHECKDATASIG (Schnorr), 3 times 2023</th><td>58.0</td><td>164.1</td><td>2.8×</td></tr>
-          <tr><th>debug: signatures: CHECKDATASIG (Schnorr), 3 times 2023</th><td>58.6</td><td>169.5</td><td>2.9×</td></tr>
-          <tr><th>evaluate: signatures: CHECKDATASIG (Schnorr), 3 times 2026</th><td>58.0</td><td>164.2</td><td>2.8×</td></tr>
-          <tr><th>debug: signatures: CHECKDATASIG (Schnorr), 3 times 2026</th><td>58.6</td><td>169.4</td><td>2.9×</td></tr>
-          <tr><th>evaluate: signatures: 2-of-3 multisig (ECDSA) 2023</th><td>60.1</td><td>178.3</td><td>3.0×</td></tr>
-          <tr><th>debug: signatures: 2-of-3 multisig (ECDSA) 2023</th><td>60.3</td><td>179.4</td><td>3.0×</td></tr>
-          <tr><th>evaluate: signatures: 2-of-3 multisig (ECDSA) 2026</th><td>59.6</td><td>178.1</td><td>3.0×</td></tr>
-          <tr><th>debug: signatures: 2-of-3 multisig (ECDSA) 2026</th><td>60.0</td><td>179.9</td><td>3.0×</td></tr>
-          <tr><th>evaluate: signatures: 2-of-3 multisig (Schnorr) 2023</th><td>41.7</td><td>112.1</td><td>2.7×</td></tr>
-          <tr><th>debug: signatures: 2-of-3 multisig (Schnorr) 2023</th><td>41.7</td><td>113.4</td><td>2.7×</td></tr>
-          <tr><th>evaluate: signatures: 2-of-3 multisig (Schnorr) 2026</th><td>41.1</td><td>112.2</td><td>2.7×</td></tr>
-          <tr><th>debug: signatures: 2-of-3 multisig (Schnorr) 2026</th><td>41.5</td><td>113.5</td><td>2.7×</td></tr>
-          <tr><th>evaluate: big numbers: 256-byte x 256-byte multiply, 60 times 2026</th><td>124.3</td><td>151.5</td><td>1.2×</td></tr>
-          <tr><th>debug: big numbers: 256-byte x 256-byte multiply, 60 times 2026</th><td>156.8</td><td>190.2</td><td>1.2×</td></tr>
-          <tr><th>evaluate: big numbers: 512-byte / 256-byte divide and modulo, 20 times 2026</th><td>85.3</td><td>135.9</td><td>1.6×</td></tr>
-          <tr><th>debug: big numbers: 512-byte / 256-byte divide and modulo, 20 times 2026</th><td>107.1</td><td>163.1</td><td>1.5×</td></tr>
+          <tr><th>wallet seed to first address</th><td>52.3</td><td>238.1</td><td class="bars"><i style="width:22.0%"></i><i class="ref"></i></td><td>4.6×</td></tr>
+          <tr><th>evaluate: verify P2PKH spend (ecdsa) 2023</th><td>21.2</td><td>60.7</td><td class="bars"><i style="width:34.9%"></i><i class="ref"></i></td><td>2.9×</td></tr>
+          <tr><th>debug: verify P2PKH spend (ecdsa) 2023</th><td>21.4</td><td>60.9</td><td class="bars"><i style="width:35.1%"></i><i class="ref"></i></td><td>2.9×</td></tr>
+          <tr><th>evaluate: verify P2PKH spend (ecdsa) 2026</th><td>21.3</td><td>60.8</td><td class="bars"><i style="width:35.0%"></i><i class="ref"></i></td><td>2.9×</td></tr>
+          <tr><th>debug: verify P2PKH spend (ecdsa) 2026</th><td>21.4</td><td>60.8</td><td class="bars"><i style="width:35.2%"></i><i class="ref"></i></td><td>2.8×</td></tr>
+          <tr><th>evaluate: verify P2PKH spend (schnorr) 2023</th><td>21.5</td><td>56.8</td><td class="bars"><i style="width:37.9%"></i><i class="ref"></i></td><td>2.6×</td></tr>
+          <tr><th>debug: verify P2PKH spend (schnorr) 2023</th><td>21.6</td><td>57.0</td><td class="bars"><i style="width:37.9%"></i><i class="ref"></i></td><td>2.6×</td></tr>
+          <tr><th>evaluate: verify P2PKH spend (schnorr) 2026</th><td>21.6</td><td>56.9</td><td class="bars"><i style="width:38.0%"></i><i class="ref"></i></td><td>2.6×</td></tr>
+          <tr><th>debug: verify P2PKH spend (schnorr) 2026</th><td>21.7</td><td>57.5</td><td class="bars"><i style="width:37.7%"></i><i class="ref"></i></td><td>2.7×</td></tr>
+          <tr><th>evaluate: arithmetic: 38 x (dup, 2 mul, swap, sub) 2023</th><td>4.2</td><td>14.3</td><td class="bars"><i style="width:29.4%"></i><i class="ref"></i></td><td>3.4×</td></tr>
+          <tr><th>debug: arithmetic: 38 x (dup, 2 mul, swap, sub) 2023</th><td>15.4</td><td>25.9</td><td class="bars"><i style="width:59.5%"></i><i class="ref"></i></td><td>1.7×</td></tr>
+          <tr><th>evaluate: arithmetic: 38 x (dup, 2 mul, swap, sub) 2026</th><td>5.5</td><td>14.6</td><td class="bars"><i style="width:37.7%"></i><i class="ref"></i></td><td>2.6×</td></tr>
+          <tr><th>debug: arithmetic: 38 x (dup, 2 mul, swap, sub) 2026</th><td>17.1</td><td>26.3</td><td class="bars"><i style="width:65.0%"></i><i class="ref"></i></td><td>1.5×</td></tr>
+          <tr><th>evaluate: hashing: SHA-256 chained 198 times 2023</th><td>9.4</td><td>17.3</td><td class="bars"><i style="width:54.3%"></i><i class="ref"></i></td><td>1.8×</td></tr>
+          <tr><th>debug: hashing: SHA-256 chained 198 times 2023</th><td>17.2</td><td>24.5</td><td class="bars"><i style="width:70.2%"></i><i class="ref"></i></td><td>1.4×</td></tr>
+          <tr><th>evaluate: hashing: SHA-256 chained 198 times 2026</th><td>9.5</td><td>17.5</td><td class="bars"><i style="width:54.3%"></i><i class="ref"></i></td><td>1.8×</td></tr>
+          <tr><th>debug: hashing: SHA-256 chained 198 times 2026</th><td>17.3</td><td>24.7</td><td class="bars"><i style="width:70.0%"></i><i class="ref"></i></td><td>1.4×</td></tr>
+          <tr><th>evaluate: hashing: HASH256 of a 520-byte item, 65 times 2023</th><td>19.4</td><td>26.7</td><td class="bars"><i style="width:72.7%"></i><i class="ref"></i></td><td>1.4×</td></tr>
+          <tr><th>debug: hashing: HASH256 of a 520-byte item, 65 times 2023</th><td>29.5</td><td>37.0</td><td class="bars"><i style="width:79.7%"></i><i class="ref"></i></td><td>1.3×</td></tr>
+          <tr><th>evaluate: hashing: HASH256 of a 520-byte item, 65 times 2026</th><td>19.5</td><td>26.7</td><td class="bars"><i style="width:73.0%"></i><i class="ref"></i></td><td>1.4×</td></tr>
+          <tr><th>debug: hashing: HASH256 of a 520-byte item, 65 times 2026</th><td>29.7</td><td>37.9</td><td class="bars"><i style="width:78.4%"></i><i class="ref"></i></td><td>1.3×</td></tr>
+          <tr><th>evaluate: stack: 49 x (rot, toalt, fromalt, swap) 2023</th><td>2.6</td><td>8.7</td><td class="bars"><i style="width:29.9%"></i><i class="ref"></i></td><td>3.3×</td></tr>
+          <tr><th>debug: stack: 49 x (rot, toalt, fromalt, swap) 2023</th><td>18.8</td><td>23.4</td><td class="bars"><i style="width:80.3%"></i><i class="ref"></i></td><td>1.2×</td></tr>
+          <tr><th>evaluate: stack: 49 x (rot, toalt, fromalt, swap) 2026</th><td>2.9</td><td>9.1</td><td class="bars"><i style="width:31.9%"></i><i class="ref"></i></td><td>3.1×</td></tr>
+          <tr><th>debug: stack: 49 x (rot, toalt, fromalt, swap) 2026</th><td>18.6</td><td>23.5</td><td class="bars"><i style="width:79.1%"></i><i class="ref"></i></td><td>1.3×</td></tr>
+          <tr><th>evaluate: bytes: 39 x (dup cat, split, drop, reverse) on 200 bytes 2023</th><td>7.8</td><td>12.0</td><td class="bars"><i style="width:65.0%"></i><i class="ref"></i></td><td>1.5×</td></tr>
+          <tr><th>debug: bytes: 39 x (dup cat, split, drop, reverse) on 200 bytes 2023</th><td>19.5</td><td>25.3</td><td class="bars"><i style="width:77.1%"></i><i class="ref"></i></td><td>1.3×</td></tr>
+          <tr><th>evaluate: bytes: 39 x (dup cat, split, drop, reverse) on 200 bytes 2026</th><td>8.3</td><td>12.7</td><td class="bars"><i style="width:65.4%"></i><i class="ref"></i></td><td>1.5×</td></tr>
+          <tr><th>debug: bytes: 39 x (dup cat, split, drop, reverse) on 200 bytes 2026</th><td>19.3</td><td>26.2</td><td class="bars"><i style="width:73.7%"></i><i class="ref"></i></td><td>1.4×</td></tr>
+          <tr><th>evaluate: introspection: 28 x (utxo value, output bytecode, version) 2023</th><td>3.9</td><td>10.3</td><td class="bars"><i style="width:37.9%"></i><i class="ref"></i></td><td>2.6×</td></tr>
+          <tr><th>debug: introspection: 28 x (utxo value, output bytecode, version) 2023</th><td>12.7</td><td>18.0</td><td class="bars"><i style="width:70.6%"></i><i class="ref"></i></td><td>1.4×</td></tr>
+          <tr><th>evaluate: introspection: 28 x (utxo value, output bytecode, version) 2026</th><td>4.1</td><td>10.7</td><td class="bars"><i style="width:38.3%"></i><i class="ref"></i></td><td>2.6×</td></tr>
+          <tr><th>debug: introspection: 28 x (utxo value, output bytecode, version) 2026</th><td>12.8</td><td>18.3</td><td class="bars"><i style="width:69.9%"></i><i class="ref"></i></td><td>1.4×</td></tr>
+          <tr><th>evaluate: signatures: pay to public key (Schnorr) 2023</th><td>20.3</td><td>56.4</td><td class="bars"><i style="width:36.0%"></i><i class="ref"></i></td><td>2.8×</td></tr>
+          <tr><th>debug: signatures: pay to public key (Schnorr) 2023</th><td>20.2</td><td>56.0</td><td class="bars"><i style="width:36.1%"></i><i class="ref"></i></td><td>2.8×</td></tr>
+          <tr><th>evaluate: signatures: pay to public key (Schnorr) 2026</th><td>20.2</td><td>56.3</td><td class="bars"><i style="width:35.9%"></i><i class="ref"></i></td><td>2.8×</td></tr>
+          <tr><th>debug: signatures: pay to public key (Schnorr) 2026</th><td>20.2</td><td>56.2</td><td class="bars"><i style="width:35.9%"></i><i class="ref"></i></td><td>2.8×</td></tr>
+          <tr><th>evaluate: signatures: CHECKDATASIG (Schnorr), 3 times 2023</th><td>58.0</td><td>164.1</td><td class="bars"><i style="width:35.3%"></i><i class="ref"></i></td><td>2.8×</td></tr>
+          <tr><th>debug: signatures: CHECKDATASIG (Schnorr), 3 times 2023</th><td>58.6</td><td>169.5</td><td class="bars"><i style="width:34.6%"></i><i class="ref"></i></td><td>2.9×</td></tr>
+          <tr><th>evaluate: signatures: CHECKDATASIG (Schnorr), 3 times 2026</th><td>58.0</td><td>164.2</td><td class="bars"><i style="width:35.3%"></i><i class="ref"></i></td><td>2.8×</td></tr>
+          <tr><th>debug: signatures: CHECKDATASIG (Schnorr), 3 times 2026</th><td>58.6</td><td>169.4</td><td class="bars"><i style="width:34.6%"></i><i class="ref"></i></td><td>2.9×</td></tr>
+          <tr><th>evaluate: signatures: 2-of-3 multisig (ECDSA) 2023</th><td>60.1</td><td>178.3</td><td class="bars"><i style="width:33.7%"></i><i class="ref"></i></td><td>3.0×</td></tr>
+          <tr><th>debug: signatures: 2-of-3 multisig (ECDSA) 2023</th><td>60.3</td><td>179.4</td><td class="bars"><i style="width:33.6%"></i><i class="ref"></i></td><td>3.0×</td></tr>
+          <tr><th>evaluate: signatures: 2-of-3 multisig (ECDSA) 2026</th><td>59.6</td><td>178.1</td><td class="bars"><i style="width:33.5%"></i><i class="ref"></i></td><td>3.0×</td></tr>
+          <tr><th>debug: signatures: 2-of-3 multisig (ECDSA) 2026</th><td>60.0</td><td>179.9</td><td class="bars"><i style="width:33.4%"></i><i class="ref"></i></td><td>3.0×</td></tr>
+          <tr><th>evaluate: signatures: 2-of-3 multisig (Schnorr) 2023</th><td>41.7</td><td>112.1</td><td class="bars"><i style="width:37.2%"></i><i class="ref"></i></td><td>2.7×</td></tr>
+          <tr><th>debug: signatures: 2-of-3 multisig (Schnorr) 2023</th><td>41.7</td><td>113.4</td><td class="bars"><i style="width:36.8%"></i><i class="ref"></i></td><td>2.7×</td></tr>
+          <tr><th>evaluate: signatures: 2-of-3 multisig (Schnorr) 2026</th><td>41.1</td><td>112.2</td><td class="bars"><i style="width:36.6%"></i><i class="ref"></i></td><td>2.7×</td></tr>
+          <tr><th>debug: signatures: 2-of-3 multisig (Schnorr) 2026</th><td>41.5</td><td>113.5</td><td class="bars"><i style="width:36.6%"></i><i class="ref"></i></td><td>2.7×</td></tr>
+          <tr><th>evaluate: big numbers: 256-byte x 256-byte multiply, 60 times 2026</th><td>124.3</td><td>151.5</td><td class="bars"><i style="width:82.0%"></i><i class="ref"></i></td><td>1.2×</td></tr>
+          <tr><th>debug: big numbers: 256-byte x 256-byte multiply, 60 times 2026</th><td>156.8</td><td>190.2</td><td class="bars"><i style="width:82.4%"></i><i class="ref"></i></td><td>1.2×</td></tr>
+          <tr><th>evaluate: big numbers: 512-byte / 256-byte divide and modulo, 20 times 2026</th><td>85.3</td><td>135.9</td><td class="bars"><i style="width:62.8%"></i><i class="ref"></i></td><td>1.6×</td></tr>
+          <tr><th>debug: big numbers: 512-byte / 256-byte divide and modulo, 20 times 2026</th><td>107.1</td><td>163.1</td><td class="bars"><i style="width:65.7%"></i><i class="ref"></i></td><td>1.5×</td></tr>
         </tbody>
       </table>
     </details>
@@ -170,53 +157,53 @@
       <summary>Ryzen 9 9950X3D · Node.js · 45 operations</summary>
       <table>
         <caption>Microseconds per operation · lower is better</caption>
-        <thead><tr><th>Operation and rules</th><th>Knuth</th><th>Libauth</th><th>Speedup</th></tr></thead>
+        <thead><tr><th>Operation and rules</th><th>Knuth</th><th>Libauth</th><th>Relative time</th><th>Speedup</th></tr></thead>
         <tbody>
-          <tr><th>verify P2PKH spend (ecdsa)</th><td>45.6</td><td>95.3</td><td>2.1×</td></tr>
-          <tr><th>verify P2PKH spend (schnorr)</th><td>45.3</td><td>75.8</td><td>1.7×</td></tr>
-          <tr><th>wallet seed to first address</th><td>128.2</td><td>1322.3</td><td>10.3×</td></tr>
-          <tr><th>evaluate: arithmetic: 38 x (dup, 2 mul, swap, sub) 2023</th><td>13.9</td><td>45.8</td><td>3.3×</td></tr>
-          <tr><th>debug: arithmetic: 38 x (dup, 2 mul, swap, sub) 2023</th><td>310.6</td><td>598.2</td><td>1.9×</td></tr>
-          <tr><th>evaluate: hashing: SHA-256 chained 198 times 2023</th><td>36.9</td><td>130.4</td><td>3.5×</td></tr>
-          <tr><th>debug: hashing: SHA-256 chained 198 times 2023</th><td>346.7</td><td>762.8</td><td>2.2×</td></tr>
-          <tr><th>evaluate: hashing: HASH256 of a 520-byte item, 65 times 2023</th><td>98.0</td><td>252.2</td><td>2.6×</td></tr>
-          <tr><th>debug: hashing: HASH256 of a 520-byte item, 65 times 2023</th><td>392.8</td><td>940.9</td><td>2.4×</td></tr>
-          <tr><th>evaluate: stack: 49 x (rot, toalt, fromalt, swap) 2023</th><td>11.2</td><td>22.5</td><td>2.0×</td></tr>
-          <tr><th>debug: stack: 49 x (rot, toalt, fromalt, swap) 2023</th><td>309.2</td><td>638.7</td><td>2.1×</td></tr>
-          <tr><th>evaluate: bytes: 39 x (dup cat, split, drop, reverse) on 200 bytes 2023</th><td>17.8</td><td>81.7</td><td>4.6×</td></tr>
-          <tr><th>debug: bytes: 39 x (dup cat, split, drop, reverse) on 200 bytes 2023</th><td>372.6</td><td>1022.0</td><td>2.7×</td></tr>
-          <tr><th>evaluate: introspection: 28 x (utxo value, output bytecode, version) 2023</th><td>11.9</td><td>55.3</td><td>4.7×</td></tr>
-          <tr><th>debug: introspection: 28 x (utxo value, output bytecode, version) 2023</th><td>332.4</td><td>876.3</td><td>2.6×</td></tr>
-          <tr><th>evaluate: signatures: pay to public key (Schnorr) 2023</th><td>44.3</td><td>70.1</td><td>1.6×</td></tr>
-          <tr><th>debug: signatures: pay to public key (Schnorr) 2023</th><td>45.9</td><td>64.8</td><td>1.4×</td></tr>
-          <tr><th>evaluate: signatures: CHECKDATASIG (Schnorr), 3 times 2023</th><td>109.5</td><td>168.9</td><td>1.5×</td></tr>
-          <tr><th>debug: signatures: CHECKDATASIG (Schnorr), 3 times 2023</th><td>126.5</td><td>170.3</td><td>1.3×</td></tr>
-          <tr><th>evaluate: signatures: 2-of-3 multisig (ECDSA) 2023</th><td>115.7</td><td>256.8</td><td>2.2×</td></tr>
-          <tr><th>debug: signatures: 2-of-3 multisig (ECDSA) 2023</th><td>127.3</td><td>259.8</td><td>2.0×</td></tr>
-          <tr><th>evaluate: arithmetic: 38 x (dup, 2 mul, swap, sub) 2026</th><td>13.7</td><td>73.0</td><td>5.3×</td></tr>
-          <tr><th>debug: arithmetic: 38 x (dup, 2 mul, swap, sub) 2026</th><td>301.2</td><td>688.8</td><td>2.3×</td></tr>
-          <tr><th>evaluate: hashing: SHA-256 chained 198 times 2026</th><td>36.8</td><td>132.1</td><td>3.6×</td></tr>
-          <tr><th>debug: hashing: SHA-256 chained 198 times 2026</th><td>347.4</td><td>770.9</td><td>2.2×</td></tr>
-          <tr><th>evaluate: hashing: HASH256 of a 520-byte item, 65 times 2026</th><td>97.0</td><td>246.0</td><td>2.5×</td></tr>
-          <tr><th>debug: hashing: HASH256 of a 520-byte item, 65 times 2026</th><td>390.3</td><td>910.9</td><td>2.3×</td></tr>
-          <tr><th>evaluate: stack: 49 x (rot, toalt, fromalt, swap) 2026</th><td>11.0</td><td>28.9</td><td>2.6×</td></tr>
-          <tr><th>debug: stack: 49 x (rot, toalt, fromalt, swap) 2026</th><td>320.4</td><td>652.5</td><td>2.0×</td></tr>
-          <tr><th>evaluate: bytes: 39 x (dup cat, split, drop, reverse) on 200 bytes 2026</th><td>17.8</td><td>105.0</td><td>5.9×</td></tr>
-          <tr><th>debug: bytes: 39 x (dup cat, split, drop, reverse) on 200 bytes 2026</th><td>377.7</td><td>892.2</td><td>2.4×</td></tr>
-          <tr><th>evaluate: introspection: 28 x (utxo value, output bytecode, version) 2026</th><td>12.3</td><td>56.4</td><td>4.6×</td></tr>
-          <tr><th>debug: introspection: 28 x (utxo value, output bytecode, version) 2026</th><td>343.6</td><td>753.6</td><td>2.2×</td></tr>
-          <tr><th>evaluate: signatures: pay to public key (Schnorr) 2026</th><td>44.5</td><td>81.2</td><td>1.8×</td></tr>
-          <tr><th>debug: signatures: pay to public key (Schnorr) 2026</th><td>45.8</td><td>76.1</td><td>1.7×</td></tr>
-          <tr><th>evaluate: signatures: CHECKDATASIG (Schnorr), 3 times 2026</th><td>109.9</td><td>175.1</td><td>1.6×</td></tr>
-          <tr><th>debug: signatures: CHECKDATASIG (Schnorr), 3 times 2026</th><td>125.9</td><td>200.9</td><td>1.6×</td></tr>
-          <tr><th>evaluate: signatures: 2-of-3 multisig (ECDSA) 2026</th><td>116.0</td><td>267.6</td><td>2.3×</td></tr>
-          <tr><th>debug: signatures: 2-of-3 multisig (ECDSA) 2026</th><td>127.6</td><td>282.9</td><td>2.2×</td></tr>
-          <tr><th>evaluate: signatures: 2-of-3 multisig (Schnorr) 2026</th><td>81.7</td><td>142.9</td><td>1.7×</td></tr>
-          <tr><th>debug: signatures: 2-of-3 multisig (Schnorr) 2026</th><td>92.9</td><td>159.8</td><td>1.7×</td></tr>
-          <tr><th>evaluate: big numbers: 256-byte x 256-byte multiply, 60 times 2026</th><td>299.8</td><td>1441.1</td><td>4.8×</td></tr>
-          <tr><th>debug: big numbers: 256-byte x 256-byte multiply, 60 times 2026</th><td>628.4</td><td>2064.2</td><td>3.3×</td></tr>
-          <tr><th>evaluate: big numbers: 512-byte / 256-byte divide and modulo, 20 times 2026</th><td>210.9</td><td>604.0</td><td>2.9×</td></tr>
-          <tr><th>debug: big numbers: 512-byte / 256-byte divide and modulo, 20 times 2026</th><td>440.5</td><td>1003.5</td><td>2.3×</td></tr>
+          <tr><th>verify P2PKH spend (ecdsa)</th><td>45.6</td><td>95.3</td><td class="bars"><i style="width:47.8%"></i><i class="ref"></i></td><td>2.1×</td></tr>
+          <tr><th>verify P2PKH spend (schnorr)</th><td>45.3</td><td>75.8</td><td class="bars"><i style="width:59.8%"></i><i class="ref"></i></td><td>1.7×</td></tr>
+          <tr><th>wallet seed to first address</th><td>128.2</td><td>1322.3</td><td class="bars"><i style="width:9.7%"></i><i class="ref"></i></td><td>10.3×</td></tr>
+          <tr><th>evaluate: arithmetic: 38 x (dup, 2 mul, swap, sub) 2023</th><td>13.9</td><td>45.8</td><td class="bars"><i style="width:30.3%"></i><i class="ref"></i></td><td>3.3×</td></tr>
+          <tr><th>debug: arithmetic: 38 x (dup, 2 mul, swap, sub) 2023</th><td>310.6</td><td>598.2</td><td class="bars"><i style="width:51.9%"></i><i class="ref"></i></td><td>1.9×</td></tr>
+          <tr><th>evaluate: hashing: SHA-256 chained 198 times 2023</th><td>36.9</td><td>130.4</td><td class="bars"><i style="width:28.3%"></i><i class="ref"></i></td><td>3.5×</td></tr>
+          <tr><th>debug: hashing: SHA-256 chained 198 times 2023</th><td>346.7</td><td>762.8</td><td class="bars"><i style="width:45.5%"></i><i class="ref"></i></td><td>2.2×</td></tr>
+          <tr><th>evaluate: hashing: HASH256 of a 520-byte item, 65 times 2023</th><td>98.0</td><td>252.2</td><td class="bars"><i style="width:38.9%"></i><i class="ref"></i></td><td>2.6×</td></tr>
+          <tr><th>debug: hashing: HASH256 of a 520-byte item, 65 times 2023</th><td>392.8</td><td>940.9</td><td class="bars"><i style="width:41.7%"></i><i class="ref"></i></td><td>2.4×</td></tr>
+          <tr><th>evaluate: stack: 49 x (rot, toalt, fromalt, swap) 2023</th><td>11.2</td><td>22.5</td><td class="bars"><i style="width:49.8%"></i><i class="ref"></i></td><td>2.0×</td></tr>
+          <tr><th>debug: stack: 49 x (rot, toalt, fromalt, swap) 2023</th><td>309.2</td><td>638.7</td><td class="bars"><i style="width:48.4%"></i><i class="ref"></i></td><td>2.1×</td></tr>
+          <tr><th>evaluate: bytes: 39 x (dup cat, split, drop, reverse) on 200 bytes 2023</th><td>17.8</td><td>81.7</td><td class="bars"><i style="width:21.8%"></i><i class="ref"></i></td><td>4.6×</td></tr>
+          <tr><th>debug: bytes: 39 x (dup cat, split, drop, reverse) on 200 bytes 2023</th><td>372.6</td><td>1022.0</td><td class="bars"><i style="width:36.5%"></i><i class="ref"></i></td><td>2.7×</td></tr>
+          <tr><th>evaluate: introspection: 28 x (utxo value, output bytecode, version) 2023</th><td>11.9</td><td>55.3</td><td class="bars"><i style="width:21.5%"></i><i class="ref"></i></td><td>4.7×</td></tr>
+          <tr><th>debug: introspection: 28 x (utxo value, output bytecode, version) 2023</th><td>332.4</td><td>876.3</td><td class="bars"><i style="width:37.9%"></i><i class="ref"></i></td><td>2.6×</td></tr>
+          <tr><th>evaluate: signatures: pay to public key (Schnorr) 2023</th><td>44.3</td><td>70.1</td><td class="bars"><i style="width:63.2%"></i><i class="ref"></i></td><td>1.6×</td></tr>
+          <tr><th>debug: signatures: pay to public key (Schnorr) 2023</th><td>45.9</td><td>64.8</td><td class="bars"><i style="width:70.8%"></i><i class="ref"></i></td><td>1.4×</td></tr>
+          <tr><th>evaluate: signatures: CHECKDATASIG (Schnorr), 3 times 2023</th><td>109.5</td><td>168.9</td><td class="bars"><i style="width:64.8%"></i><i class="ref"></i></td><td>1.5×</td></tr>
+          <tr><th>debug: signatures: CHECKDATASIG (Schnorr), 3 times 2023</th><td>126.5</td><td>170.3</td><td class="bars"><i style="width:74.3%"></i><i class="ref"></i></td><td>1.3×</td></tr>
+          <tr><th>evaluate: signatures: 2-of-3 multisig (ECDSA) 2023</th><td>115.7</td><td>256.8</td><td class="bars"><i style="width:45.1%"></i><i class="ref"></i></td><td>2.2×</td></tr>
+          <tr><th>debug: signatures: 2-of-3 multisig (ECDSA) 2023</th><td>127.3</td><td>259.8</td><td class="bars"><i style="width:49.0%"></i><i class="ref"></i></td><td>2.0×</td></tr>
+          <tr><th>evaluate: arithmetic: 38 x (dup, 2 mul, swap, sub) 2026</th><td>13.7</td><td>73.0</td><td class="bars"><i style="width:18.8%"></i><i class="ref"></i></td><td>5.3×</td></tr>
+          <tr><th>debug: arithmetic: 38 x (dup, 2 mul, swap, sub) 2026</th><td>301.2</td><td>688.8</td><td class="bars"><i style="width:43.7%"></i><i class="ref"></i></td><td>2.3×</td></tr>
+          <tr><th>evaluate: hashing: SHA-256 chained 198 times 2026</th><td>36.8</td><td>132.1</td><td class="bars"><i style="width:27.9%"></i><i class="ref"></i></td><td>3.6×</td></tr>
+          <tr><th>debug: hashing: SHA-256 chained 198 times 2026</th><td>347.4</td><td>770.9</td><td class="bars"><i style="width:45.1%"></i><i class="ref"></i></td><td>2.2×</td></tr>
+          <tr><th>evaluate: hashing: HASH256 of a 520-byte item, 65 times 2026</th><td>97.0</td><td>246.0</td><td class="bars"><i style="width:39.4%"></i><i class="ref"></i></td><td>2.5×</td></tr>
+          <tr><th>debug: hashing: HASH256 of a 520-byte item, 65 times 2026</th><td>390.3</td><td>910.9</td><td class="bars"><i style="width:42.8%"></i><i class="ref"></i></td><td>2.3×</td></tr>
+          <tr><th>evaluate: stack: 49 x (rot, toalt, fromalt, swap) 2026</th><td>11.0</td><td>28.9</td><td class="bars"><i style="width:38.1%"></i><i class="ref"></i></td><td>2.6×</td></tr>
+          <tr><th>debug: stack: 49 x (rot, toalt, fromalt, swap) 2026</th><td>320.4</td><td>652.5</td><td class="bars"><i style="width:49.1%"></i><i class="ref"></i></td><td>2.0×</td></tr>
+          <tr><th>evaluate: bytes: 39 x (dup cat, split, drop, reverse) on 200 bytes 2026</th><td>17.8</td><td>105.0</td><td class="bars"><i style="width:17.0%"></i><i class="ref"></i></td><td>5.9×</td></tr>
+          <tr><th>debug: bytes: 39 x (dup cat, split, drop, reverse) on 200 bytes 2026</th><td>377.7</td><td>892.2</td><td class="bars"><i style="width:42.3%"></i><i class="ref"></i></td><td>2.4×</td></tr>
+          <tr><th>evaluate: introspection: 28 x (utxo value, output bytecode, version) 2026</th><td>12.3</td><td>56.4</td><td class="bars"><i style="width:21.8%"></i><i class="ref"></i></td><td>4.6×</td></tr>
+          <tr><th>debug: introspection: 28 x (utxo value, output bytecode, version) 2026</th><td>343.6</td><td>753.6</td><td class="bars"><i style="width:45.6%"></i><i class="ref"></i></td><td>2.2×</td></tr>
+          <tr><th>evaluate: signatures: pay to public key (Schnorr) 2026</th><td>44.5</td><td>81.2</td><td class="bars"><i style="width:54.8%"></i><i class="ref"></i></td><td>1.8×</td></tr>
+          <tr><th>debug: signatures: pay to public key (Schnorr) 2026</th><td>45.8</td><td>76.1</td><td class="bars"><i style="width:60.2%"></i><i class="ref"></i></td><td>1.7×</td></tr>
+          <tr><th>evaluate: signatures: CHECKDATASIG (Schnorr), 3 times 2026</th><td>109.9</td><td>175.1</td><td class="bars"><i style="width:62.8%"></i><i class="ref"></i></td><td>1.6×</td></tr>
+          <tr><th>debug: signatures: CHECKDATASIG (Schnorr), 3 times 2026</th><td>125.9</td><td>200.9</td><td class="bars"><i style="width:62.7%"></i><i class="ref"></i></td><td>1.6×</td></tr>
+          <tr><th>evaluate: signatures: 2-of-3 multisig (ECDSA) 2026</th><td>116.0</td><td>267.6</td><td class="bars"><i style="width:43.3%"></i><i class="ref"></i></td><td>2.3×</td></tr>
+          <tr><th>debug: signatures: 2-of-3 multisig (ECDSA) 2026</th><td>127.6</td><td>282.9</td><td class="bars"><i style="width:45.1%"></i><i class="ref"></i></td><td>2.2×</td></tr>
+          <tr><th>evaluate: signatures: 2-of-3 multisig (Schnorr) 2026</th><td>81.7</td><td>142.9</td><td class="bars"><i style="width:57.2%"></i><i class="ref"></i></td><td>1.7×</td></tr>
+          <tr><th>debug: signatures: 2-of-3 multisig (Schnorr) 2026</th><td>92.9</td><td>159.8</td><td class="bars"><i style="width:58.1%"></i><i class="ref"></i></td><td>1.7×</td></tr>
+          <tr><th>evaluate: big numbers: 256-byte x 256-byte multiply, 60 times 2026</th><td>299.8</td><td>1441.1</td><td class="bars"><i style="width:20.8%"></i><i class="ref"></i></td><td>4.8×</td></tr>
+          <tr><th>debug: big numbers: 256-byte x 256-byte multiply, 60 times 2026</th><td>628.4</td><td>2064.2</td><td class="bars"><i style="width:30.4%"></i><i class="ref"></i></td><td>3.3×</td></tr>
+          <tr><th>evaluate: big numbers: 512-byte / 256-byte divide and modulo, 20 times 2026</th><td>210.9</td><td>604.0</td><td class="bars"><i style="width:34.9%"></i><i class="ref"></i></td><td>2.9×</td></tr>
+          <tr><th>debug: big numbers: 512-byte / 256-byte divide and modulo, 20 times 2026</th><td>440.5</td><td>1003.5</td><td class="bars"><i style="width:43.9%"></i><i class="ref"></i></td><td>2.3×</td></tr>
         </tbody>
       </table>
     </details>
@@ -224,53 +211,53 @@
       <summary>Ryzen 9 9950X3D · Chrome · 45 operations</summary>
       <table>
         <caption>Microseconds per operation · lower is better</caption>
-        <thead><tr><th>Operation and rules</th><th>Knuth</th><th>Libauth</th><th>Speedup</th></tr></thead>
+        <thead><tr><th>Operation and rules</th><th>Knuth</th><th>Libauth</th><th>Relative time</th><th>Speedup</th></tr></thead>
         <tbody>
-          <tr><th>verify P2PKH spend (ecdsa)</th><td>57.7</td><td>122.1</td><td>2.1×</td></tr>
-          <tr><th>verify P2PKH spend (schnorr)</th><td>43.5</td><td>73.1</td><td>1.7×</td></tr>
-          <tr><th>wallet seed to first address</th><td>127.3</td><td>1161.0</td><td>9.1×</td></tr>
-          <tr><th>evaluate: arithmetic: 38 x (dup, 2 mul, swap, sub) 2023</th><td>12.7</td><td>44.3</td><td>3.5×</td></tr>
-          <tr><th>debug: arithmetic: 38 x (dup, 2 mul, swap, sub) 2023</th><td>245.1</td><td>537.3</td><td>2.2×</td></tr>
-          <tr><th>evaluate: hashing: SHA-256 chained 198 times 2023</th><td>41.5</td><td>109.3</td><td>2.6×</td></tr>
-          <tr><th>debug: hashing: SHA-256 chained 198 times 2023</th><td>282.4</td><td>637.5</td><td>2.3×</td></tr>
-          <tr><th>evaluate: hashing: HASH256 of a 520-byte item, 65 times 2023</th><td>97.1</td><td>245.1</td><td>2.5×</td></tr>
-          <tr><th>debug: hashing: HASH256 of a 520-byte item, 65 times 2023</th><td>327.8</td><td>881.8</td><td>2.7×</td></tr>
-          <tr><th>evaluate: stack: 49 x (rot, toalt, fromalt, swap) 2023</th><td>10.1</td><td>17.9</td><td>1.8×</td></tr>
-          <tr><th>debug: stack: 49 x (rot, toalt, fromalt, swap) 2023</th><td>245.6</td><td>537.1</td><td>2.2×</td></tr>
-          <tr><th>evaluate: bytes: 39 x (dup cat, split, drop, reverse) on 200 bytes 2023</th><td>17.3</td><td>93.8</td><td>5.4×</td></tr>
-          <tr><th>debug: bytes: 39 x (dup cat, split, drop, reverse) on 200 bytes 2023</th><td>290.2</td><td>972.3</td><td>3.4×</td></tr>
-          <tr><th>evaluate: introspection: 28 x (utxo value, output bytecode, version) 2023</th><td>10.9</td><td>44.8</td><td>4.1×</td></tr>
-          <tr><th>debug: introspection: 28 x (utxo value, output bytecode, version) 2023</th><td>260.9</td><td>761.9</td><td>2.9×</td></tr>
-          <tr><th>evaluate: signatures: pay to public key (Schnorr) 2023</th><td>43.0</td><td>73.7</td><td>1.7×</td></tr>
-          <tr><th>debug: signatures: pay to public key (Schnorr) 2023</th><td>44.2</td><td>65.2</td><td>1.5×</td></tr>
-          <tr><th>evaluate: signatures: CHECKDATASIG (Schnorr), 3 times 2023</th><td>108.4</td><td>167.5</td><td>1.5×</td></tr>
-          <tr><th>debug: signatures: CHECKDATASIG (Schnorr), 3 times 2023</th><td>121.6</td><td>170.2</td><td>1.4×</td></tr>
-          <tr><th>evaluate: signatures: 2-of-3 multisig (ECDSA) 2023</th><td>115.1</td><td>260.7</td><td>2.3×</td></tr>
-          <tr><th>debug: signatures: 2-of-3 multisig (ECDSA) 2023</th><td>123.6</td><td>262.6</td><td>2.1×</td></tr>
-          <tr><th>evaluate: arithmetic: 38 x (dup, 2 mul, swap, sub) 2026</th><td>12.5</td><td>76.8</td><td>6.1×</td></tr>
-          <tr><th>debug: arithmetic: 38 x (dup, 2 mul, swap, sub) 2026</th><td>237.1</td><td>817.0</td><td>3.4×</td></tr>
-          <tr><th>evaluate: hashing: SHA-256 chained 198 times 2026</th><td>41.9</td><td>126.5</td><td>3.0×</td></tr>
-          <tr><th>debug: hashing: SHA-256 chained 198 times 2026</th><td>282.1</td><td>1093.6</td><td>3.9×</td></tr>
-          <tr><th>evaluate: hashing: HASH256 of a 520-byte item, 65 times 2026</th><td>96.8</td><td>249.1</td><td>2.6×</td></tr>
-          <tr><th>debug: hashing: HASH256 of a 520-byte item, 65 times 2026</th><td>327.9</td><td>1033.6</td><td>3.2×</td></tr>
-          <tr><th>evaluate: stack: 49 x (rot, toalt, fromalt, swap) 2026</th><td>10.2</td><td>29.9</td><td>2.9×</td></tr>
-          <tr><th>debug: stack: 49 x (rot, toalt, fromalt, swap) 2026</th><td>244.9</td><td>803.1</td><td>3.3×</td></tr>
-          <tr><th>evaluate: bytes: 39 x (dup cat, split, drop, reverse) on 200 bytes 2026</th><td>17.0</td><td>115.8</td><td>6.8×</td></tr>
-          <tr><th>debug: bytes: 39 x (dup cat, split, drop, reverse) on 200 bytes 2026</th><td>292.7</td><td>1255.0</td><td>4.3×</td></tr>
-          <tr><th>evaluate: introspection: 28 x (utxo value, output bytecode, version) 2026</th><td>11.0</td><td>47.0</td><td>4.3×</td></tr>
-          <tr><th>debug: introspection: 28 x (utxo value, output bytecode, version) 2026</th><td>261.1</td><td>906.4</td><td>3.5×</td></tr>
-          <tr><th>evaluate: signatures: pay to public key (Schnorr) 2026</th><td>44.8</td><td>85.5</td><td>1.9×</td></tr>
-          <tr><th>debug: signatures: pay to public key (Schnorr) 2026</th><td>45.1</td><td>76.6</td><td>1.7×</td></tr>
-          <tr><th>evaluate: signatures: CHECKDATASIG (Schnorr), 3 times 2026</th><td>108.7</td><td>177.6</td><td>1.6×</td></tr>
-          <tr><th>debug: signatures: CHECKDATASIG (Schnorr), 3 times 2026</th><td>121.8</td><td>221.9</td><td>1.8×</td></tr>
-          <tr><th>evaluate: signatures: 2-of-3 multisig (ECDSA) 2026</th><td>115.4</td><td>274.9</td><td>2.4×</td></tr>
-          <tr><th>debug: signatures: 2-of-3 multisig (ECDSA) 2026</th><td>124.3</td><td>301.7</td><td>2.4×</td></tr>
-          <tr><th>evaluate: signatures: 2-of-3 multisig (Schnorr) 2026</th><td>80.3</td><td>145.2</td><td>1.8×</td></tr>
-          <tr><th>debug: signatures: 2-of-3 multisig (Schnorr) 2026</th><td>89.2</td><td>177.6</td><td>2.0×</td></tr>
-          <tr><th>evaluate: big numbers: 256-byte x 256-byte multiply, 60 times 2026</th><td>301.7</td><td>1180.5</td><td>3.9×</td></tr>
-          <tr><th>debug: big numbers: 256-byte x 256-byte multiply, 60 times 2026</th><td>564.9</td><td>1940.3</td><td>3.4×</td></tr>
-          <tr><th>evaluate: big numbers: 512-byte / 256-byte divide and modulo, 20 times 2026</th><td>212.9</td><td>565.7</td><td>2.7×</td></tr>
-          <tr><th>debug: big numbers: 512-byte / 256-byte divide and modulo, 20 times 2026</th><td>392.8</td><td>1225.7</td><td>3.1×</td></tr>
+          <tr><th>verify P2PKH spend (ecdsa)</th><td>57.7</td><td>122.1</td><td class="bars"><i style="width:47.3%"></i><i class="ref"></i></td><td>2.1×</td></tr>
+          <tr><th>verify P2PKH spend (schnorr)</th><td>43.5</td><td>73.1</td><td class="bars"><i style="width:59.5%"></i><i class="ref"></i></td><td>1.7×</td></tr>
+          <tr><th>wallet seed to first address</th><td>127.3</td><td>1161.0</td><td class="bars"><i style="width:11.0%"></i><i class="ref"></i></td><td>9.1×</td></tr>
+          <tr><th>evaluate: arithmetic: 38 x (dup, 2 mul, swap, sub) 2023</th><td>12.7</td><td>44.3</td><td class="bars"><i style="width:28.7%"></i><i class="ref"></i></td><td>3.5×</td></tr>
+          <tr><th>debug: arithmetic: 38 x (dup, 2 mul, swap, sub) 2023</th><td>245.1</td><td>537.3</td><td class="bars"><i style="width:45.6%"></i><i class="ref"></i></td><td>2.2×</td></tr>
+          <tr><th>evaluate: hashing: SHA-256 chained 198 times 2023</th><td>41.5</td><td>109.3</td><td class="bars"><i style="width:38.0%"></i><i class="ref"></i></td><td>2.6×</td></tr>
+          <tr><th>debug: hashing: SHA-256 chained 198 times 2023</th><td>282.4</td><td>637.5</td><td class="bars"><i style="width:44.3%"></i><i class="ref"></i></td><td>2.3×</td></tr>
+          <tr><th>evaluate: hashing: HASH256 of a 520-byte item, 65 times 2023</th><td>97.1</td><td>245.1</td><td class="bars"><i style="width:39.6%"></i><i class="ref"></i></td><td>2.5×</td></tr>
+          <tr><th>debug: hashing: HASH256 of a 520-byte item, 65 times 2023</th><td>327.8</td><td>881.8</td><td class="bars"><i style="width:37.2%"></i><i class="ref"></i></td><td>2.7×</td></tr>
+          <tr><th>evaluate: stack: 49 x (rot, toalt, fromalt, swap) 2023</th><td>10.1</td><td>17.9</td><td class="bars"><i style="width:56.4%"></i><i class="ref"></i></td><td>1.8×</td></tr>
+          <tr><th>debug: stack: 49 x (rot, toalt, fromalt, swap) 2023</th><td>245.6</td><td>537.1</td><td class="bars"><i style="width:45.7%"></i><i class="ref"></i></td><td>2.2×</td></tr>
+          <tr><th>evaluate: bytes: 39 x (dup cat, split, drop, reverse) on 200 bytes 2023</th><td>17.3</td><td>93.8</td><td class="bars"><i style="width:18.4%"></i><i class="ref"></i></td><td>5.4×</td></tr>
+          <tr><th>debug: bytes: 39 x (dup cat, split, drop, reverse) on 200 bytes 2023</th><td>290.2</td><td>972.3</td><td class="bars"><i style="width:29.8%"></i><i class="ref"></i></td><td>3.4×</td></tr>
+          <tr><th>evaluate: introspection: 28 x (utxo value, output bytecode, version) 2023</th><td>10.9</td><td>44.8</td><td class="bars"><i style="width:24.3%"></i><i class="ref"></i></td><td>4.1×</td></tr>
+          <tr><th>debug: introspection: 28 x (utxo value, output bytecode, version) 2023</th><td>260.9</td><td>761.9</td><td class="bars"><i style="width:34.2%"></i><i class="ref"></i></td><td>2.9×</td></tr>
+          <tr><th>evaluate: signatures: pay to public key (Schnorr) 2023</th><td>43.0</td><td>73.7</td><td class="bars"><i style="width:58.3%"></i><i class="ref"></i></td><td>1.7×</td></tr>
+          <tr><th>debug: signatures: pay to public key (Schnorr) 2023</th><td>44.2</td><td>65.2</td><td class="bars"><i style="width:67.8%"></i><i class="ref"></i></td><td>1.5×</td></tr>
+          <tr><th>evaluate: signatures: CHECKDATASIG (Schnorr), 3 times 2023</th><td>108.4</td><td>167.5</td><td class="bars"><i style="width:64.7%"></i><i class="ref"></i></td><td>1.5×</td></tr>
+          <tr><th>debug: signatures: CHECKDATASIG (Schnorr), 3 times 2023</th><td>121.6</td><td>170.2</td><td class="bars"><i style="width:71.4%"></i><i class="ref"></i></td><td>1.4×</td></tr>
+          <tr><th>evaluate: signatures: 2-of-3 multisig (ECDSA) 2023</th><td>115.1</td><td>260.7</td><td class="bars"><i style="width:44.2%"></i><i class="ref"></i></td><td>2.3×</td></tr>
+          <tr><th>debug: signatures: 2-of-3 multisig (ECDSA) 2023</th><td>123.6</td><td>262.6</td><td class="bars"><i style="width:47.1%"></i><i class="ref"></i></td><td>2.1×</td></tr>
+          <tr><th>evaluate: arithmetic: 38 x (dup, 2 mul, swap, sub) 2026</th><td>12.5</td><td>76.8</td><td class="bars"><i style="width:16.3%"></i><i class="ref"></i></td><td>6.1×</td></tr>
+          <tr><th>debug: arithmetic: 38 x (dup, 2 mul, swap, sub) 2026</th><td>237.1</td><td>817.0</td><td class="bars"><i style="width:29.0%"></i><i class="ref"></i></td><td>3.4×</td></tr>
+          <tr><th>evaluate: hashing: SHA-256 chained 198 times 2026</th><td>41.9</td><td>126.5</td><td class="bars"><i style="width:33.1%"></i><i class="ref"></i></td><td>3.0×</td></tr>
+          <tr><th>debug: hashing: SHA-256 chained 198 times 2026</th><td>282.1</td><td>1093.6</td><td class="bars"><i style="width:25.8%"></i><i class="ref"></i></td><td>3.9×</td></tr>
+          <tr><th>evaluate: hashing: HASH256 of a 520-byte item, 65 times 2026</th><td>96.8</td><td>249.1</td><td class="bars"><i style="width:38.9%"></i><i class="ref"></i></td><td>2.6×</td></tr>
+          <tr><th>debug: hashing: HASH256 of a 520-byte item, 65 times 2026</th><td>327.9</td><td>1033.6</td><td class="bars"><i style="width:31.7%"></i><i class="ref"></i></td><td>3.2×</td></tr>
+          <tr><th>evaluate: stack: 49 x (rot, toalt, fromalt, swap) 2026</th><td>10.2</td><td>29.9</td><td class="bars"><i style="width:34.1%"></i><i class="ref"></i></td><td>2.9×</td></tr>
+          <tr><th>debug: stack: 49 x (rot, toalt, fromalt, swap) 2026</th><td>244.9</td><td>803.1</td><td class="bars"><i style="width:30.5%"></i><i class="ref"></i></td><td>3.3×</td></tr>
+          <tr><th>evaluate: bytes: 39 x (dup cat, split, drop, reverse) on 200 bytes 2026</th><td>17.0</td><td>115.8</td><td class="bars"><i style="width:14.7%"></i><i class="ref"></i></td><td>6.8×</td></tr>
+          <tr><th>debug: bytes: 39 x (dup cat, split, drop, reverse) on 200 bytes 2026</th><td>292.7</td><td>1255.0</td><td class="bars"><i style="width:23.3%"></i><i class="ref"></i></td><td>4.3×</td></tr>
+          <tr><th>evaluate: introspection: 28 x (utxo value, output bytecode, version) 2026</th><td>11.0</td><td>47.0</td><td class="bars"><i style="width:23.4%"></i><i class="ref"></i></td><td>4.3×</td></tr>
+          <tr><th>debug: introspection: 28 x (utxo value, output bytecode, version) 2026</th><td>261.1</td><td>906.4</td><td class="bars"><i style="width:28.8%"></i><i class="ref"></i></td><td>3.5×</td></tr>
+          <tr><th>evaluate: signatures: pay to public key (Schnorr) 2026</th><td>44.8</td><td>85.5</td><td class="bars"><i style="width:52.4%"></i><i class="ref"></i></td><td>1.9×</td></tr>
+          <tr><th>debug: signatures: pay to public key (Schnorr) 2026</th><td>45.1</td><td>76.6</td><td class="bars"><i style="width:58.9%"></i><i class="ref"></i></td><td>1.7×</td></tr>
+          <tr><th>evaluate: signatures: CHECKDATASIG (Schnorr), 3 times 2026</th><td>108.7</td><td>177.6</td><td class="bars"><i style="width:61.2%"></i><i class="ref"></i></td><td>1.6×</td></tr>
+          <tr><th>debug: signatures: CHECKDATASIG (Schnorr), 3 times 2026</th><td>121.8</td><td>221.9</td><td class="bars"><i style="width:54.9%"></i><i class="ref"></i></td><td>1.8×</td></tr>
+          <tr><th>evaluate: signatures: 2-of-3 multisig (ECDSA) 2026</th><td>115.4</td><td>274.9</td><td class="bars"><i style="width:42.0%"></i><i class="ref"></i></td><td>2.4×</td></tr>
+          <tr><th>debug: signatures: 2-of-3 multisig (ECDSA) 2026</th><td>124.3</td><td>301.7</td><td class="bars"><i style="width:41.2%"></i><i class="ref"></i></td><td>2.4×</td></tr>
+          <tr><th>evaluate: signatures: 2-of-3 multisig (Schnorr) 2026</th><td>80.3</td><td>145.2</td><td class="bars"><i style="width:55.3%"></i><i class="ref"></i></td><td>1.8×</td></tr>
+          <tr><th>debug: signatures: 2-of-3 multisig (Schnorr) 2026</th><td>89.2</td><td>177.6</td><td class="bars"><i style="width:50.2%"></i><i class="ref"></i></td><td>2.0×</td></tr>
+          <tr><th>evaluate: big numbers: 256-byte x 256-byte multiply, 60 times 2026</th><td>301.7</td><td>1180.5</td><td class="bars"><i style="width:25.6%"></i><i class="ref"></i></td><td>3.9×</td></tr>
+          <tr><th>debug: big numbers: 256-byte x 256-byte multiply, 60 times 2026</th><td>564.9</td><td>1940.3</td><td class="bars"><i style="width:29.1%"></i><i class="ref"></i></td><td>3.4×</td></tr>
+          <tr><th>evaluate: big numbers: 512-byte / 256-byte divide and modulo, 20 times 2026</th><td>212.9</td><td>565.7</td><td class="bars"><i style="width:37.6%"></i><i class="ref"></i></td><td>2.7×</td></tr>
+          <tr><th>debug: big numbers: 512-byte / 256-byte divide and modulo, 20 times 2026</th><td>392.8</td><td>1225.7</td><td class="bars"><i style="width:32.0%"></i><i class="ref"></i></td><td>3.1×</td></tr>
         </tbody>
       </table>
     </details>
@@ -278,61 +265,61 @@
       <summary>Apple M6 · Native · 53 operations</summary>
       <table>
         <caption>Microseconds per operation · lower is better</caption>
-        <thead><tr><th>Operation and rules</th><th>Knuth</th><th>libauth-rs</th><th>Speedup</th></tr></thead>
+        <thead><tr><th>Operation and rules</th><th>Knuth</th><th>libauth-rs</th><th>Relative time</th><th>Speedup</th></tr></thead>
         <tbody>
-          <tr><th>wallet seed to first address</th><td>49.4</td><td>161.6</td><td>3.3×</td></tr>
-          <tr><th>evaluate: verify P2PKH spend (ecdsa) 2023</th><td>14.6</td><td>41.6</td><td>2.9×</td></tr>
-          <tr><th>debug: verify P2PKH spend (ecdsa) 2023</th><td>14.5</td><td>41.8</td><td>2.9×</td></tr>
-          <tr><th>evaluate: verify P2PKH spend (ecdsa) 2026</th><td>14.2</td><td>41.7</td><td>2.9×</td></tr>
-          <tr><th>debug: verify P2PKH spend (ecdsa) 2026</th><td>14.3</td><td>42.0</td><td>2.9×</td></tr>
-          <tr><th>evaluate: verify P2PKH spend (schnorr) 2023</th><td>14.8</td><td>37.8</td><td>2.6×</td></tr>
-          <tr><th>debug: verify P2PKH spend (schnorr) 2023</th><td>14.8</td><td>37.9</td><td>2.6×</td></tr>
-          <tr><th>evaluate: verify P2PKH spend (schnorr) 2026</th><td>14.5</td><td>37.8</td><td>2.6×</td></tr>
-          <tr><th>debug: verify P2PKH spend (schnorr) 2026</th><td>14.7</td><td>37.9</td><td>2.6×</td></tr>
-          <tr><th>evaluate: arithmetic: 38 x (dup, 2 mul, swap, sub) 2023</th><td>5.7</td><td>9.8</td><td>1.7×</td></tr>
-          <tr><th>debug: arithmetic: 38 x (dup, 2 mul, swap, sub) 2023</th><td>13.0</td><td>19.1</td><td>1.5×</td></tr>
-          <tr><th>evaluate: arithmetic: 38 x (dup, 2 mul, swap, sub) 2026</th><td>4.8</td><td>10.0</td><td>2.1×</td></tr>
-          <tr><th>debug: arithmetic: 38 x (dup, 2 mul, swap, sub) 2026</th><td>11.9</td><td>19.5</td><td>1.6×</td></tr>
-          <tr><th>evaluate: hashing: SHA-256 chained 198 times 2023</th><td>7.2</td><td>26.2</td><td>3.6×</td></tr>
-          <tr><th>debug: hashing: SHA-256 chained 198 times 2023</th><td>13.0</td><td>32.2</td><td>2.5×</td></tr>
-          <tr><th>evaluate: hashing: SHA-256 chained 198 times 2026</th><td>7.2</td><td>26.1</td><td>3.6×</td></tr>
-          <tr><th>debug: hashing: SHA-256 chained 198 times 2026</th><td>13.1</td><td>32.4</td><td>2.5×</td></tr>
-          <tr><th>evaluate: hashing: HASH256 of a 520-byte item, 65 times 2023</th><td>15.7</td><td>71.1</td><td>4.5×</td></tr>
-          <tr><th>debug: hashing: HASH256 of a 520-byte item, 65 times 2023</th><td>26.7</td><td>83.8</td><td>3.1×</td></tr>
-          <tr><th>evaluate: hashing: HASH256 of a 520-byte item, 65 times 2026</th><td>15.8</td><td>71.1</td><td>4.5×</td></tr>
-          <tr><th>debug: hashing: HASH256 of a 520-byte item, 65 times 2026</th><td>26.8</td><td>83.7</td><td>3.1×</td></tr>
-          <tr><th>evaluate: stack: 49 x (rot, toalt, fromalt, swap) 2023</th><td>3.2</td><td>6.2</td><td>1.9×</td></tr>
-          <tr><th>debug: stack: 49 x (rot, toalt, fromalt, swap) 2023</th><td>14.1</td><td>17.6</td><td>1.2×</td></tr>
-          <tr><th>evaluate: stack: 49 x (rot, toalt, fromalt, swap) 2026</th><td>3.3</td><td>6.2</td><td>1.9×</td></tr>
-          <tr><th>debug: stack: 49 x (rot, toalt, fromalt, swap) 2026</th><td>14.3</td><td>17.9</td><td>1.3×</td></tr>
-          <tr><th>evaluate: bytes: 39 x (dup cat, split, drop, reverse) on 200 bytes 2023</th><td>8.0</td><td>9.8</td><td>1.2×</td></tr>
-          <tr><th>debug: bytes: 39 x (dup cat, split, drop, reverse) on 200 bytes 2023</th><td>18.2</td><td>21.7</td><td>1.2×</td></tr>
-          <tr><th>evaluate: bytes: 39 x (dup cat, split, drop, reverse) on 200 bytes 2026</th><td>8.1</td><td>9.7</td><td>1.2×</td></tr>
-          <tr><th>debug: bytes: 39 x (dup cat, split, drop, reverse) on 200 bytes 2026</th><td>17.5</td><td>21.4</td><td>1.2×</td></tr>
-          <tr><th>evaluate: introspection: 28 x (utxo value, output bytecode, version) 2023</th><td>4.3</td><td>7.7</td><td>1.8×</td></tr>
-          <tr><th>debug: introspection: 28 x (utxo value, output bytecode, version) 2023</th><td>9.9</td><td>13.3</td><td>1.3×</td></tr>
-          <tr><th>evaluate: introspection: 28 x (utxo value, output bytecode, version) 2026</th><td>4.5</td><td>7.8</td><td>1.7×</td></tr>
-          <tr><th>debug: introspection: 28 x (utxo value, output bytecode, version) 2026</th><td>10.0</td><td>14.0</td><td>1.4×</td></tr>
-          <tr><th>evaluate: signatures: pay to public key (Schnorr) 2023</th><td>13.7</td><td>37.5</td><td>2.7×</td></tr>
-          <tr><th>debug: signatures: pay to public key (Schnorr) 2023</th><td>13.7</td><td>37.0</td><td>2.7×</td></tr>
-          <tr><th>evaluate: signatures: pay to public key (Schnorr) 2026</th><td>13.8</td><td>37.3</td><td>2.7×</td></tr>
-          <tr><th>debug: signatures: pay to public key (Schnorr) 2026</th><td>13.7</td><td>37.0</td><td>2.7×</td></tr>
-          <tr><th>evaluate: signatures: CHECKDATASIG (Schnorr), 3 times 2023</th><td>39.5</td><td>106.0</td><td>2.7×</td></tr>
-          <tr><th>debug: signatures: CHECKDATASIG (Schnorr), 3 times 2023</th><td>39.8</td><td>106.5</td><td>2.7×</td></tr>
-          <tr><th>evaluate: signatures: CHECKDATASIG (Schnorr), 3 times 2026</th><td>39.2</td><td>105.6</td><td>2.7×</td></tr>
-          <tr><th>debug: signatures: CHECKDATASIG (Schnorr), 3 times 2026</th><td>39.8</td><td>106.6</td><td>2.7×</td></tr>
-          <tr><th>evaluate: signatures: 2-of-3 multisig (ECDSA) 2023</th><td>39.8</td><td>122.5</td><td>3.1×</td></tr>
-          <tr><th>debug: signatures: 2-of-3 multisig (ECDSA) 2023</th><td>39.7</td><td>121.9</td><td>3.1×</td></tr>
-          <tr><th>evaluate: signatures: 2-of-3 multisig (ECDSA) 2026</th><td>39.3</td><td>122.0</td><td>3.1×</td></tr>
-          <tr><th>debug: signatures: 2-of-3 multisig (ECDSA) 2026</th><td>39.6</td><td>123.0</td><td>3.1×</td></tr>
-          <tr><th>evaluate: signatures: 2-of-3 multisig (Schnorr) 2023</th><td>27.8</td><td>74.7</td><td>2.7×</td></tr>
-          <tr><th>debug: signatures: 2-of-3 multisig (Schnorr) 2023</th><td>28.4</td><td>74.8</td><td>2.6×</td></tr>
-          <tr><th>evaluate: signatures: 2-of-3 multisig (Schnorr) 2026</th><td>27.6</td><td>74.5</td><td>2.7×</td></tr>
-          <tr><th>debug: signatures: 2-of-3 multisig (Schnorr) 2026</th><td>27.9</td><td>74.8</td><td>2.7×</td></tr>
-          <tr><th>evaluate: big numbers: 256-byte x 256-byte multiply, 60 times 2026</th><td>97.6</td><td>131.6</td><td>1.3×</td></tr>
-          <tr><th>debug: big numbers: 256-byte x 256-byte multiply, 60 times 2026</th><td>131.2</td><td>165.0</td><td>1.3×</td></tr>
-          <tr><th>evaluate: big numbers: 512-byte / 256-byte divide and modulo, 20 times 2026</th><td>70.3</td><td>143.4</td><td>2.0×</td></tr>
-          <tr><th>debug: big numbers: 512-byte / 256-byte divide and modulo, 20 times 2026</th><td>94.8</td><td>166.6</td><td>1.8×</td></tr>
+          <tr><th>wallet seed to first address</th><td>49.4</td><td>161.6</td><td class="bars"><i style="width:30.6%"></i><i class="ref"></i></td><td>3.3×</td></tr>
+          <tr><th>evaluate: verify P2PKH spend (ecdsa) 2023</th><td>14.6</td><td>41.6</td><td class="bars"><i style="width:35.1%"></i><i class="ref"></i></td><td>2.9×</td></tr>
+          <tr><th>debug: verify P2PKH spend (ecdsa) 2023</th><td>14.5</td><td>41.8</td><td class="bars"><i style="width:34.7%"></i><i class="ref"></i></td><td>2.9×</td></tr>
+          <tr><th>evaluate: verify P2PKH spend (ecdsa) 2026</th><td>14.2</td><td>41.7</td><td class="bars"><i style="width:34.1%"></i><i class="ref"></i></td><td>2.9×</td></tr>
+          <tr><th>debug: verify P2PKH spend (ecdsa) 2026</th><td>14.3</td><td>42.0</td><td class="bars"><i style="width:34.0%"></i><i class="ref"></i></td><td>2.9×</td></tr>
+          <tr><th>evaluate: verify P2PKH spend (schnorr) 2023</th><td>14.8</td><td>37.8</td><td class="bars"><i style="width:39.2%"></i><i class="ref"></i></td><td>2.6×</td></tr>
+          <tr><th>debug: verify P2PKH spend (schnorr) 2023</th><td>14.8</td><td>37.9</td><td class="bars"><i style="width:39.1%"></i><i class="ref"></i></td><td>2.6×</td></tr>
+          <tr><th>evaluate: verify P2PKH spend (schnorr) 2026</th><td>14.5</td><td>37.8</td><td class="bars"><i style="width:38.4%"></i><i class="ref"></i></td><td>2.6×</td></tr>
+          <tr><th>debug: verify P2PKH spend (schnorr) 2026</th><td>14.7</td><td>37.9</td><td class="bars"><i style="width:38.8%"></i><i class="ref"></i></td><td>2.6×</td></tr>
+          <tr><th>evaluate: arithmetic: 38 x (dup, 2 mul, swap, sub) 2023</th><td>5.7</td><td>9.8</td><td class="bars"><i style="width:58.2%"></i><i class="ref"></i></td><td>1.7×</td></tr>
+          <tr><th>debug: arithmetic: 38 x (dup, 2 mul, swap, sub) 2023</th><td>13.0</td><td>19.1</td><td class="bars"><i style="width:68.1%"></i><i class="ref"></i></td><td>1.5×</td></tr>
+          <tr><th>evaluate: arithmetic: 38 x (dup, 2 mul, swap, sub) 2026</th><td>4.8</td><td>10.0</td><td class="bars"><i style="width:48.0%"></i><i class="ref"></i></td><td>2.1×</td></tr>
+          <tr><th>debug: arithmetic: 38 x (dup, 2 mul, swap, sub) 2026</th><td>11.9</td><td>19.5</td><td class="bars"><i style="width:61.0%"></i><i class="ref"></i></td><td>1.6×</td></tr>
+          <tr><th>evaluate: hashing: SHA-256 chained 198 times 2023</th><td>7.2</td><td>26.2</td><td class="bars"><i style="width:27.5%"></i><i class="ref"></i></td><td>3.6×</td></tr>
+          <tr><th>debug: hashing: SHA-256 chained 198 times 2023</th><td>13.0</td><td>32.2</td><td class="bars"><i style="width:40.4%"></i><i class="ref"></i></td><td>2.5×</td></tr>
+          <tr><th>evaluate: hashing: SHA-256 chained 198 times 2026</th><td>7.2</td><td>26.1</td><td class="bars"><i style="width:27.6%"></i><i class="ref"></i></td><td>3.6×</td></tr>
+          <tr><th>debug: hashing: SHA-256 chained 198 times 2026</th><td>13.1</td><td>32.4</td><td class="bars"><i style="width:40.4%"></i><i class="ref"></i></td><td>2.5×</td></tr>
+          <tr><th>evaluate: hashing: HASH256 of a 520-byte item, 65 times 2023</th><td>15.7</td><td>71.1</td><td class="bars"><i style="width:22.1%"></i><i class="ref"></i></td><td>4.5×</td></tr>
+          <tr><th>debug: hashing: HASH256 of a 520-byte item, 65 times 2023</th><td>26.7</td><td>83.8</td><td class="bars"><i style="width:31.9%"></i><i class="ref"></i></td><td>3.1×</td></tr>
+          <tr><th>evaluate: hashing: HASH256 of a 520-byte item, 65 times 2026</th><td>15.8</td><td>71.1</td><td class="bars"><i style="width:22.2%"></i><i class="ref"></i></td><td>4.5×</td></tr>
+          <tr><th>debug: hashing: HASH256 of a 520-byte item, 65 times 2026</th><td>26.8</td><td>83.7</td><td class="bars"><i style="width:32.0%"></i><i class="ref"></i></td><td>3.1×</td></tr>
+          <tr><th>evaluate: stack: 49 x (rot, toalt, fromalt, swap) 2023</th><td>3.2</td><td>6.2</td><td class="bars"><i style="width:51.6%"></i><i class="ref"></i></td><td>1.9×</td></tr>
+          <tr><th>debug: stack: 49 x (rot, toalt, fromalt, swap) 2023</th><td>14.1</td><td>17.6</td><td class="bars"><i style="width:80.1%"></i><i class="ref"></i></td><td>1.2×</td></tr>
+          <tr><th>evaluate: stack: 49 x (rot, toalt, fromalt, swap) 2026</th><td>3.3</td><td>6.2</td><td class="bars"><i style="width:53.2%"></i><i class="ref"></i></td><td>1.9×</td></tr>
+          <tr><th>debug: stack: 49 x (rot, toalt, fromalt, swap) 2026</th><td>14.3</td><td>17.9</td><td class="bars"><i style="width:79.9%"></i><i class="ref"></i></td><td>1.3×</td></tr>
+          <tr><th>evaluate: bytes: 39 x (dup cat, split, drop, reverse) on 200 bytes 2023</th><td>8.0</td><td>9.8</td><td class="bars"><i style="width:81.6%"></i><i class="ref"></i></td><td>1.2×</td></tr>
+          <tr><th>debug: bytes: 39 x (dup cat, split, drop, reverse) on 200 bytes 2023</th><td>18.2</td><td>21.7</td><td class="bars"><i style="width:83.9%"></i><i class="ref"></i></td><td>1.2×</td></tr>
+          <tr><th>evaluate: bytes: 39 x (dup cat, split, drop, reverse) on 200 bytes 2026</th><td>8.1</td><td>9.7</td><td class="bars"><i style="width:83.5%"></i><i class="ref"></i></td><td>1.2×</td></tr>
+          <tr><th>debug: bytes: 39 x (dup cat, split, drop, reverse) on 200 bytes 2026</th><td>17.5</td><td>21.4</td><td class="bars"><i style="width:81.8%"></i><i class="ref"></i></td><td>1.2×</td></tr>
+          <tr><th>evaluate: introspection: 28 x (utxo value, output bytecode, version) 2023</th><td>4.3</td><td>7.7</td><td class="bars"><i style="width:55.8%"></i><i class="ref"></i></td><td>1.8×</td></tr>
+          <tr><th>debug: introspection: 28 x (utxo value, output bytecode, version) 2023</th><td>9.9</td><td>13.3</td><td class="bars"><i style="width:74.4%"></i><i class="ref"></i></td><td>1.3×</td></tr>
+          <tr><th>evaluate: introspection: 28 x (utxo value, output bytecode, version) 2026</th><td>4.5</td><td>7.8</td><td class="bars"><i style="width:57.7%"></i><i class="ref"></i></td><td>1.7×</td></tr>
+          <tr><th>debug: introspection: 28 x (utxo value, output bytecode, version) 2026</th><td>10.0</td><td>14.0</td><td class="bars"><i style="width:71.4%"></i><i class="ref"></i></td><td>1.4×</td></tr>
+          <tr><th>evaluate: signatures: pay to public key (Schnorr) 2023</th><td>13.7</td><td>37.5</td><td class="bars"><i style="width:36.5%"></i><i class="ref"></i></td><td>2.7×</td></tr>
+          <tr><th>debug: signatures: pay to public key (Schnorr) 2023</th><td>13.7</td><td>37.0</td><td class="bars"><i style="width:37.0%"></i><i class="ref"></i></td><td>2.7×</td></tr>
+          <tr><th>evaluate: signatures: pay to public key (Schnorr) 2026</th><td>13.8</td><td>37.3</td><td class="bars"><i style="width:37.0%"></i><i class="ref"></i></td><td>2.7×</td></tr>
+          <tr><th>debug: signatures: pay to public key (Schnorr) 2026</th><td>13.7</td><td>37.0</td><td class="bars"><i style="width:37.0%"></i><i class="ref"></i></td><td>2.7×</td></tr>
+          <tr><th>evaluate: signatures: CHECKDATASIG (Schnorr), 3 times 2023</th><td>39.5</td><td>106.0</td><td class="bars"><i style="width:37.3%"></i><i class="ref"></i></td><td>2.7×</td></tr>
+          <tr><th>debug: signatures: CHECKDATASIG (Schnorr), 3 times 2023</th><td>39.8</td><td>106.5</td><td class="bars"><i style="width:37.4%"></i><i class="ref"></i></td><td>2.7×</td></tr>
+          <tr><th>evaluate: signatures: CHECKDATASIG (Schnorr), 3 times 2026</th><td>39.2</td><td>105.6</td><td class="bars"><i style="width:37.1%"></i><i class="ref"></i></td><td>2.7×</td></tr>
+          <tr><th>debug: signatures: CHECKDATASIG (Schnorr), 3 times 2026</th><td>39.8</td><td>106.6</td><td class="bars"><i style="width:37.3%"></i><i class="ref"></i></td><td>2.7×</td></tr>
+          <tr><th>evaluate: signatures: 2-of-3 multisig (ECDSA) 2023</th><td>39.8</td><td>122.5</td><td class="bars"><i style="width:32.5%"></i><i class="ref"></i></td><td>3.1×</td></tr>
+          <tr><th>debug: signatures: 2-of-3 multisig (ECDSA) 2023</th><td>39.7</td><td>121.9</td><td class="bars"><i style="width:32.6%"></i><i class="ref"></i></td><td>3.1×</td></tr>
+          <tr><th>evaluate: signatures: 2-of-3 multisig (ECDSA) 2026</th><td>39.3</td><td>122.0</td><td class="bars"><i style="width:32.2%"></i><i class="ref"></i></td><td>3.1×</td></tr>
+          <tr><th>debug: signatures: 2-of-3 multisig (ECDSA) 2026</th><td>39.6</td><td>123.0</td><td class="bars"><i style="width:32.2%"></i><i class="ref"></i></td><td>3.1×</td></tr>
+          <tr><th>evaluate: signatures: 2-of-3 multisig (Schnorr) 2023</th><td>27.8</td><td>74.7</td><td class="bars"><i style="width:37.2%"></i><i class="ref"></i></td><td>2.7×</td></tr>
+          <tr><th>debug: signatures: 2-of-3 multisig (Schnorr) 2023</th><td>28.4</td><td>74.8</td><td class="bars"><i style="width:38.0%"></i><i class="ref"></i></td><td>2.6×</td></tr>
+          <tr><th>evaluate: signatures: 2-of-3 multisig (Schnorr) 2026</th><td>27.6</td><td>74.5</td><td class="bars"><i style="width:37.0%"></i><i class="ref"></i></td><td>2.7×</td></tr>
+          <tr><th>debug: signatures: 2-of-3 multisig (Schnorr) 2026</th><td>27.9</td><td>74.8</td><td class="bars"><i style="width:37.3%"></i><i class="ref"></i></td><td>2.7×</td></tr>
+          <tr><th>evaluate: big numbers: 256-byte x 256-byte multiply, 60 times 2026</th><td>97.6</td><td>131.6</td><td class="bars"><i style="width:74.2%"></i><i class="ref"></i></td><td>1.3×</td></tr>
+          <tr><th>debug: big numbers: 256-byte x 256-byte multiply, 60 times 2026</th><td>131.2</td><td>165.0</td><td class="bars"><i style="width:79.5%"></i><i class="ref"></i></td><td>1.3×</td></tr>
+          <tr><th>evaluate: big numbers: 512-byte / 256-byte divide and modulo, 20 times 2026</th><td>70.3</td><td>143.4</td><td class="bars"><i style="width:49.0%"></i><i class="ref"></i></td><td>2.0×</td></tr>
+          <tr><th>debug: big numbers: 512-byte / 256-byte divide and modulo, 20 times 2026</th><td>94.8</td><td>166.6</td><td class="bars"><i style="width:56.9%"></i><i class="ref"></i></td><td>1.8×</td></tr>
         </tbody>
       </table>
     </details>
@@ -340,53 +327,53 @@
       <summary>Apple M6 · Node.js · 45 operations</summary>
       <table>
         <caption>Microseconds per operation · lower is better</caption>
-        <thead><tr><th>Operation and rules</th><th>Knuth</th><th>Libauth</th><th>Speedup</th></tr></thead>
+        <thead><tr><th>Operation and rules</th><th>Knuth</th><th>Libauth</th><th>Relative time</th><th>Speedup</th></tr></thead>
         <tbody>
-          <tr><th>verify P2PKH spend (ecdsa)</th><td>36.6</td><td>77.8</td><td>2.1×</td></tr>
-          <tr><th>verify P2PKH spend (schnorr)</th><td>36.2</td><td>60.3</td><td>1.7×</td></tr>
-          <tr><th>wallet seed to first address</th><td>106.8</td><td>841.4</td><td>7.9×</td></tr>
-          <tr><th>evaluate: arithmetic: 38 x (dup, 2 mul, swap, sub) 2023</th><td>12.1</td><td>27.9</td><td>2.3×</td></tr>
-          <tr><th>debug: arithmetic: 38 x (dup, 2 mul, swap, sub) 2023</th><td>207.5</td><td>387.2</td><td>1.9×</td></tr>
-          <tr><th>evaluate: hashing: SHA-256 chained 198 times 2023</th><td>35.2</td><td>114.1</td><td>3.2×</td></tr>
-          <tr><th>debug: hashing: SHA-256 chained 198 times 2023</th><td>232.5</td><td>502.1</td><td>2.2×</td></tr>
-          <tr><th>evaluate: hashing: HASH256 of a 520-byte item, 65 times 2023</th><td>89.4</td><td>235.5</td><td>2.6×</td></tr>
-          <tr><th>debug: hashing: HASH256 of a 520-byte item, 65 times 2023</th><td>287.6</td><td>643.5</td><td>2.2×</td></tr>
-          <tr><th>evaluate: stack: 49 x (rot, toalt, fromalt, swap) 2023</th><td>9.1</td><td>15.2</td><td>1.7×</td></tr>
-          <tr><th>debug: stack: 49 x (rot, toalt, fromalt, swap) 2023</th><td>207.9</td><td>397.5</td><td>1.9×</td></tr>
-          <tr><th>evaluate: bytes: 39 x (dup cat, split, drop, reverse) on 200 bytes 2023</th><td>15.8</td><td>49.8</td><td>3.2×</td></tr>
-          <tr><th>debug: bytes: 39 x (dup cat, split, drop, reverse) on 200 bytes 2023</th><td>247.5</td><td>601.6</td><td>2.4×</td></tr>
-          <tr><th>evaluate: introspection: 28 x (utxo value, output bytecode, version) 2023</th><td>9.9</td><td>33.3</td><td>3.4×</td></tr>
-          <tr><th>debug: introspection: 28 x (utxo value, output bytecode, version) 2023</th><td>224.8</td><td>511.7</td><td>2.3×</td></tr>
-          <tr><th>evaluate: signatures: pay to public key (Schnorr) 2023</th><td>35.5</td><td>57.3</td><td>1.6×</td></tr>
-          <tr><th>debug: signatures: pay to public key (Schnorr) 2023</th><td>36.3</td><td>52.9</td><td>1.5×</td></tr>
-          <tr><th>evaluate: signatures: CHECKDATASIG (Schnorr), 3 times 2023</th><td>87.0</td><td>135.5</td><td>1.6×</td></tr>
-          <tr><th>debug: signatures: CHECKDATASIG (Schnorr), 3 times 2023</th><td>100.7</td><td>138.2</td><td>1.4×</td></tr>
-          <tr><th>evaluate: signatures: 2-of-3 multisig (ECDSA) 2023</th><td>92.2</td><td>213.1</td><td>2.3×</td></tr>
-          <tr><th>debug: signatures: 2-of-3 multisig (ECDSA) 2023</th><td>99.9</td><td>213.2</td><td>2.1×</td></tr>
-          <tr><th>evaluate: arithmetic: 38 x (dup, 2 mul, swap, sub) 2026</th><td>11.8</td><td>42.2</td><td>3.6×</td></tr>
-          <tr><th>debug: arithmetic: 38 x (dup, 2 mul, swap, sub) 2026</th><td>203.3</td><td>459.0</td><td>2.3×</td></tr>
-          <tr><th>evaluate: hashing: SHA-256 chained 198 times 2026</th><td>34.8</td><td>115.7</td><td>3.3×</td></tr>
-          <tr><th>debug: hashing: SHA-256 chained 198 times 2026</th><td>231.6</td><td>561.7</td><td>2.4×</td></tr>
-          <tr><th>evaluate: hashing: HASH256 of a 520-byte item, 65 times 2026</th><td>87.1</td><td>234.1</td><td>2.7×</td></tr>
-          <tr><th>debug: hashing: HASH256 of a 520-byte item, 65 times 2026</th><td>287.8</td><td>678.3</td><td>2.4×</td></tr>
-          <tr><th>evaluate: stack: 49 x (rot, toalt, fromalt, swap) 2026</th><td>8.7</td><td>21.1</td><td>2.4×</td></tr>
-          <tr><th>debug: stack: 49 x (rot, toalt, fromalt, swap) 2026</th><td>209.4</td><td>451.8</td><td>2.2×</td></tr>
-          <tr><th>evaluate: bytes: 39 x (dup cat, split, drop, reverse) on 200 bytes 2026</th><td>15.5</td><td>60.7</td><td>3.9×</td></tr>
-          <tr><th>debug: bytes: 39 x (dup cat, split, drop, reverse) on 200 bytes 2026</th><td>247.0</td><td>575.1</td><td>2.3×</td></tr>
-          <tr><th>evaluate: introspection: 28 x (utxo value, output bytecode, version) 2026</th><td>9.7</td><td>35.0</td><td>3.6×</td></tr>
-          <tr><th>debug: introspection: 28 x (utxo value, output bytecode, version) 2026</th><td>222.6</td><td>518.6</td><td>2.3×</td></tr>
-          <tr><th>evaluate: signatures: pay to public key (Schnorr) 2026</th><td>34.7</td><td>64.0</td><td>1.8×</td></tr>
-          <tr><th>debug: signatures: pay to public key (Schnorr) 2026</th><td>35.4</td><td>60.9</td><td>1.7×</td></tr>
-          <tr><th>evaluate: signatures: CHECKDATASIG (Schnorr), 3 times 2026</th><td>88.5</td><td>142.0</td><td>1.6×</td></tr>
-          <tr><th>debug: signatures: CHECKDATASIG (Schnorr), 3 times 2026</th><td>97.4</td><td>159.9</td><td>1.6×</td></tr>
-          <tr><th>evaluate: signatures: 2-of-3 multisig (ECDSA) 2026</th><td>92.9</td><td>218.8</td><td>2.4×</td></tr>
-          <tr><th>debug: signatures: 2-of-3 multisig (ECDSA) 2026</th><td>99.1</td><td>230.7</td><td>2.3×</td></tr>
-          <tr><th>evaluate: signatures: 2-of-3 multisig (Schnorr) 2026</th><td>66.1</td><td>115.4</td><td>1.7×</td></tr>
-          <tr><th>debug: signatures: 2-of-3 multisig (Schnorr) 2026</th><td>71.6</td><td>127.2</td><td>1.8×</td></tr>
-          <tr><th>evaluate: big numbers: 256-byte x 256-byte multiply, 60 times 2026</th><td>431.0</td><td>944.2</td><td>2.2×</td></tr>
-          <tr><th>debug: big numbers: 256-byte x 256-byte multiply, 60 times 2026</th><td>674.7</td><td>1353.4</td><td>2.0×</td></tr>
-          <tr><th>evaluate: big numbers: 512-byte / 256-byte divide and modulo, 20 times 2026</th><td>332.5</td><td>421.8</td><td>1.3×</td></tr>
-          <tr><th>debug: big numbers: 512-byte / 256-byte divide and modulo, 20 times 2026</th><td>494.4</td><td>703.7</td><td>1.4×</td></tr>
+          <tr><th>verify P2PKH spend (ecdsa)</th><td>36.6</td><td>77.8</td><td class="bars"><i style="width:47.0%"></i><i class="ref"></i></td><td>2.1×</td></tr>
+          <tr><th>verify P2PKH spend (schnorr)</th><td>36.2</td><td>60.3</td><td class="bars"><i style="width:60.0%"></i><i class="ref"></i></td><td>1.7×</td></tr>
+          <tr><th>wallet seed to first address</th><td>106.8</td><td>841.4</td><td class="bars"><i style="width:12.7%"></i><i class="ref"></i></td><td>7.9×</td></tr>
+          <tr><th>evaluate: arithmetic: 38 x (dup, 2 mul, swap, sub) 2023</th><td>12.1</td><td>27.9</td><td class="bars"><i style="width:43.4%"></i><i class="ref"></i></td><td>2.3×</td></tr>
+          <tr><th>debug: arithmetic: 38 x (dup, 2 mul, swap, sub) 2023</th><td>207.5</td><td>387.2</td><td class="bars"><i style="width:53.6%"></i><i class="ref"></i></td><td>1.9×</td></tr>
+          <tr><th>evaluate: hashing: SHA-256 chained 198 times 2023</th><td>35.2</td><td>114.1</td><td class="bars"><i style="width:30.9%"></i><i class="ref"></i></td><td>3.2×</td></tr>
+          <tr><th>debug: hashing: SHA-256 chained 198 times 2023</th><td>232.5</td><td>502.1</td><td class="bars"><i style="width:46.3%"></i><i class="ref"></i></td><td>2.2×</td></tr>
+          <tr><th>evaluate: hashing: HASH256 of a 520-byte item, 65 times 2023</th><td>89.4</td><td>235.5</td><td class="bars"><i style="width:38.0%"></i><i class="ref"></i></td><td>2.6×</td></tr>
+          <tr><th>debug: hashing: HASH256 of a 520-byte item, 65 times 2023</th><td>287.6</td><td>643.5</td><td class="bars"><i style="width:44.7%"></i><i class="ref"></i></td><td>2.2×</td></tr>
+          <tr><th>evaluate: stack: 49 x (rot, toalt, fromalt, swap) 2023</th><td>9.1</td><td>15.2</td><td class="bars"><i style="width:59.9%"></i><i class="ref"></i></td><td>1.7×</td></tr>
+          <tr><th>debug: stack: 49 x (rot, toalt, fromalt, swap) 2023</th><td>207.9</td><td>397.5</td><td class="bars"><i style="width:52.3%"></i><i class="ref"></i></td><td>1.9×</td></tr>
+          <tr><th>evaluate: bytes: 39 x (dup cat, split, drop, reverse) on 200 bytes 2023</th><td>15.8</td><td>49.8</td><td class="bars"><i style="width:31.7%"></i><i class="ref"></i></td><td>3.2×</td></tr>
+          <tr><th>debug: bytes: 39 x (dup cat, split, drop, reverse) on 200 bytes 2023</th><td>247.5</td><td>601.6</td><td class="bars"><i style="width:41.1%"></i><i class="ref"></i></td><td>2.4×</td></tr>
+          <tr><th>evaluate: introspection: 28 x (utxo value, output bytecode, version) 2023</th><td>9.9</td><td>33.3</td><td class="bars"><i style="width:29.7%"></i><i class="ref"></i></td><td>3.4×</td></tr>
+          <tr><th>debug: introspection: 28 x (utxo value, output bytecode, version) 2023</th><td>224.8</td><td>511.7</td><td class="bars"><i style="width:43.9%"></i><i class="ref"></i></td><td>2.3×</td></tr>
+          <tr><th>evaluate: signatures: pay to public key (Schnorr) 2023</th><td>35.5</td><td>57.3</td><td class="bars"><i style="width:62.0%"></i><i class="ref"></i></td><td>1.6×</td></tr>
+          <tr><th>debug: signatures: pay to public key (Schnorr) 2023</th><td>36.3</td><td>52.9</td><td class="bars"><i style="width:68.6%"></i><i class="ref"></i></td><td>1.5×</td></tr>
+          <tr><th>evaluate: signatures: CHECKDATASIG (Schnorr), 3 times 2023</th><td>87.0</td><td>135.5</td><td class="bars"><i style="width:64.2%"></i><i class="ref"></i></td><td>1.6×</td></tr>
+          <tr><th>debug: signatures: CHECKDATASIG (Schnorr), 3 times 2023</th><td>100.7</td><td>138.2</td><td class="bars"><i style="width:72.9%"></i><i class="ref"></i></td><td>1.4×</td></tr>
+          <tr><th>evaluate: signatures: 2-of-3 multisig (ECDSA) 2023</th><td>92.2</td><td>213.1</td><td class="bars"><i style="width:43.3%"></i><i class="ref"></i></td><td>2.3×</td></tr>
+          <tr><th>debug: signatures: 2-of-3 multisig (ECDSA) 2023</th><td>99.9</td><td>213.2</td><td class="bars"><i style="width:46.9%"></i><i class="ref"></i></td><td>2.1×</td></tr>
+          <tr><th>evaluate: arithmetic: 38 x (dup, 2 mul, swap, sub) 2026</th><td>11.8</td><td>42.2</td><td class="bars"><i style="width:28.0%"></i><i class="ref"></i></td><td>3.6×</td></tr>
+          <tr><th>debug: arithmetic: 38 x (dup, 2 mul, swap, sub) 2026</th><td>203.3</td><td>459.0</td><td class="bars"><i style="width:44.3%"></i><i class="ref"></i></td><td>2.3×</td></tr>
+          <tr><th>evaluate: hashing: SHA-256 chained 198 times 2026</th><td>34.8</td><td>115.7</td><td class="bars"><i style="width:30.1%"></i><i class="ref"></i></td><td>3.3×</td></tr>
+          <tr><th>debug: hashing: SHA-256 chained 198 times 2026</th><td>231.6</td><td>561.7</td><td class="bars"><i style="width:41.2%"></i><i class="ref"></i></td><td>2.4×</td></tr>
+          <tr><th>evaluate: hashing: HASH256 of a 520-byte item, 65 times 2026</th><td>87.1</td><td>234.1</td><td class="bars"><i style="width:37.2%"></i><i class="ref"></i></td><td>2.7×</td></tr>
+          <tr><th>debug: hashing: HASH256 of a 520-byte item, 65 times 2026</th><td>287.8</td><td>678.3</td><td class="bars"><i style="width:42.4%"></i><i class="ref"></i></td><td>2.4×</td></tr>
+          <tr><th>evaluate: stack: 49 x (rot, toalt, fromalt, swap) 2026</th><td>8.7</td><td>21.1</td><td class="bars"><i style="width:41.2%"></i><i class="ref"></i></td><td>2.4×</td></tr>
+          <tr><th>debug: stack: 49 x (rot, toalt, fromalt, swap) 2026</th><td>209.4</td><td>451.8</td><td class="bars"><i style="width:46.3%"></i><i class="ref"></i></td><td>2.2×</td></tr>
+          <tr><th>evaluate: bytes: 39 x (dup cat, split, drop, reverse) on 200 bytes 2026</th><td>15.5</td><td>60.7</td><td class="bars"><i style="width:25.5%"></i><i class="ref"></i></td><td>3.9×</td></tr>
+          <tr><th>debug: bytes: 39 x (dup cat, split, drop, reverse) on 200 bytes 2026</th><td>247.0</td><td>575.1</td><td class="bars"><i style="width:42.9%"></i><i class="ref"></i></td><td>2.3×</td></tr>
+          <tr><th>evaluate: introspection: 28 x (utxo value, output bytecode, version) 2026</th><td>9.7</td><td>35.0</td><td class="bars"><i style="width:27.7%"></i><i class="ref"></i></td><td>3.6×</td></tr>
+          <tr><th>debug: introspection: 28 x (utxo value, output bytecode, version) 2026</th><td>222.6</td><td>518.6</td><td class="bars"><i style="width:42.9%"></i><i class="ref"></i></td><td>2.3×</td></tr>
+          <tr><th>evaluate: signatures: pay to public key (Schnorr) 2026</th><td>34.7</td><td>64.0</td><td class="bars"><i style="width:54.2%"></i><i class="ref"></i></td><td>1.8×</td></tr>
+          <tr><th>debug: signatures: pay to public key (Schnorr) 2026</th><td>35.4</td><td>60.9</td><td class="bars"><i style="width:58.1%"></i><i class="ref"></i></td><td>1.7×</td></tr>
+          <tr><th>evaluate: signatures: CHECKDATASIG (Schnorr), 3 times 2026</th><td>88.5</td><td>142.0</td><td class="bars"><i style="width:62.3%"></i><i class="ref"></i></td><td>1.6×</td></tr>
+          <tr><th>debug: signatures: CHECKDATASIG (Schnorr), 3 times 2026</th><td>97.4</td><td>159.9</td><td class="bars"><i style="width:60.9%"></i><i class="ref"></i></td><td>1.6×</td></tr>
+          <tr><th>evaluate: signatures: 2-of-3 multisig (ECDSA) 2026</th><td>92.9</td><td>218.8</td><td class="bars"><i style="width:42.5%"></i><i class="ref"></i></td><td>2.4×</td></tr>
+          <tr><th>debug: signatures: 2-of-3 multisig (ECDSA) 2026</th><td>99.1</td><td>230.7</td><td class="bars"><i style="width:43.0%"></i><i class="ref"></i></td><td>2.3×</td></tr>
+          <tr><th>evaluate: signatures: 2-of-3 multisig (Schnorr) 2026</th><td>66.1</td><td>115.4</td><td class="bars"><i style="width:57.3%"></i><i class="ref"></i></td><td>1.7×</td></tr>
+          <tr><th>debug: signatures: 2-of-3 multisig (Schnorr) 2026</th><td>71.6</td><td>127.2</td><td class="bars"><i style="width:56.3%"></i><i class="ref"></i></td><td>1.8×</td></tr>
+          <tr><th>evaluate: big numbers: 256-byte x 256-byte multiply, 60 times 2026</th><td>431.0</td><td>944.2</td><td class="bars"><i style="width:45.6%"></i><i class="ref"></i></td><td>2.2×</td></tr>
+          <tr><th>debug: big numbers: 256-byte x 256-byte multiply, 60 times 2026</th><td>674.7</td><td>1353.4</td><td class="bars"><i style="width:49.9%"></i><i class="ref"></i></td><td>2.0×</td></tr>
+          <tr><th>evaluate: big numbers: 512-byte / 256-byte divide and modulo, 20 times 2026</th><td>332.5</td><td>421.8</td><td class="bars"><i style="width:78.8%"></i><i class="ref"></i></td><td>1.3×</td></tr>
+          <tr><th>debug: big numbers: 512-byte / 256-byte divide and modulo, 20 times 2026</th><td>494.4</td><td>703.7</td><td class="bars"><i style="width:70.3%"></i><i class="ref"></i></td><td>1.4×</td></tr>
         </tbody>
       </table>
     </details>
@@ -394,53 +381,53 @@
       <summary>Apple M6 · Chrome · 45 operations</summary>
       <table>
         <caption>Microseconds per operation · lower is better</caption>
-        <thead><tr><th>Operation and rules</th><th>Knuth</th><th>Libauth</th><th>Speedup</th></tr></thead>
+        <thead><tr><th>Operation and rules</th><th>Knuth</th><th>Libauth</th><th>Relative time</th><th>Speedup</th></tr></thead>
         <tbody>
-          <tr><th>verify P2PKH spend (ecdsa)</th><td>33.8</td><td>76.0</td><td>2.2×</td></tr>
-          <tr><th>verify P2PKH spend (schnorr)</th><td>33.2</td><td>57.6</td><td>1.7×</td></tr>
-          <tr><th>wallet seed to first address</th><td>90.5</td><td>763.5</td><td>8.4×</td></tr>
-          <tr><th>evaluate: arithmetic: 38 x (dup, 2 mul, swap, sub) 2023</th><td>10.1</td><td>27.0</td><td>2.7×</td></tr>
-          <tr><th>debug: arithmetic: 38 x (dup, 2 mul, swap, sub) 2023</th><td>174.9</td><td>362.9</td><td>2.1×</td></tr>
-          <tr><th>evaluate: hashing: SHA-256 chained 198 times 2023</th><td>33.5</td><td>105.6</td><td>3.1×</td></tr>
-          <tr><th>debug: hashing: SHA-256 chained 198 times 2023</th><td>194.5</td><td>467.0</td><td>2.4×</td></tr>
-          <tr><th>evaluate: hashing: HASH256 of a 520-byte item, 65 times 2023</th><td>86.0</td><td>239.1</td><td>2.8×</td></tr>
-          <tr><th>debug: hashing: HASH256 of a 520-byte item, 65 times 2023</th><td>247.4</td><td>656.6</td><td>2.7×</td></tr>
-          <tr><th>evaluate: stack: 49 x (rot, toalt, fromalt, swap) 2023</th><td>8.1</td><td>13.6</td><td>1.7×</td></tr>
-          <tr><th>debug: stack: 49 x (rot, toalt, fromalt, swap) 2023</th><td>177.0</td><td>374.3</td><td>2.1×</td></tr>
-          <tr><th>evaluate: bytes: 39 x (dup cat, split, drop, reverse) on 200 bytes 2023</th><td>14.3</td><td>52.1</td><td>3.6×</td></tr>
-          <tr><th>debug: bytes: 39 x (dup cat, split, drop, reverse) on 200 bytes 2023</th><td>209.6</td><td>629.3</td><td>3.0×</td></tr>
-          <tr><th>evaluate: introspection: 28 x (utxo value, output bytecode, version) 2023</th><td>9.0</td><td>30.7</td><td>3.4×</td></tr>
-          <tr><th>debug: introspection: 28 x (utxo value, output bytecode, version) 2023</th><td>189.5</td><td>492.5</td><td>2.6×</td></tr>
-          <tr><th>evaluate: signatures: pay to public key (Schnorr) 2023</th><td>32.0</td><td>55.8</td><td>1.7×</td></tr>
-          <tr><th>debug: signatures: pay to public key (Schnorr) 2023</th><td>32.7</td><td>51.1</td><td>1.6×</td></tr>
-          <tr><th>evaluate: signatures: CHECKDATASIG (Schnorr), 3 times 2023</th><td>81.0</td><td>130.5</td><td>1.6×</td></tr>
-          <tr><th>debug: signatures: CHECKDATASIG (Schnorr), 3 times 2023</th><td>90.1</td><td>132.1</td><td>1.5×</td></tr>
-          <tr><th>evaluate: signatures: 2-of-3 multisig (ECDSA) 2023</th><td>86.2</td><td>209.8</td><td>2.4×</td></tr>
-          <tr><th>debug: signatures: 2-of-3 multisig (ECDSA) 2023</th><td>92.7</td><td>210.0</td><td>2.3×</td></tr>
-          <tr><th>evaluate: arithmetic: 38 x (dup, 2 mul, swap, sub) 2026</th><td>10.0</td><td>46.1</td><td>4.6×</td></tr>
-          <tr><th>debug: arithmetic: 38 x (dup, 2 mul, swap, sub) 2026</th><td>168.3</td><td>526.4</td><td>3.1×</td></tr>
-          <tr><th>evaluate: hashing: SHA-256 chained 198 times 2026</th><td>34.4</td><td>115.6</td><td>3.4×</td></tr>
-          <tr><th>debug: hashing: SHA-256 chained 198 times 2026</th><td>193.5</td><td>644.2</td><td>3.3×</td></tr>
-          <tr><th>evaluate: hashing: HASH256 of a 520-byte item, 65 times 2026</th><td>85.8</td><td>242.4</td><td>2.8×</td></tr>
-          <tr><th>debug: hashing: HASH256 of a 520-byte item, 65 times 2026</th><td>246.6</td><td>781.9</td><td>3.2×</td></tr>
-          <tr><th>evaluate: stack: 49 x (rot, toalt, fromalt, swap) 2026</th><td>7.8</td><td>20.1</td><td>2.6×</td></tr>
-          <tr><th>debug: stack: 49 x (rot, toalt, fromalt, swap) 2026</th><td>174.7</td><td>570.7</td><td>3.3×</td></tr>
-          <tr><th>evaluate: bytes: 39 x (dup cat, split, drop, reverse) on 200 bytes 2026</th><td>14.3</td><td>59.6</td><td>4.2×</td></tr>
-          <tr><th>debug: bytes: 39 x (dup cat, split, drop, reverse) on 200 bytes 2026</th><td>211.9</td><td>659.1</td><td>3.1×</td></tr>
-          <tr><th>evaluate: introspection: 28 x (utxo value, output bytecode, version) 2026</th><td>8.9</td><td>32.3</td><td>3.6×</td></tr>
-          <tr><th>debug: introspection: 28 x (utxo value, output bytecode, version) 2026</th><td>187.5</td><td>647.9</td><td>3.5×</td></tr>
-          <tr><th>evaluate: signatures: pay to public key (Schnorr) 2026</th><td>32.3</td><td>62.4</td><td>1.9×</td></tr>
-          <tr><th>debug: signatures: pay to public key (Schnorr) 2026</th><td>32.6</td><td>59.7</td><td>1.8×</td></tr>
-          <tr><th>evaluate: signatures: CHECKDATASIG (Schnorr), 3 times 2026</th><td>81.6</td><td>137.2</td><td>1.7×</td></tr>
-          <tr><th>debug: signatures: CHECKDATASIG (Schnorr), 3 times 2026</th><td>89.7</td><td>162.3</td><td>1.8×</td></tr>
-          <tr><th>evaluate: signatures: 2-of-3 multisig (ECDSA) 2026</th><td>86.1</td><td>216.9</td><td>2.5×</td></tr>
-          <tr><th>debug: signatures: 2-of-3 multisig (ECDSA) 2026</th><td>91.8</td><td>229.5</td><td>2.5×</td></tr>
-          <tr><th>evaluate: signatures: 2-of-3 multisig (Schnorr) 2026</th><td>60.0</td><td>112.4</td><td>1.9×</td></tr>
-          <tr><th>debug: signatures: 2-of-3 multisig (Schnorr) 2026</th><td>65.6</td><td>128.5</td><td>2.0×</td></tr>
-          <tr><th>evaluate: big numbers: 256-byte x 256-byte multiply, 60 times 2026</th><td>353.3</td><td>793.1</td><td>2.2×</td></tr>
-          <tr><th>debug: big numbers: 256-byte x 256-byte multiply, 60 times 2026</th><td>551.5</td><td>1242.1</td><td>2.3×</td></tr>
-          <tr><th>evaluate: big numbers: 512-byte / 256-byte divide and modulo, 20 times 2026</th><td>300.7</td><td>357.5</td><td>1.2×</td></tr>
-          <tr><th>debug: big numbers: 512-byte / 256-byte divide and modulo, 20 times 2026</th><td>429.8</td><td>685.3</td><td>1.6×</td></tr>
+          <tr><th>verify P2PKH spend (ecdsa)</th><td>33.8</td><td>76.0</td><td class="bars"><i style="width:44.5%"></i><i class="ref"></i></td><td>2.2×</td></tr>
+          <tr><th>verify P2PKH spend (schnorr)</th><td>33.2</td><td>57.6</td><td class="bars"><i style="width:57.6%"></i><i class="ref"></i></td><td>1.7×</td></tr>
+          <tr><th>wallet seed to first address</th><td>90.5</td><td>763.5</td><td class="bars"><i style="width:11.9%"></i><i class="ref"></i></td><td>8.4×</td></tr>
+          <tr><th>evaluate: arithmetic: 38 x (dup, 2 mul, swap, sub) 2023</th><td>10.1</td><td>27.0</td><td class="bars"><i style="width:37.4%"></i><i class="ref"></i></td><td>2.7×</td></tr>
+          <tr><th>debug: arithmetic: 38 x (dup, 2 mul, swap, sub) 2023</th><td>174.9</td><td>362.9</td><td class="bars"><i style="width:48.2%"></i><i class="ref"></i></td><td>2.1×</td></tr>
+          <tr><th>evaluate: hashing: SHA-256 chained 198 times 2023</th><td>33.5</td><td>105.6</td><td class="bars"><i style="width:31.7%"></i><i class="ref"></i></td><td>3.1×</td></tr>
+          <tr><th>debug: hashing: SHA-256 chained 198 times 2023</th><td>194.5</td><td>467.0</td><td class="bars"><i style="width:41.6%"></i><i class="ref"></i></td><td>2.4×</td></tr>
+          <tr><th>evaluate: hashing: HASH256 of a 520-byte item, 65 times 2023</th><td>86.0</td><td>239.1</td><td class="bars"><i style="width:36.0%"></i><i class="ref"></i></td><td>2.8×</td></tr>
+          <tr><th>debug: hashing: HASH256 of a 520-byte item, 65 times 2023</th><td>247.4</td><td>656.6</td><td class="bars"><i style="width:37.7%"></i><i class="ref"></i></td><td>2.7×</td></tr>
+          <tr><th>evaluate: stack: 49 x (rot, toalt, fromalt, swap) 2023</th><td>8.1</td><td>13.6</td><td class="bars"><i style="width:59.6%"></i><i class="ref"></i></td><td>1.7×</td></tr>
+          <tr><th>debug: stack: 49 x (rot, toalt, fromalt, swap) 2023</th><td>177.0</td><td>374.3</td><td class="bars"><i style="width:47.3%"></i><i class="ref"></i></td><td>2.1×</td></tr>
+          <tr><th>evaluate: bytes: 39 x (dup cat, split, drop, reverse) on 200 bytes 2023</th><td>14.3</td><td>52.1</td><td class="bars"><i style="width:27.4%"></i><i class="ref"></i></td><td>3.6×</td></tr>
+          <tr><th>debug: bytes: 39 x (dup cat, split, drop, reverse) on 200 bytes 2023</th><td>209.6</td><td>629.3</td><td class="bars"><i style="width:33.3%"></i><i class="ref"></i></td><td>3.0×</td></tr>
+          <tr><th>evaluate: introspection: 28 x (utxo value, output bytecode, version) 2023</th><td>9.0</td><td>30.7</td><td class="bars"><i style="width:29.3%"></i><i class="ref"></i></td><td>3.4×</td></tr>
+          <tr><th>debug: introspection: 28 x (utxo value, output bytecode, version) 2023</th><td>189.5</td><td>492.5</td><td class="bars"><i style="width:38.5%"></i><i class="ref"></i></td><td>2.6×</td></tr>
+          <tr><th>evaluate: signatures: pay to public key (Schnorr) 2023</th><td>32.0</td><td>55.8</td><td class="bars"><i style="width:57.3%"></i><i class="ref"></i></td><td>1.7×</td></tr>
+          <tr><th>debug: signatures: pay to public key (Schnorr) 2023</th><td>32.7</td><td>51.1</td><td class="bars"><i style="width:64.0%"></i><i class="ref"></i></td><td>1.6×</td></tr>
+          <tr><th>evaluate: signatures: CHECKDATASIG (Schnorr), 3 times 2023</th><td>81.0</td><td>130.5</td><td class="bars"><i style="width:62.1%"></i><i class="ref"></i></td><td>1.6×</td></tr>
+          <tr><th>debug: signatures: CHECKDATASIG (Schnorr), 3 times 2023</th><td>90.1</td><td>132.1</td><td class="bars"><i style="width:68.2%"></i><i class="ref"></i></td><td>1.5×</td></tr>
+          <tr><th>evaluate: signatures: 2-of-3 multisig (ECDSA) 2023</th><td>86.2</td><td>209.8</td><td class="bars"><i style="width:41.1%"></i><i class="ref"></i></td><td>2.4×</td></tr>
+          <tr><th>debug: signatures: 2-of-3 multisig (ECDSA) 2023</th><td>92.7</td><td>210.0</td><td class="bars"><i style="width:44.1%"></i><i class="ref"></i></td><td>2.3×</td></tr>
+          <tr><th>evaluate: arithmetic: 38 x (dup, 2 mul, swap, sub) 2026</th><td>10.0</td><td>46.1</td><td class="bars"><i style="width:21.7%"></i><i class="ref"></i></td><td>4.6×</td></tr>
+          <tr><th>debug: arithmetic: 38 x (dup, 2 mul, swap, sub) 2026</th><td>168.3</td><td>526.4</td><td class="bars"><i style="width:32.0%"></i><i class="ref"></i></td><td>3.1×</td></tr>
+          <tr><th>evaluate: hashing: SHA-256 chained 198 times 2026</th><td>34.4</td><td>115.6</td><td class="bars"><i style="width:29.8%"></i><i class="ref"></i></td><td>3.4×</td></tr>
+          <tr><th>debug: hashing: SHA-256 chained 198 times 2026</th><td>193.5</td><td>644.2</td><td class="bars"><i style="width:30.0%"></i><i class="ref"></i></td><td>3.3×</td></tr>
+          <tr><th>evaluate: hashing: HASH256 of a 520-byte item, 65 times 2026</th><td>85.8</td><td>242.4</td><td class="bars"><i style="width:35.4%"></i><i class="ref"></i></td><td>2.8×</td></tr>
+          <tr><th>debug: hashing: HASH256 of a 520-byte item, 65 times 2026</th><td>246.6</td><td>781.9</td><td class="bars"><i style="width:31.5%"></i><i class="ref"></i></td><td>3.2×</td></tr>
+          <tr><th>evaluate: stack: 49 x (rot, toalt, fromalt, swap) 2026</th><td>7.8</td><td>20.1</td><td class="bars"><i style="width:38.8%"></i><i class="ref"></i></td><td>2.6×</td></tr>
+          <tr><th>debug: stack: 49 x (rot, toalt, fromalt, swap) 2026</th><td>174.7</td><td>570.7</td><td class="bars"><i style="width:30.6%"></i><i class="ref"></i></td><td>3.3×</td></tr>
+          <tr><th>evaluate: bytes: 39 x (dup cat, split, drop, reverse) on 200 bytes 2026</th><td>14.3</td><td>59.6</td><td class="bars"><i style="width:24.0%"></i><i class="ref"></i></td><td>4.2×</td></tr>
+          <tr><th>debug: bytes: 39 x (dup cat, split, drop, reverse) on 200 bytes 2026</th><td>211.9</td><td>659.1</td><td class="bars"><i style="width:32.1%"></i><i class="ref"></i></td><td>3.1×</td></tr>
+          <tr><th>evaluate: introspection: 28 x (utxo value, output bytecode, version) 2026</th><td>8.9</td><td>32.3</td><td class="bars"><i style="width:27.6%"></i><i class="ref"></i></td><td>3.6×</td></tr>
+          <tr><th>debug: introspection: 28 x (utxo value, output bytecode, version) 2026</th><td>187.5</td><td>647.9</td><td class="bars"><i style="width:28.9%"></i><i class="ref"></i></td><td>3.5×</td></tr>
+          <tr><th>evaluate: signatures: pay to public key (Schnorr) 2026</th><td>32.3</td><td>62.4</td><td class="bars"><i style="width:51.8%"></i><i class="ref"></i></td><td>1.9×</td></tr>
+          <tr><th>debug: signatures: pay to public key (Schnorr) 2026</th><td>32.6</td><td>59.7</td><td class="bars"><i style="width:54.6%"></i><i class="ref"></i></td><td>1.8×</td></tr>
+          <tr><th>evaluate: signatures: CHECKDATASIG (Schnorr), 3 times 2026</th><td>81.6</td><td>137.2</td><td class="bars"><i style="width:59.5%"></i><i class="ref"></i></td><td>1.7×</td></tr>
+          <tr><th>debug: signatures: CHECKDATASIG (Schnorr), 3 times 2026</th><td>89.7</td><td>162.3</td><td class="bars"><i style="width:55.3%"></i><i class="ref"></i></td><td>1.8×</td></tr>
+          <tr><th>evaluate: signatures: 2-of-3 multisig (ECDSA) 2026</th><td>86.1</td><td>216.9</td><td class="bars"><i style="width:39.7%"></i><i class="ref"></i></td><td>2.5×</td></tr>
+          <tr><th>debug: signatures: 2-of-3 multisig (ECDSA) 2026</th><td>91.8</td><td>229.5</td><td class="bars"><i style="width:40.0%"></i><i class="ref"></i></td><td>2.5×</td></tr>
+          <tr><th>evaluate: signatures: 2-of-3 multisig (Schnorr) 2026</th><td>60.0</td><td>112.4</td><td class="bars"><i style="width:53.4%"></i><i class="ref"></i></td><td>1.9×</td></tr>
+          <tr><th>debug: signatures: 2-of-3 multisig (Schnorr) 2026</th><td>65.6</td><td>128.5</td><td class="bars"><i style="width:51.1%"></i><i class="ref"></i></td><td>2.0×</td></tr>
+          <tr><th>evaluate: big numbers: 256-byte x 256-byte multiply, 60 times 2026</th><td>353.3</td><td>793.1</td><td class="bars"><i style="width:44.5%"></i><i class="ref"></i></td><td>2.2×</td></tr>
+          <tr><th>debug: big numbers: 256-byte x 256-byte multiply, 60 times 2026</th><td>551.5</td><td>1242.1</td><td class="bars"><i style="width:44.4%"></i><i class="ref"></i></td><td>2.3×</td></tr>
+          <tr><th>evaluate: big numbers: 512-byte / 256-byte divide and modulo, 20 times 2026</th><td>300.7</td><td>357.5</td><td class="bars"><i style="width:84.1%"></i><i class="ref"></i></td><td>1.2×</td></tr>
+          <tr><th>debug: big numbers: 512-byte / 256-byte divide and modulo, 20 times 2026</th><td>429.8</td><td>685.3</td><td class="bars"><i style="width:62.7%"></i><i class="ref"></i></td><td>1.6×</td></tr>
         </tbody>
       </table>
     </details>
@@ -453,18 +440,18 @@
       <div>
         <p>Knuth verified <strong>21× as many ECDSA signatures per second</strong> as BCHN on the same machine, and 19× as many Schnorr: 13.8 and 13.3 million per second. It verifies signatures in batches and spreads them over everything the machine has: the processor’s vector instructions and the graphics card.</p>
         <p>BCHN’s verifier takes one signature at a time on each processor thread. On all 32 threads of the machine it verified 648,158 ECDSA signatures per second; on one thread, 35,606.</p>
-        <p>These rates cover the verifier alone, in batches of 16,384. Throughput depends on batch size, and the harness did not log which device ran each batch. Measured on 9 Dec 2026 with Knuth 1.10.0; BCHN on 32 threads, on 21 Dec 2026.</p>
+        <p>These rates cover the verifier alone, in batches of 16,384. Throughput depends on batch size, and the harness did not log which device ran each batch. Measured with Knuth 1.10.0 and BCHN 29.2.0.</p>
       </div>
       <div>
         <figure>
           <figcaption>ECDSA · signatures/s · higher is better</figcaption>
           <div>Knuth <b>13,774,105</b></div><i></i>
-          <div>BCHN 29.2.0 · 32 threads <b>648,158</b></div><i class="ref" style="width:4.7%"></i>
+          <div>BCHN · 32 threads <b>648,158</b></div><i class="ref" style="width:4.7%"></i>
         </figure>
         <figure>
           <figcaption>Schnorr · signatures/s · higher is better</figcaption>
           <div>Knuth <b>13,315,579</b></div><i></i>
-          <div>BCHN 29.2.0 · 32 threads <b>699,647</b></div><i class="ref" style="width:5.3%"></i>
+          <div>BCHN · 32 threads <b>699,647</b></div><i class="ref" style="width:5.3%"></i>
         </figure>
       </div>
     </div>
@@ -472,7 +459,7 @@
     <h3>Post-quantum signatures</h3>
     <div class="pair">
       <div>
-        <p>Knuth verified <strong>2.9 million SPHINCS+ signatures per second</strong> on this machine, in batches of 262,144. This standalone test used SLH-DSA-SHA2-128s (FIPS 205). Measured on 9 Dec 2026 with Knuth 1.10.0.</p>
+        <p>Knuth verified <strong>2.9 million SPHINCS+ signatures per second</strong> on this machine, in batches of 262,144. This standalone test used SLH-DSA-SHA2-128s (FIPS 205). Measured with Knuth 1.10.0.</p>
       </div>
       <figure>
         <figcaption>SLH-DSA-SHA2-128s · signatures/s</figcaption>
