@@ -37,7 +37,11 @@ tbody tr:hover { background:var(--surface); }
 summary { padding:14px 0; cursor:pointer; }
 details { border-bottom:1px solid var(--line); }
 details:last-of-type { margin-bottom:22px; }
-details td:last-child { color:var(--accent); }
+.all { margin-top:32px; border-top:1px solid var(--line); }
+.all > summary { font-size:20px; margin-bottom:8px; }
+.all details { margin-left:18px; }
+.all details:last-of-type { border-bottom:0; }
+details details td:last-child { color:var(--accent); }
 .bars { width:26%; min-width:90px; }
 details thead th { white-space:nowrap; overflow-wrap:normal; }
 .bars i { height:6px; margin:3px 0 3px auto; }
