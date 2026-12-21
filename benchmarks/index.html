@@ -19,7 +19,7 @@
 </header>
 <main>
   <div class="intro">
-    <small>UPDATED 20 DEC 2026</small>
+    <small>UPDATED 21 DEC 2026</small>
     <h1>Bitcoin Cash benchmarks</h1>
     <p>How long does it take to sync a node, accept transactions and verify signatures? We ran Knuth and Bitcoin Cash Node (BCHN) on the same machine. We also tested Knuth’s libraries against libauth-rs and Libauth on two processors.</p>
     <nav aria-label="Benchmarks"><a href="#sync">01 &nbsp; Sync</a><a href="#rpc">02 &nbsp; Mempool</a><a href="#libraries">03 &nbsp; Script &amp; wallet</a><a href="#signatures">04 &nbsp; Signatures</a></nav>
@@ -451,20 +451,20 @@
     <h2>Signature throughput</h2>
     <div class="pair">
       <div>
-        <p>Knuth verified <strong>13.8 million ECDSA signatures per second</strong> on this machine, and 13.3 million Schnorr. It verifies signatures in batches and spreads them over everything the machine has: the processor’s vector instructions and the graphics card.</p>
-        <p>BCHN’s verifier takes one signature at a time: 35,606 ECDSA signatures per second on one processor thread. We measured it on one thread only, not on all the threads of the machine.</p>
-        <p>These rates cover the verifier alone, in batches of 16,384. Throughput depends on batch size, and the harness did not log which device ran each batch. Measured on 9 Dec 2026 with Knuth 1.10.0.</p>
+        <p>Knuth verified <strong>21× as many ECDSA signatures per second</strong> as BCHN on the same machine, and 19× as many Schnorr: 13.8 and 13.3 million per second. It verifies signatures in batches and spreads them over everything the machine has: the processor’s vector instructions and the graphics card.</p>
+        <p>BCHN’s verifier takes one signature at a time on each processor thread. On all 32 threads of the machine it verified 648,158 ECDSA signatures per second; on one thread, 35,606.</p>
+        <p>These rates cover the verifier alone, in batches of 16,384. Throughput depends on batch size, and the harness did not log which device ran each batch. Measured on 9 Dec 2026 with Knuth 1.10.0; BCHN on 32 threads, on 21 Dec 2026.</p>
       </div>
       <div>
         <figure>
           <figcaption>ECDSA · signatures/s · higher is better</figcaption>
           <div>Knuth <b>13,774,105</b></div><i></i>
-          <div>BCHN · one thread <b>35,606</b></div><i class="ref" style="width:0.3%"></i>
+          <div>BCHN 29.2.0 · 32 threads <b>648,158</b></div><i class="ref" style="width:4.7%"></i>
         </figure>
         <figure>
           <figcaption>Schnorr · signatures/s · higher is better</figcaption>
           <div>Knuth <b>13,315,579</b></div><i></i>
-          <div>BCHN · one thread <b>38,368</b></div><i class="ref" style="width:0.3%"></i>
+          <div>BCHN 29.2.0 · 32 threads <b>699,647</b></div><i class="ref" style="width:5.3%"></i>
         </figure>
       </div>
     </div>
