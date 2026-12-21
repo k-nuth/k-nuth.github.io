@@ -15,7 +15,7 @@
 <body>
 <header>
   <a href="/"><img src="/img/logo-white.svg" width="72" height="44" alt="Knuth home"></a>
-  <a href="https://github.com/k-nuth/benchmarks/tree/ad676854f58d50551829a0daa106e532b374a53a">Data &amp; source code ↗</a>
+  <a href="https://github.com/k-nuth/benchmarks/tree/0f37e3465f7b1924e788ac9bd696e30b08464c91">Data &amp; source code ↗</a>
 </header>
 <main>
   <div class="intro">
@@ -50,7 +50,7 @@
         <tr><th>Knuth · last 288 blocks</th><td>981,025</td><td>19.3 GB</td><td>21.0 GB</td></tr>
       </tbody>
     </table>
-    <a href="https://github.com/k-nuth/benchmarks/tree/ad676854f58d50551829a0daa106e532b374a53a/sync/results/2026-12-09-ryzen-9-9950x3d">Sync logs and node settings ↗</a>
+    <a href="https://github.com/k-nuth/benchmarks/tree/0f37e3465f7b1924e788ac9bd696e30b08464c91/sync/results/2026-12-09-ryzen-9-9950x3d">Sync logs and node settings ↗</a>
   </section>
   <section id="rpc">
     <small>02 &nbsp; / &nbsp; REGTEST</small>
@@ -74,7 +74,7 @@
         </figure>
       </div>
     </div>
-    <a href="https://github.com/k-nuth/benchmarks/tree/ad676854f58d50551829a0daa106e532b374a53a/transactions/results/2026-12-09-ryzen-9-9950x3d">Transaction inputs, settings and runs ↗</a>
+    <a href="https://github.com/k-nuth/benchmarks/tree/0f37e3465f7b1924e788ac9bd696e30b08464c91/transactions/results/2026-12-20-ryzen-9-9950x3d-1.12.0-pre">Transaction inputs, settings and runs ↗</a>
   </section>
   <section id="libraries">
     <small>03 &nbsp; / &nbsp; NATIVE &amp; WEBASSEMBLY</small>
@@ -104,7 +104,7 @@
       <p><strong>Node.js</strong> runs JavaScript outside the browser, as in a web service. <strong>Chrome</strong> runs it inside a page, as in a web wallet. Both compare Knuth’s JavaScript package, which is the same C++ library compiled to WebAssembly, with Libauth.</p>
       <p>All of it was measured on two machines, an AMD Ryzen 9 9950X3D and an Apple M6. The charts above show a P2PKH payment signed with ECDSA, on the Ryzen, with Node.js for JavaScript. The native chart uses the 2023 rules.</p>
       <p>Each test ran three times; the times are medians. Two 2023 Schnorr multisig cases failed the initial agreement check in WebAssembly and were excluded. Measured with Knuth 1.10.0 and JS-WASM 4.4.1, libauth-rs be3ed16 and Libauth 3.0.0 (2023 rules) or 3.1.0-next.8 (2026 rules).</p>
-      <p><a href="https://github.com/k-nuth/benchmarks/tree/ad676854f58d50551829a0daa106e532b374a53a/script-wallet/results/2026-12-09-ryzen-9-9950x3d">Ryzen data on GitHub ↗</a> &nbsp; <a href="https://github.com/k-nuth/benchmarks/tree/ad676854f58d50551829a0daa106e532b374a53a/script-wallet/results/2026-12-09-apple-m6">Apple M6 data on GitHub ↗</a></p>
+      <p><a href="https://github.com/k-nuth/benchmarks/tree/0f37e3465f7b1924e788ac9bd696e30b08464c91/script-wallet/results/2026-12-09-ryzen-9-9950x3d">Ryzen data on GitHub ↗</a> &nbsp; <a href="https://github.com/k-nuth/benchmarks/tree/0f37e3465f7b1924e788ac9bd696e30b08464c91/script-wallet/results/2026-12-09-apple-m6">Apple M6 data on GitHub ↗</a></p>
       <table>
         <caption>Knuth is faster by · smallest and largest advantage in each set</caption>
         <thead><tr><th>Runtime</th><th>Compared with</th><th>Ryzen 9 9950X3D</th><th>Apple M6</th></tr></thead>
@@ -478,7 +478,7 @@
         </figure>
       </div>
     </div>
-    <a href="https://github.com/k-nuth/benchmarks/tree/ad676854f58d50551829a0daa106e532b374a53a/signatures/results/2026-12-09-ryzen-9-9950x3d">All batch sizes and verifier builds ↗</a>
+    <a href="https://github.com/k-nuth/benchmarks/tree/0f37e3465f7b1924e788ac9bd696e30b08464c91/signatures/results/2026-12-09-ryzen-9-9950x3d">All batch sizes and verifier builds ↗</a> &nbsp; <a href="https://github.com/k-nuth/benchmarks/tree/0f37e3465f7b1924e788ac9bd696e30b08464c91/signatures/results/2026-12-21-ryzen-9-9950x3d-bchn-threads">BCHN by number of threads ↗</a>
     <h3>Post-quantum signatures</h3>
     <div class="pair">
       <div>
@@ -489,14 +489,14 @@
         <div>Knuth <b>2,856,355</b></div><i></i>
       </figure>
     </div>
-    <a href="https://github.com/k-nuth/benchmarks/tree/ad676854f58d50551829a0daa106e532b374a53a/post-quantum/results/2026-12-09-ryzen-9-9950x3d">Signing and verification runs ↗</a>
+    <a href="https://github.com/k-nuth/benchmarks/tree/0f37e3465f7b1924e788ac9bd696e30b08464c91/post-quantum/results/2026-12-09-ryzen-9-9950x3d">Signing and verification runs ↗</a>
   </section>
   <section>
     <small>TEST ENVIRONMENT</small>
     <h2>Reproduce the results</h2>
     <p>AMD Ryzen 9 9950X3D, 16 cores, 64 GB RAM, Samsung 990 PRO NVMe, NVIDIA GeForce RTX 5070 Ti and Linux 7.1. The second library test machine was an Apple M6 with 12 cores and 24 GB RAM.</p>
     <p>For sync and admission we built Knuth for the host CPU with GCC 16.2 and CUDA enabled, and used the official BCHN 29.2.0 Linux binary. The standalone verifier comparison built BCHN’s library from its release tag.</p>
-    <a href="https://github.com/k-nuth/benchmarks/tree/ad676854f58d50551829a0daa106e532b374a53a">Benchmark programs and instructions · ad67685 ↗</a>
+    <a href="https://github.com/k-nuth/benchmarks/tree/0f37e3465f7b1924e788ac9bd696e30b08464c91">Benchmark programs and instructions · 0f37e34 ↗</a>
   </section>
 </main>
 </body>
