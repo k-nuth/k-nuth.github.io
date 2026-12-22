@@ -3,9 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Fund Knuth with an ordinary Bitcoin Cash payment. If the goal is not reached, the contract returns it to you.">
   <meta name="robots" content="noindex, nofollow">
-  <title>Fund Knuth</title>
+  <title>Knuth 2027 · Mining, One-Minute Blocks and Tools for Bitcoin Cash</title>
   <link rel="icon" href="logo.svg">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=Space+Grotesk:wght@400;500;600&amp;family=Ubuntu+Mono&amp;display=swap">
   <link rel="stylesheet" href="style.css">
@@ -15,87 +14,141 @@
   <header>
     <div class="width">
       <a href="https://kth.cash/"><img src="logo.svg" alt="Knuth" width="84" height="51"></a>
+      <nav>
+        <a href="https://kth.cash/webnode/">Web Node</a>
+        <a href="https://kth.cash/ide/">Script IDE</a>
+        <a href="https://fund.kth.cash/">Funding</a>
+      </nav>
       <span class="network" id="network" hidden></span>
     </div>
   </header>
   <main class="width">
-    <div class="layout">
-      <section class="intro" aria-labelledby="title">
-        <p class="eyebrow"><i></i> NO PLUGIN. NO PLATFORM FEE.</p>
-        <h1 id="title">Fund Knuth.<br><span>Your wallet is enough.</span></h1>
-        <p class="lead">Pledge with an ordinary payment from your wallet. If the goal is not reached, the contract returns it to you.</p>
-        <div class="progress-label">
-          <div><strong id="total">—</strong> <span data-unit></span></div>
-          <span id="goal">Loading the campaign</span>
+    <article>
+      <h1>Knuth 2027 · Mining, One-Minute Blocks and Tools for Bitcoin Cash</h1>
+        <h2>Abstract</h2>
+        <p>The goal of this Flipstarter is to <strong>give more miners and mining pools a reason to consider Knuth</strong>. In 2027, we'll test Knuth with a mining pool, prepare it for the one-minute block upgrade, and maintain the node throughout the year.</p>
+        <p><strong>Knuth is an independent implementation of Bitcoin Cash and a set of open source libraries to build on BCH.</strong> The node already offers fast synchronization and mining tools. Its libraries let you work with Bitcoin Cash in C++, C, JavaScript, TypeScript, C# and Python, even from the browser with WebAssembly.</p>
+        <h2>What We Did in 2026</h2>
+        <p><strong>We released Knuth 1.0.</strong> After years of development in the 0.x series, which reached 0.85.0, we released Knuth 1.0 in June and reached version 1.9.0 during the year. We redesigned the node's networking and synchronization so that downloading, validating and storing blocks can advance in parallel. Between 2024 and 2025 we developed <a href="https://github.com/utxo-z/utxo-z" target="_blank" rel="noopener noreferrer">UTXO-Z</a>, an open-source storage engine that records which Bitcoin Cash transaction outputs are still available to spend. In 2026 we put it to use as the storage engine of the node and kept developing it up to version 2.2.</p>
+        <p><strong>We measured how long it takes to synchronize Bitcoin Cash from scratch.</strong> On the same machine, with full signature validation from genesis to the chain tip, Knuth took <strong>1 h 21 min</strong>, compared with <strong>2 h 09 min for BCHN 29.2.0</strong>. With checkpoints, Knuth took <strong>45 minutes with peers on the internet</strong> and <strong>15 minutes with local peers</strong>.</p>
+        <p><strong>We make better use of the hardware.</strong> Knuth can verify signatures in batches on the CPU and on the GPU. It also selects the SHA-256 implementation for the processor at hand, and can compute the Merkle tree of large blocks on the GPU.</p>
+        <p><strong>We kept up with the evolution of Bitcoin Cash.</strong> We shipped support for the May 2026 upgrade ahead of activation, with loops, functions, bitwise operations and Pay to Script. We also implemented Faster Blocks, and we've already tested it on a network with 60-second blocks.</p>
+        <p><strong>We extended what operators and miners can do.</strong> We rebuilt the mempool, improved the relay of transactions and blocks, extended JSON-RPC and added a Stratum V2 Template Provider. We also added pruning of block files and compact filters for light wallets.</p>
+        <p><strong>We brought Knuth's code to the browser.</strong> We added WebSocket to the node so that it can connect to Bitcoin Cash peers from a browser. You can see it working in <a href="https://kth.cash/webnode/" target="_blank" rel="noopener noreferrer">Knuth Web Node</a>, which syncs block headers and provides a foundation for a lightweight wallet that connects directly to Bitcoin Cash peers. You can also use the <a href="https://kth.cash/ide/" target="_blank" rel="noopener noreferrer">Script IDE</a> to run a Bitcoin Cash script step by step. You can try both demos without installing anything.</p>
+        <p><strong>The libraries are already used in applications.</strong> Knuth's WebAssembly library is already used by a DEX in production, and has the tools needed to build a wallet on it.</p>
+        <p>In the <a href="https://github.com/k-nuth/benchmarks" target="_blank" rel="noopener noreferrer">Script and wallet tests</a>, Knuth was faster in the <strong>53 native cases</strong> against <code>libauth-rs</code>, by <strong>2.7x</strong> at the median, and in the <strong>45 WebAssembly cases</strong> against Libauth, by <strong>2.3x</strong> at the median.</p>
+        <p>In total, we published <strong>27 versions of Knuth</strong> and merged <strong>more than 640 pull requests</strong> in the node's repository. Thanks to everyone who contributed code, tests and reviews, and especially to <a href="https://github.com/CyberAshven" target="_blank" rel="noopener noreferrer">@CyberAshven</a> for his 47 merged contributions in RPC, mining and network protocols. <a href="https://github.com/k-nuth/kth/blob/master/docs/release-notes/release-notes.md" target="_blank" rel="noopener noreferrer">Version history</a></p>
+        <h2>What This Campaign Funds</h2>
+        <p><strong>1. A version of Knuth tested with a pool.</strong> We will complete the Stratum V2 work to add encrypted and authenticated connections, the Mining Protocol and Job Declaration. We will publish a release candidate and document a test with a pool. The criterion of the test is that the pool can move to Knuth without modifying its software.</p>
+        <p><strong>2. Knuth ready for Faster Blocks.</strong> We already have the implementation running on a test network. In 2027 we will incorporate the revisions of the specification, test interoperability with other implementations and publish a version of Knuth well ahead of the activation planned for <strong>May 15, 2027</strong>. <a href="https://bitcoincashresearch.org/t/chip-2025-03-faster-blocks-for-bitcoin-cash/1513" target="_blank" rel="noopener noreferrer">CHIP-2025-03: Faster Blocks</a></p>
+        <p><strong>3. Maintenance during 2027.</strong> We'll continue releasing updates, fixing security issues, and keeping Knuth compatible with Bitcoin Cash.</p>
+        <h2>What We Want to Do Next</h2>
+        <p>With additional funding we want to keep improving the performance of the node and of UTXO-Z, extend the compatibility with explorers, exchanges and Electrum servers, and work on Tor and I2P. We also want those who program in Rust to be able to use Knuth's libraries to build applications on Bitcoin Cash. We want to keep developing the WebAssembly SDK and move towards a light wallet that connects directly to Bitcoin Cash from the browser.</p>
+        <h2>Funding Goal</h2>
+        <p>Knuth's budget for 2027 is <strong>USD 150,000</strong>. At the current price of BCH, raising that whole budget in a single campaign would mean asking the community for a much larger contribution in BCH. That is why we decided to fund the year in stages and set this first goal at <strong>450 BCH</strong>.</p>
+        <p>In six to eight months, we'll review how much funding we still need. If BCH recovers and the remaining funds cover the rest of the year, this campaign will be enough. If there's a shortfall, we'll consider a second campaign to cover it.</p>
+        <p>The funds cover full-time development, the servers for tests and for publishing packages, the hardware for the measurements and the development tools.</p>
+        <h2>About Knuth</h2>
+        <p>Fernando Pelliccioni started developing the node in 2016, when it was called Bitprim, and still leads the project a decade later. Bitprim supported Bitcoin Cash from day one, as part of our commitment to Satoshi Nakamoto's original project of creating peer-to-peer electronic cash.</p>
+        <p>In 2020 we adopted the name Knuth. That same year, Knuth was part of the community's effort for Bitcoin Cash to move forward without the miner tax (IFP), a proposal that would have forced part of the reward of every block to go to funding development.</p>
+        <p>The modular structure and the clarity of the code let us develop and test improvements faster. In 2026 we redesigned how information flows from the moment the node receives a block until it validates and stores it. The sync times above show the results of that work, together with UTXO-Z. For miners, they're a concrete starting point for evaluating Knuth.</p>
+        <p>In 2027 we want to keep improving the node and its tools so that miners evaluate Knuth as an option for their operation.</p>
+        <h2>Join Us</h2>
+        <p><strong>If you want miners and operators to have more choices for running a Bitcoin Cash node, support this Flipstarter.</strong> You can also help by trying Knuth, sharing the campaign, or putting us in touch with a pool that wants to take part in the tests.</p>
+        <p>Thank you for making this work possible.</p>
+    </article>
+    <aside>
+      <section class="overview" aria-label="Campaign overview">
+        <p id="deadline">Loading the campaign…</p>
+        <div class="progress" id="progress" role="progressbar" aria-label="Pledged" aria-valuemin="0" aria-valuemax="100">
+          <i id="bar"></i><i id="bar-mine"></i>
         </div>
-        <progress id="progress" max="1" value="0" aria-label="Progress of the campaign"></progress>
-        <div class="progress-meta">
-          <span id="phase" role="status">Connecting…</span>
-          <span id="deadline"></span>
-        </div>
-        <p id="waiting" class="fine" hidden></p>
+        <p><span id="total">0</span> / <span id="goal">—</span> <b data-unit>BCH</b></p>
+        <p id="phase" class="fine" role="status"></p>
         <a id="settlement" hidden target="_blank" rel="noopener noreferrer">See the payout transaction</a>
-        <details id="setup" class="help" hidden>
-          <summary>Activate this campaign</summary>
-          <p>Send at least 0.000065 <span data-unit></span> to <code id="seed"></code>. It pays for creating the contract.</p>
-        </details>
-        <details class="help">
-          <summary>How it works</summary>
-          <p>Your payment goes to a contract on the blockchain, not to a wallet of Knuth. The contract allows only two outcomes.</p>
-          <ul>
-            <li>The goal is reached: the whole amount goes to Knuth.</li>
-            <li>The campaign ends below the goal: your pledge can only go back to your refund address.</li>
-          </ul>
-          <p>There is no platform fee. A pledge cannot be withdrawn before the campaign ends.</p>
-        </details>
-        <details id="config" class="help" hidden>
-          <summary>Verify it, or get a refund without this site</summary>
-          <p>Keep this file and your refund address. With them, the campaign’s command line tool checks the contract and sends your refund even if this site is gone.</p>
-          <a href="manifest.json" download>Download the contract data</a>
-          <pre><code id="manifest"></code></pre>
-        </details>
       </section>
-      <section class="card" aria-labelledby="pledge-title">
-        <h2 id="pledge-title">Make a pledge</h2>
-        <form id="prepare">
-          <label for="amount">Amount</label>
-          <div class="amount"><input id="amount" inputmode="decimal" autocomplete="off" required><span data-unit></span></div>
-          <div class="buttons"><button type="button" id="remaining">Complete the goal</button></div>
-          <p id="limits" class="fine"></p>
-          <label for="donor">Your refund address</label>
-          <input id="donor" autocapitalize="off" autocomplete="off" spellcheck="false" maxlength="90" required>
-          <p class="fine">Copy it from “Receive” in your own wallet. Do not use an address of an exchange.</p>
-          <button type="submit" class="primary" id="prepare-button" disabled>Continue</button>
+
+      <section id="pledge" aria-label="Pledge" hidden>
+        <form id="step-amount">
+          <label for="slider">Your pledge</label>
+          <input id="slider" type="range" min="0" max="1000" step="1" value="500">
+          <div class="amount">
+            <button type="button" id="less" aria-label="Less">−</button>
+            <span class="field"><input id="amount" inputmode="decimal" autocomplete="off" aria-label="Amount"><span data-unit>BCH</span></span>
+            <button type="button" id="more" aria-label="More">+</button>
+          </div>
+          <p id="fiat" class="fine center"></p>
+          <button type="submit" class="primary" id="pledge-button">Pledge</button>
+          <p id="amount-error" class="error" role="alert" hidden></p>
         </form>
-        <section id="payment" hidden aria-labelledby="payment-title">
-          <h3 id="payment-title">Send exactly <span id="selected"></span> <span data-unit></span></h3>
+
+        <form id="step-address" hidden>
+          <button type="button" class="back" id="back-to-amount">← <span id="chosen"></span></button>
+          <label for="donor">Where should a refund go?</label>
+          <p class="fine">If the campaign does not reach its goal, the contract sends your pledge back to this address. Copy it from “Receive” in the wallet you will pay with.</p>
+          <div class="paste">
+            <input id="donor" autocapitalize="off" autocomplete="off" spellcheck="false" maxlength="120">
+            <button type="button" id="paste">Paste</button>
+          </div>
+          <p id="donor-check" role="status" class="check"></p>
+          <label class="tick"><input type="checkbox" id="mine"> <span>This address is in my own wallet, not in an exchange.</span></label>
+          <button type="submit" class="primary" id="pay-button" disabled>Continue to payment</button>
+          <p id="address-error" class="error" role="alert" hidden></p>
+        </form>
+
+        <div id="step-payment" hidden>
+          <button type="button" class="back" id="back-to-address">← Change amount or address</button>
+          <h3>Send <span id="payment"></span> <span data-unit></span></h3>
+          <p class="fine center" id="payment-detail"></p>
           <div id="qr" role="img" aria-label="QR code of the payment"></div>
-          <label for="deposit">To this address</label>
-          <textarea id="deposit" readonly rows="3"></textarea>
+          <textarea id="deposit" readonly rows="2" aria-label="Payment address"></textarea>
           <div class="buttons">
             <button type="button" id="copy">Copy address</button>
             <button type="button" id="copy-amount">Copy amount</button>
-            <a id="wallet-link" class="button">Open wallet</a>
           </div>
+          <a id="wallet-link" class="button wide">Open in wallet</a>
+          <p class="fine center" id="refund-to"></p>
           <p id="payment-status" class="status" role="status"></p>
-        </section>
-        <p id="message" role="status" hidden></p>
-      </section>
-    </div>
-    <section class="help" aria-labelledby="lookup-title">
-      <h2 id="lookup-title">Check your pledge</h2>
-      <p>Enter the refund address you pledged with. After a campaign that ends below its goal, you can send your refund from here.</p>
-      <form id="lookup">
-        <label for="lookup-address">Refund address</label>
-        <input id="lookup-address" autocapitalize="off" autocomplete="off" spellcheck="false" maxlength="90" required>
-        <div class="buttons">
-          <button type="submit" id="inspect">Check</button>
-          <button type="button" id="refund" hidden>Send the refund to my address</button>
         </div>
-        <p id="lookup-message" role="status"></p>
-        <a id="refund-link" hidden target="_blank" rel="noopener noreferrer">See the refund transaction</a>
-      </form>
-    </section>
+      </section>
+
+      <section aria-label="Contributors">
+        <h2><b id="count">0</b> <span id="count-label">Contributors</span></h2>
+        <ul id="contributors"></ul>
+        <p id="empty" class="fine center">Be the first to contribute.</p>
+      </section>
+
+      <section class="more">
+        <details>
+          <summary>Check a pledge or get a refund</summary>
+          <form id="lookup">
+            <label for="lookup-address">Refund address you pledged with</label>
+            <input id="lookup-address" autocapitalize="off" autocomplete="off" spellcheck="false" maxlength="120" required>
+            <div class="buttons">
+              <button type="submit" id="inspect">Check</button>
+              <button type="button" id="refund" hidden>Send the refund</button>
+            </div>
+            <p id="lookup-message" role="status"></p>
+            <a id="refund-link" hidden target="_blank" rel="noopener noreferrer">See the transaction</a>
+          </form>
+        </details>
+        <details>
+          <summary>How it works</summary>
+          <p>Your payment goes to a contract on the blockchain, not to a wallet of Knuth. If the goal is reached, the whole amount goes to Knuth. If the campaign ends below it, your pledge can only go back to your refund address.</p>
+          <p>There is no platform fee. A pledge cannot be withdrawn before the campaign ends.</p>
+        </details>
+        <details id="config" hidden>
+          <summary>Verify the contract</summary>
+          <p>With this file and your refund address, the campaign’s command line tool checks the contract and sends your refund even if this page is gone.</p>
+          <a href="manifest.json" download>Download the contract data</a>
+          <pre><code id="manifest"></code></pre>
+        </details>
+        <details id="setup" hidden>
+          <summary>Activate this campaign</summary>
+          <p>Send at least 0.000065 <span data-unit></span> to <code id="seed"></code>. It pays for creating the contract.</p>
+        </details>
+      </section>
+    </aside>
   </main>
   <footer class="width">Knuth · Bitcoin Cash node and libraries</footer>
 </body>

@@ -1,8 +1,8 @@
 {
   "network": "chipnet",
-  "category": "af2c1eb35402c700bab6534ece7d82ef26ff597409c36cb2607ad6b6d63d656c",
+  "category": "879a7f3477a4a65556c687520781101d065af98cbc007abea91befd4780cae79",
   "payout": "bchtest:qqpk02umpm7t6qgjvtlmh7q8ss5e890lsg5tl98kqf",
-  "goal": 200000,
-  "deadline": 1798072031,
-  "genesis": "e8075c946aec2542e55493cf40dccdb377ee847cde8ccdb308d350d878347729"
+  "goal": 45000000000,
+  "deadline": 1799109744,
+  "genesis": "8e90952cc0d13769e71ce743197e95e4069fa2fde51fde0d56758e260a05418d"
 }
