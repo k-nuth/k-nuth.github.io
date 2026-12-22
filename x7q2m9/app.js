@@ -131,9 +131,13 @@ $('pay-button').addEventListener('click', async () => {
   try {
     const payment = await (await loadWallet()).pay(current.wallet, current.config, current.amount, current.deposit,
       () => pledge === current && campaign.phase === 'active');
-    if (pledge !== current) return;
+    if (pledge !== current) {
+      // The wallet had sent it before the visitor went back.
+      notify('amount-error', `Your wallet sent the earlier pledge of ${fmt(current.amount)} ${unit()} anyway.`);
+      return;
+    }
     current.sent = true;
-    if (watched) watched.payment = payment;
+    if (watched) Object.assign(watched, { payment, amount: current.amount });
     notify('payment-status', 'Payment sent. Checking it…');
     void watch();
   } catch (error) {
@@ -160,28 +164,37 @@ async function watch() {
     const { payment } = current;
     const status = await call('inspect', { donor: current.donor, payment });
     if (watched !== current || !status.complete || payment !== current.payment) return;
-    // The payment that the wallet sent is known. One by hand is worked out.
-    const { credited, joining, small, returned } = payment
-      ? { [{ credited: 'credited', pending: 'joining', unknown: current.seen && 'returned' }[status.payment]]: pledge.amount }
-      : follow(current.start, status, campaign);
-    if (joining) current.seen = pledge.sent = true;
-    // Twice in a row, because the server may be a moment behind.
-    current.missing = returned ? (current.missing ?? 0) + 1 : 0;
-    if (credited) {
-      finish(`Your pledge of ${fmt(credited)} ${unit()} is in the campaign. Thank you!`);
+    let state = status.payment;
+    let small = 0;
+    if (!payment) {
+      // Paid by hand: from here on it is known which payment it is.
+      const found = follow(current.start, status, campaign);
+      small = found.small;
+      if (found.joining) {
+        Object.assign(current, { payment: found.joining.id, amount: found.joining.amount - campaign.cost });
+        pledge.sent = true;
+        state = 'pending';
+      } else if (found.credited) {
+        current.amount = found.credited;
+        state = 'credited';
+      }
+    }
+    const back = 'The campaign closed before your payment could join it.';
+    if (state === 'credited') {
+      finish(`Your pledge of ${fmt(current.amount)} ${unit()} is in the campaign. Thank you!`);
       watched = undefined;
       void refresh();
-    } else if (joining && ['funded', 'expired'].includes(campaign.phase)) {
-      // Too late to join. It can go back right now.
+    } else if (state === 'returned') {
+      finish(`${back} The payment went back to your wallet, less its network cost.`);
+      watched = undefined;
+    } else if (state === 'pending' && ['funded', 'expired'].includes(campaign.phase)) {
+      // It can go back right now.
       if (status.refundable) await call('refund', { donor: current.donor }).catch(() => {});
-      finish('The campaign closed before your payment could join it. The payment is going back to your wallet, less its network cost.');
-    } else if (joining) {
-      finish(`Payment received. Your pledge of ${fmt(joining)} ${unit()} joins the campaign after the next block, usually within 10 minutes. ` +
+      finish(`${back} It goes back to your wallet, less its network cost.`);
+    } else if (state === 'pending') {
+      finish(`Payment received. Your pledge of ${fmt(current.amount)} ${unit()} joins the campaign after the next block, usually within 10 minutes. ` +
         (standalone ? 'Leave this page open' + (campaign.stored ? ', or open it again later on this device.' : ' until then: this browser does not let it remember your pledge.')
           : 'You can close this page.'));
-    } else if (current.missing > 1) {
-      finish('The campaign closed before your payment could join it. The payment went back to your wallet, less its network cost.');
-      watched = undefined;
     } else if (small) {
       finish(`Received ${fmt(small)} ${unit()}, below the minimum. It does not count as a pledge. ` +
         'You can ask for it back after the campaign ends, unless it is too small to pay for its own transaction.');
