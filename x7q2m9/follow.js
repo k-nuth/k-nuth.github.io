@@ -2,7 +2,7 @@
 // have earlier payments, so counting is not enough: every new receipt is matched
 // with the earlier payment it belongs to, and only what is left is new.
 export function startFollowing(status) {
-  return { pending: status.pending, receipts: status.credited.map(({ id }) => id) };
+  return { pending: status.pending, receipts: status.credited.map(({ id }) => id), seen: new Set() };
 }
 
 export function follow(start, status, { minimum, cost }) {
@@ -17,5 +17,8 @@ export function follow(start, status, { minimum, cost }) {
   const fresh = status.pending.filter(({ id }) => !start.pending.some(coin => coin.id === id));
   // Each payment has to reach the minimum by itself.
   const [joining, small] = [fresh.filter(({ amount }) => amount >= minimum + cost), fresh.filter(({ amount }) => amount < minimum + cost)];
-  return { credited: sum(receipts), joining: sum(joining) - joining.length * cost, small: sum(small) };
+  // One that was here and left no receipt went back to its wallet.
+  const gone = [...start.seen].filter(id => !still.includes(id)).length > receipts.length;
+  for (const { id } of joining) start.seen.add(id);
+  return { credited: sum(receipts), returned: gone && !joining.length, joining: sum(joining) - joining.length * cost, small: sum(small) };
 }
