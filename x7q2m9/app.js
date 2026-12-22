@@ -129,8 +129,10 @@ $('pay-button').addEventListener('click', async () => {
   $('by-hand').hidden = true;
   notify('payment-status', `Approve the payment in ${current.wallet.name}…`);
   try {
-    const payment = await (await loadWallet()).pay(current.wallet, current.config, current.amount, current.deposit);
+    const payment = await (await loadWallet()).pay(current.wallet, current.config, current.amount, current.deposit,
+      () => pledge === current && campaign.phase === 'active');
     if (pledge !== current) return;
+    current.sent = true;
     if (watched) watched.payment = payment;
     notify('payment-status', 'Payment sent. Checking it…');
     void watch();
@@ -159,17 +161,27 @@ async function watch() {
     const status = await call('inspect', { donor: current.donor, payment });
     if (watched !== current || !status.complete || payment !== current.payment) return;
     // The payment that the wallet sent is known. One by hand is worked out.
-    const { credited, joining, small } = payment
-      ? { [{ credited: 'credited', pending: 'joining' }[status.payment]]: pledge.amount }
+    const { credited, joining, small, returned } = payment
+      ? { [{ credited: 'credited', pending: 'joining', unknown: current.seen && 'returned' }[status.payment]]: pledge.amount }
       : follow(current.start, status, campaign);
+    if (joining) current.seen = pledge.sent = true;
+    // Twice in a row, because the server may be a moment behind.
+    current.missing = returned ? (current.missing ?? 0) + 1 : 0;
     if (credited) {
       finish(`Your pledge of ${fmt(credited)} ${unit()} is in the campaign. Thank you!`);
       watched = undefined;
       void refresh();
+    } else if (joining && ['funded', 'expired'].includes(campaign.phase)) {
+      // Too late to join. It can go back right now.
+      if (status.refundable) await call('refund', { donor: current.donor }).catch(() => {});
+      finish('The campaign closed before your payment could join it. The payment is going back to your wallet, less its network cost.');
     } else if (joining) {
       finish(`Payment received. Your pledge of ${fmt(joining)} ${unit()} joins the campaign after the next block, usually within 10 minutes. ` +
         (standalone ? 'Leave this page open' + (campaign.stored ? ', or open it again later on this device.' : ' until then: this browser does not let it remember your pledge.')
           : 'You can close this page.'));
+    } else if (current.missing > 1) {
+      finish('The campaign closed before your payment could join it. The payment went back to your wallet, less its network cost.');
+      watched = undefined;
     } else if (small) {
       finish(`Received ${fmt(small)} ${unit()}, below the minimum. It does not count as a pledge. ` +
         'You can ask for it back after the campaign ends, unless it is too small to pay for its own transaction.');
@@ -214,7 +226,8 @@ function show() {
   $('progress').setAttribute('aria-valuenow', Math.floor(total / goal * 100));
   $('deadline').textContent = phase === 'active' ? timeLeft(config.deadline) : phase === 'expired' ? 'Ended' : '';
   $('phase').textContent = phase === 'active' && waiting ? `${fmt(waiting)} ${network.unit} more received, waiting for a block` : phases[phase];
-  $('pledge').hidden = phase !== 'active';
+  // Whoever has just paid keeps seeing what became of it.
+  $('pledge').hidden = phase !== 'active' && !pledge?.sent;
   $('settlement').hidden = !txid;
   if (txid) $('settlement').href = network.explorer + encodeURIComponent(txid);
   $('setup').hidden = Boolean(config);
@@ -279,6 +292,8 @@ async function lookup(action) {
       if (status.credited.length) parts.push(`In the campaign: ${sum(status.credited.map(({ amount: value }) => value))} ${unit()}.`);
       if (!status.complete) parts.push('The network did not return the whole campaign, so something may be missing. Try again in a minute.');
       if (status.pending.length) parts.push(`Received, not added yet: ${sum(status.pending.map(coin => coin.amount))} ${unit()}.`);
+      const paid = campaign.phase === 'funded' ? campaign.pledges.filter(({ donor }) => donor === address) : [];
+      if (paid.length && !status.credited.length) parts.push(`Your pledge of ${sum(paid.map(({ amount: value }) => value))} ${unit()} was paid to Knuth when the campaign reached its goal.`);
       notify('lookup-message', parts.join(' ') || 'No pledge was found for this address.');
       $('refund').hidden = !status.refundable;
       $('refund').textContent = status.leftover ? 'Return the leftover network costs' : 'Send the refund to my address';
