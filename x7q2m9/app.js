@@ -1,11 +1,12 @@
 import { call, checkAddress, standalone } from './api.js';
+import { follow, startFollowing } from './follow.js';
 import { amountToSlider, formatAmount as fmt, parseAmount, roundAmount, sliderToAmount } from './scale.js';
 
 const $ = id => document.getElementById(id);
 const shown = sats => (sats / 1e8).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: sats % 1e6 ? 8 : 2 });
 const phases = {
   setup: 'Waiting for activation', active: '', settling: 'Goal reached. Paying out…',
-  funded: 'Goal reached. Thank you!', expired: 'The campaign ended below its goal. Every pledge can be refunded.',
+  funded: 'Goal reached. Thank you!', expired: 'The campaign ended below its goal. Every pledge can go back to its wallet.',
 };
 let campaign;
 let price;
@@ -98,6 +99,7 @@ async function begin(current) {
     }
     const [before, data] = [await call('inspect', { donor: wallet.address }), await call('prepare', { donor: wallet.address, amount: current.amount })];
     if (stale()) return;
+    if (!before.complete) throw new Error('The network did not answer. Go back to try again.');
     Object.assign(current, { donor: data.donor, payment: data.payment });
     $('chosen').textContent = `${fmt(current.amount)} ${unit()}` + (price ? ` · ${fiat(current.amount)}` : '');
     $('payment-detail').textContent = `Plus ${fmt(data.payment - current.amount)} ${unit()} of network costs`;
@@ -111,7 +113,7 @@ async function begin(current) {
     $('by-hand').hidden = $('by-hand').open = false;
     notify('payment-status', '');
     $('lookup-address').value = data.donor;
-    watched = { donor: data.donor, credited: before.credited.length, known: before.pending.map(coin => coin.id) };
+    watched = { donor: data.donor, start: startFollowing(before) };
     step('step-payment');
   } catch (error) {
     if (stale()) return;
@@ -149,26 +151,25 @@ $('disconnect').addEventListener('click', async () => {
   void begin({ amount: chosen });
 });
 
-// Follows the payment that was just prepared until it counts. Whatever amount
-// arrives is the pledge, so the page reports what it saw.
+// Follows the payment that was just prepared until it counts.
 async function watch() {
   if (!watched || busy || document.hidden) return;
   const current = watched;
   try {
     const status = await call('inspect', { donor: current.donor });
-    if (watched !== current) return;
-    const fresh = status.pending.filter(coin => !current.known.includes(coin.id));
-    if (status.credited.length > current.credited) {
-      finish('Your pledge is in the campaign. Thank you!');
+    if (watched !== current || !status.complete) return;
+    const { credited, joining, small } = follow(current.start, status, campaign);
+    if (credited) {
+      finish(`Your pledge of ${fmt(credited)} ${unit()} is in the campaign. Thank you!`);
       watched = undefined;
       void refresh();
-    } else if (fresh.length) {
-      const sum = fresh.reduce((total, coin) => total + coin.amount, 0);
-      const message = sum < campaign.minimum + campaign.cost
-        ? `Received ${fmt(sum)} ${unit()}, below the minimum. It does not count as a pledge, and you can get it back after the campaign ends.`
-        : `Received ${fmt(sum)} ${unit()}. It joins the campaign after the next block, usually within 10 minutes. ` +
-          (standalone ? 'Leave this page open, or open it again later on this device.' : 'You can close this page.');
-      finish(message);
+    } else if (joining) {
+      finish(`Payment received. Your pledge of ${fmt(joining)} ${unit()} joins the campaign after the next block, usually within 10 minutes. ` +
+        (standalone ? 'Leave this page open' + (campaign.stored ? ', or open it again later on this device.' : ' until then: this browser does not let it remember your pledge.')
+          : 'You can close this page.'));
+    } else if (small) {
+      finish(`Received ${fmt(small)} ${unit()}, below the minimum. It does not count as a pledge. ` +
+        'You can ask for it back after the campaign ends, unless it is too small to pay for its own transaction.');
     }
   } catch { /* The next round tries again. */ }
 }
@@ -266,11 +267,12 @@ async function lookup(action) {
     } else {
       const sum = list => fmt(list.reduce((total, value) => total + value, 0));
       const parts = [];
-      if (status.credited.length) parts.push(`In the campaign: ${sum(status.credited)} ${unit()}.`);
+      if (status.credited.length) parts.push(`In the campaign: ${sum(status.credited.map(({ amount: value }) => value))} ${unit()}.`);
+      if (!status.complete) parts.push('The network did not return the whole campaign, so something may be missing. Try again in a minute.');
       if (status.pending.length) parts.push(`Received, not added yet: ${sum(status.pending.map(coin => coin.amount))} ${unit()}.`);
       notify('lookup-message', parts.join(' ') || 'No pledge was found for this address.');
       $('refund').hidden = !status.refundable;
-      $('refund').textContent = status.paid ? 'Return the leftover network costs' : 'Send the refund to my address';
+      $('refund').textContent = status.leftover ? 'Return the leftover network costs' : 'Send the refund to my address';
     }
   } catch (error) { notify('lookup-message', error.message, true); }
   finally {
