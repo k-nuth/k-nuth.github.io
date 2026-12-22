@@ -22,8 +22,6 @@ nav { display:flex; flex-wrap:wrap; gap:12px 32px; margin-top:32px; }
 figure { margin:0; background:var(--surface); padding:clamp(18px,3vw,32px); border-radius:14px; }
 figcaption, caption { color:var(--muted); font-size:14px; text-align:left; }
 figure div { margin:20px 0 8px; }
-figure + figure { margin-top:16px; }
-.pair + a { display:inline-block; margin-top:22px; }
 b { font:600 20px 'Space Grotesk',sans-serif; }
 i { display:block; height:12px; border-radius:2px; background:linear-gradient(90deg,#8450ee,#c6acff); }
 .ref { background:#817e94; }
@@ -37,7 +35,10 @@ tbody tr:hover { background:var(--surface); }
 summary { padding:14px 0; cursor:pointer; }
 details { border-bottom:1px solid var(--line); }
 details:last-of-type { margin-bottom:22px; }
-.all { margin-top:32px; border-top:1px solid var(--line); }
+.big { color:var(--ink); font-size:22px; }
+.big b { display:block; font-size:clamp(64px,8vw,96px); line-height:1; color:var(--accent); }
+.all h3 { font-size:20px; margin:26px 0 10px; }
+details.all { margin:32px 0 0; border-top:1px solid var(--line); border-bottom:0; }
 .all > summary { font-size:20px; margin-bottom:8px; }
 .all details { margin-left:18px; }
 .all details:last-of-type { border-bottom:0; }
@@ -55,4 +56,5 @@ details thead th { white-space:nowrap; overflow-wrap:normal; }
   nav { display:grid; grid-template-columns:auto auto; gap:14px; }
   a,summary { font-size:14px; }
   p { font-size:16px; }
+  .big { font-size:20px; }
 }

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Bitcoin Cash benchmarks · Knuth</title>
-  <meta name="description" content="Knuth and Bitcoin Cash Node on the same hardware, plus 53 native operations against libauth-rs and 45 WebAssembly operations against Libauth. Includes raw data and test methods.">
+  <meta name="description" content="Knuth against BCHN, libauth-rs and Libauth: syncing the blockchain, accepting transactions, verifying payments and signatures. With methods and raw data.">
   <meta name="robots" content="noindex">
   <link rel="canonical" href="https://kth.cash/benchmarks/">
   <link rel="icon" href="/img/logo-white.svg">
@@ -19,99 +19,102 @@
 </header>
 <main>
   <div class="intro">
-    <small>UPDATED 21 DEC 2026</small>
+    <small>UPDATED 22 DEC 2026</small>
     <h1>Bitcoin Cash benchmarks</h1>
-    <p>How long does it take to sync a node, accept transactions and verify signatures? We ran Knuth and Bitcoin Cash Node (BCHN) on the same machine. We also tested Knuth’s libraries against libauth-rs and Libauth on two processors.</p>
-    <nav aria-label="Benchmarks"><a href="#sync">01 &nbsp; Sync</a><a href="#rpc">02 &nbsp; Mempool</a><a href="#libraries">03 &nbsp; Script &amp; wallet</a><a href="#signatures">04 &nbsp; Signatures</a></nav>
+    <p>Knuth against the other Bitcoin Cash software, measured on the same machine. Each section has one result, and its details hold the method, every number and the data.</p>
+    <nav aria-label="Benchmarks"><a href="#sync">01 &nbsp; Sync</a><a href="#transactions">02 &nbsp; Transactions</a><a href="#native">03 &nbsp; Payments, native</a><a href="#javascript">04 &nbsp; Payments, JavaScript</a><a href="#signatures">05 &nbsp; Signatures</a><a href="#post-quantum">06 &nbsp; Post-quantum</a></nav>
   </div>
   <section id="sync">
-    <small>01 &nbsp; / &nbsp; MAINNET</small>
-    <h2>From genesis to tip</h2>
+    <small>01</small>
+    <h2>Syncing the blockchain</h2>
     <div class="pair">
       <div>
-        <p>Knuth synced the whole chain <strong>5.2× as fast</strong>: 15 minutes and 16 seconds, against 1 hour and 19 minutes for BCHN. Each node started with an empty database and kept every block.</p>
-        <p>One run each, with 16 connections to the same local node. This measures processing with a local block source. Internet download times will vary.</p>
-        <p>Measured with Knuth 1.10.0 and BCHN 29.2.0.</p>
+        <p class="big"><b>5.2×</b> as fast as BCHN</p>
+        <p>Knuth went from an empty database to the tip of mainnet in 15 minutes and 16 seconds. BCHN took 1 hour and 19 minutes. Each ran with its default settings, and by default Knuth checks less of the old blocks than BCHN.</p>
       </div>
       <figure>
-        <figcaption>Elapsed time · lower is better</figcaption>
-        <div>Knuth <b>15m 16s</b></div><i style="width:19.3%"></i>
-        <div>BCHN <b>1h 19m 06s</b></div><i class="ref"></i>
+        <figcaption>Blocks per second</figcaption>
+        <div>Knuth <b>1,071</b></div><i></i>
+        <div>BCHN <b>207</b></div><i class="ref" style="width:19.3%"></i>
       </figure>
     </div>
-    <h3>What each node checked</h3>
-    <p>The defaults differ. Through block 965,000, Knuth checked Merkle roots and built the UTXO set without checking each input against it. BCHN checked every input from genesis and skipped scripts before its assumed-valid block at 970,893. The time difference includes this difference in work.</p>
-    <p>Knuth used more memory during sync. Pruning reduced its final disk footprint to 21 GB, but the node needed additional space during the run.</p>
-    <table>
-      <thead><tr><th>Node</th><th>Tip height</th><th>Peak RAM</th><th>Final disk</th></tr></thead>
-      <tbody>
-        <tr><th>Knuth</th><td>981,016</td><td>18.8 GB</td><td>240.7 GB</td></tr>
-        <tr><th>BCHN</th><td>981,022</td><td>3.2 GB</td><td>253.6 GB</td></tr>
-        <tr><th>Knuth · last 288 blocks</th><td>981,025</td><td>19.3 GB</td><td>21.0 GB</td></tr>
-      </tbody>
-    </table>
-    <a href="https://github.com/k-nuth/benchmarks/tree/0f37e3465f7b1924e788ac9bd696e30b08464c91/sync/results/2026-12-09-ryzen-9-9950x3d">Sync logs and node settings ↗</a>
+    <details class="all">
+      <summary>Details</summary>
+      <h3>How it was tested</h3>
+      <p>Each node started with an empty database, kept every block and took the blocks over 16 connections from a node on the same machine, so download time is not part of the result. One run each.</p>
+      <p>The two defaults are not the same work. Through block 965,000, Knuth checked Merkle roots and built the UTXO set without checking each input against it. BCHN checked every input from genesis and skipped scripts before its assumed-valid block, 970,893. The result includes that difference.</p>
+      <h3>Results</h3>
+      <table>
+        <thead><tr><th>Node</th><th>Time</th><th>Tip height</th><th>Peak RAM</th><th>Final disk</th></tr></thead>
+        <tbody>
+          <tr><th>Knuth</th><td>15m 16s</td><td>981,016</td><td>18.8 GB</td><td>240.7 GB</td></tr>
+          <tr><th>BCHN</th><td>1h 19m 06s</td><td>981,022</td><td>3.2 GB</td><td>253.6 GB</td></tr>
+          <tr><th>Knuth, pruned to 288 blocks</th><td>16m 41s</td><td>981,025</td><td>19.3 GB</td><td>21.0 GB</td></tr>
+        </tbody>
+      </table>
+      <h3>Versions and data</h3>
+      <p>Knuth 1.10.0 and BCHN 29.2.0.</p>
+      <p><a href="https://github.com/k-nuth/benchmarks/tree/0f37e3465f7b1924e788ac9bd696e30b08464c91/sync/results/2026-12-09-ryzen-9-9950x3d">Data on GitHub ↗</a></p>
+    </details>
   </section>
-  <section id="rpc">
-    <small>02 &nbsp; / &nbsp; REGTEST</small>
-    <h2>Transaction admission</h2>
+  <section id="transactions">
+    <small>02</small>
+    <h2>Accepting transactions</h2>
     <div class="pair">
       <div>
-        <p>Knuth accepted <strong>7.9× as many transactions per second</strong> over 32 local JSON-RPC connections, and 2.6× as many over one. Both nodes accepted all 250,000 transactions in each of three runs.</p>
-        <p>One <code>sendrawtransaction</code> call per independent P2PKH transaction, with one input and two outputs. A call returns once the transaction is validated, its signature verified, and admitted to the mempool. Each run began with an empty mempool and no peers. These rates exclude network relay and block confirmation.</p>
-        <p>Measured with Knuth 1.12 pre, the development version after 1.11.0, and BCHN 29.2.0. BCHN ran with <code style="white-space:nowrap">-checkmempool=0</code>, as it does on mainnet.</p>
+        <p class="big"><b>7.9×</b> as fast as BCHN</p>
+        <p>A node accepts a transaction once it has validated it, verified its signature and added it to the mempool. Knuth accepted 129,425 per second.</p>
       </div>
-      <div>
-        <figure>
-          <figcaption>32 connections · median transactions/s · higher is better</figcaption>
-          <div>Knuth <b>129,425</b></div><i></i>
-          <div>BCHN <b>16,444</b></div><i class="ref" style="width:12.7%"></i>
-        </figure>
-        <figure>
-          <figcaption>1 connection · median transactions/s · higher is better</figcaption>
-          <div>Knuth <b>17,668</b></div><i></i>
-          <div>BCHN <b>6,862</b></div><i class="ref" style="width:38.8%"></i>
-        </figure>
-      </div>
-    </div>
-    <a href="https://github.com/k-nuth/benchmarks/tree/0f37e3465f7b1924e788ac9bd696e30b08464c91/transactions/results/2026-12-20-ryzen-9-9950x3d-1.12.0-pre">Transaction inputs, settings and runs ↗</a>
-  </section>
-  <section id="libraries">
-    <small>03 &nbsp; / &nbsp; NATIVE &amp; WEBASSEMBLY</small>
-    <h2>Script and wallet operations</h2>
-    <div class="pair">
-      <div>
-        <p>Knuth verified a signed payment <strong>2.9× as fast</strong> as libauth-rs in native code, and <strong>2.1× as fast</strong> as Libauth in JavaScript.</p>
-        <p>Verifying a payment means decoding the transaction, running its scripts and checking its signature. Wallets, services and nodes all depend on it.</p>
-        <p>Knuth was also faster in <strong>every other operation timed</strong>.</p>
-      </div>
-      <div>
-        <figure>
-          <figcaption>Native · microseconds per payment · lower is better</figcaption>
-          <div>Knuth <b>21.2</b></div><i style="width:34.9%"></i>
-          <div>libauth-rs <b>60.7</b></div><i class="ref"></i>
-        </figure>
-        <figure>
-          <figcaption>JavaScript · microseconds per payment · lower is better</figcaption>
-          <div>Knuth <b>45.6</b></div><i style="width:47.8%"></i>
-          <div>Libauth <b>95.3</b></div><i class="ref"></i>
-        </figure>
-      </div>
+      <figure>
+        <figcaption>Transactions per second</figcaption>
+        <div>Knuth <b>129,425</b></div><i></i>
+        <div>BCHN <b>16,444</b></div><i class="ref" style="width:12.7%"></i>
+      </figure>
     </div>
     <details class="all">
-      <summary>Machines, environments and every operation</summary>
-      <p><strong>Native</strong> is code compiled for the processor, as in a server, a desktop program or a mobile app. It compares Knuth’s C++ library with libauth-rs, written in Rust.</p>
-      <p><strong>Node.js</strong> runs JavaScript outside the browser, as in a web service. <strong>Chrome</strong> runs it inside a page, as in a web wallet. Both compare Knuth’s JavaScript package, which is the same C++ library compiled to WebAssembly, with Libauth.</p>
-      <p>All of it was measured on two machines, an AMD Ryzen 9 9950X3D and an Apple M6. The charts above show a P2PKH payment signed with ECDSA, on the Ryzen, with Node.js for JavaScript. The native chart uses the 2023 rules.</p>
-      <p>Each test ran three times; the times are medians. Two 2023 Schnorr multisig cases failed the initial agreement check in WebAssembly and were excluded. Measured with Knuth 1.10.0 and JS-WASM 4.4.1, libauth-rs be3ed16 and Libauth 3.0.0 (2023 rules) or 3.1.0-next.8 (2026 rules).</p>
-      <p><a href="https://github.com/k-nuth/benchmarks/tree/0f37e3465f7b1924e788ac9bd696e30b08464c91/script-wallet/results/2026-12-09-ryzen-9-9950x3d">Ryzen data on GitHub ↗</a> &nbsp; <a href="https://github.com/k-nuth/benchmarks/tree/0f37e3465f7b1924e788ac9bd696e30b08464c91/script-wallet/results/2026-12-09-apple-m6">Apple M6 data on GitHub ↗</a></p>
+      <summary>Details</summary>
+      <h3>How it was tested</h3>
+      <p>250,000 independent P2PKH transactions, one input and two outputs each, sent one by one with <code>sendrawtransaction</code> over JSON-RPC. The chart shows 32 local connections. Each run began with an empty mempool and no peers, and both nodes accepted every transaction. Relay between nodes and block confirmation are not part of the result.</p>
+      <p>Median of three runs, on regtest. BCHN ran with <code>-checkmempool=0</code>, as it does on mainnet.</p>
+      <h3>Results</h3>
       <table>
-        <caption>Knuth is faster by · smallest and largest advantage in each set</caption>
-        <thead><tr><th>Runtime</th><th>Compared with</th><th>Ryzen 9 9950X3D</th><th>Apple M6</th></tr></thead>
+        <thead><tr><th>Connections</th><th>Knuth</th><th>BCHN</th><th>Knuth is faster by</th></tr></thead>
         <tbody>
-          <tr><th>Native · 53 operations</th><td>libauth-rs</td><td>1.2× to 4.6×</td><td>1.2× to 4.5×</td></tr>
-          <tr><th>Node.js · 45 operations</th><td>Libauth</td><td>1.3× to 10.3×</td><td>1.3× to 7.9×</td></tr>
-          <tr><th>Chrome · 45 operations</th><td>Libauth</td><td>1.4× to 9.1×</td><td>1.2× to 8.4×</td></tr>
+          <tr><th>32</th><td>129,425</td><td>16,444</td><td>7.9×</td></tr>
+          <tr><th>1</th><td>17,668</td><td>6,862</td><td>2.6×</td></tr>
+        </tbody>
+      </table>
+      <h3>Versions and data</h3>
+      <p>Knuth 1.12 pre, the development version after 1.11.0, and BCHN 29.2.0.</p>
+      <p><a href="https://github.com/k-nuth/benchmarks/tree/0f37e3465f7b1924e788ac9bd696e30b08464c91/transactions/results/2026-12-20-ryzen-9-9950x3d-1.12.0-pre">Data on GitHub ↗</a></p>
+    </details>
+  </section>
+  <section id="native">
+    <small>03</small>
+    <h2>Verifying payments, native</h2>
+    <div class="pair">
+      <div>
+        <p class="big"><b>2.9×</b> as fast as libauth-rs</p>
+        <p>Verifying a payment means decoding the transaction, running its scripts and checking its signature. Native code is compiled for the processor, as in a server, a desktop program or a mobile app.</p>
+      </div>
+      <figure>
+        <figcaption>Payments per second</figcaption>
+        <div>Knuth <b>47,128</b></div><i></i>
+        <div>libauth-rs <b>16,470</b></div><i class="ref" style="width:34.9%"></i>
+      </figure>
+    </div>
+    <details class="all">
+      <summary>Details</summary>
+      <h3>How it was tested</h3>
+      <p>Knuth’s C++ library against libauth-rs, written in Rust. The chart shows a P2PKH payment signed with ECDSA, 2023 rules. Median of three runs.</p>
+      <p>Payments are one of the 53 operations timed. Knuth was faster in all of them, on both machines.</p>
+      <h3>Results</h3>
+      <table>
+        <caption>Knuth is faster by</caption>
+        <thead><tr><th>Machine</th><th>Payment</th><th>All 53 operations</th></tr></thead>
+        <tbody>
+          <tr><th>Ryzen 9 9950X3D</th><td>2.9×</td><td>1.2× to 4.6×</td></tr>
+          <tr><th>Apple M6</th><td>2.9×</td><td>1.2× to 4.5×</td></tr>
         </tbody>
       </table>
       <details>
@@ -176,6 +179,103 @@
           </tbody>
         </table>
       </details>
+      <details>
+        <summary>Apple M6 · Native · 53 operations</summary>
+        <table>
+          <caption>Microseconds per operation · lower is better</caption>
+          <thead><tr><th>Operation and rules</th><th>Knuth</th><th>libauth-rs</th><th>Relative time</th><th>Speedup</th></tr></thead>
+          <tbody>
+            <tr><th>wallet seed to first address</th><td>49.4</td><td>161.6</td><td class="bars"><i style="width:30.6%"></i><i class="ref"></i></td><td>3.3×</td></tr>
+            <tr><th>evaluate: verify P2PKH spend (ecdsa) 2023</th><td>14.6</td><td>41.6</td><td class="bars"><i style="width:35.1%"></i><i class="ref"></i></td><td>2.9×</td></tr>
+            <tr><th>debug: verify P2PKH spend (ecdsa) 2023</th><td>14.5</td><td>41.8</td><td class="bars"><i style="width:34.7%"></i><i class="ref"></i></td><td>2.9×</td></tr>
+            <tr><th>evaluate: verify P2PKH spend (ecdsa) 2026</th><td>14.2</td><td>41.7</td><td class="bars"><i style="width:34.1%"></i><i class="ref"></i></td><td>2.9×</td></tr>
+            <tr><th>debug: verify P2PKH spend (ecdsa) 2026</th><td>14.3</td><td>42.0</td><td class="bars"><i style="width:34.0%"></i><i class="ref"></i></td><td>2.9×</td></tr>
+            <tr><th>evaluate: verify P2PKH spend (schnorr) 2023</th><td>14.8</td><td>37.8</td><td class="bars"><i style="width:39.2%"></i><i class="ref"></i></td><td>2.6×</td></tr>
+            <tr><th>debug: verify P2PKH spend (schnorr) 2023</th><td>14.8</td><td>37.9</td><td class="bars"><i style="width:39.1%"></i><i class="ref"></i></td><td>2.6×</td></tr>
+            <tr><th>evaluate: verify P2PKH spend (schnorr) 2026</th><td>14.5</td><td>37.8</td><td class="bars"><i style="width:38.4%"></i><i class="ref"></i></td><td>2.6×</td></tr>
+            <tr><th>debug: verify P2PKH spend (schnorr) 2026</th><td>14.7</td><td>37.9</td><td class="bars"><i style="width:38.8%"></i><i class="ref"></i></td><td>2.6×</td></tr>
+            <tr><th>evaluate: arithmetic: 38 x (dup, 2 mul, swap, sub) 2023</th><td>5.7</td><td>9.8</td><td class="bars"><i style="width:58.2%"></i><i class="ref"></i></td><td>1.7×</td></tr>
+            <tr><th>debug: arithmetic: 38 x (dup, 2 mul, swap, sub) 2023</th><td>13.0</td><td>19.1</td><td class="bars"><i style="width:68.1%"></i><i class="ref"></i></td><td>1.5×</td></tr>
+            <tr><th>evaluate: arithmetic: 38 x (dup, 2 mul, swap, sub) 2026</th><td>4.8</td><td>10.0</td><td class="bars"><i style="width:48.0%"></i><i class="ref"></i></td><td>2.1×</td></tr>
+            <tr><th>debug: arithmetic: 38 x (dup, 2 mul, swap, sub) 2026</th><td>11.9</td><td>19.5</td><td class="bars"><i style="width:61.0%"></i><i class="ref"></i></td><td>1.6×</td></tr>
+            <tr><th>evaluate: hashing: SHA-256 chained 198 times 2023</th><td>7.2</td><td>26.2</td><td class="bars"><i style="width:27.5%"></i><i class="ref"></i></td><td>3.6×</td></tr>
+            <tr><th>debug: hashing: SHA-256 chained 198 times 2023</th><td>13.0</td><td>32.2</td><td class="bars"><i style="width:40.4%"></i><i class="ref"></i></td><td>2.5×</td></tr>
+            <tr><th>evaluate: hashing: SHA-256 chained 198 times 2026</th><td>7.2</td><td>26.1</td><td class="bars"><i style="width:27.6%"></i><i class="ref"></i></td><td>3.6×</td></tr>
+            <tr><th>debug: hashing: SHA-256 chained 198 times 2026</th><td>13.1</td><td>32.4</td><td class="bars"><i style="width:40.4%"></i><i class="ref"></i></td><td>2.5×</td></tr>
+            <tr><th>evaluate: hashing: HASH256 of a 520-byte item, 65 times 2023</th><td>15.7</td><td>71.1</td><td class="bars"><i style="width:22.1%"></i><i class="ref"></i></td><td>4.5×</td></tr>
+            <tr><th>debug: hashing: HASH256 of a 520-byte item, 65 times 2023</th><td>26.7</td><td>83.8</td><td class="bars"><i style="width:31.9%"></i><i class="ref"></i></td><td>3.1×</td></tr>
+            <tr><th>evaluate: hashing: HASH256 of a 520-byte item, 65 times 2026</th><td>15.8</td><td>71.1</td><td class="bars"><i style="width:22.2%"></i><i class="ref"></i></td><td>4.5×</td></tr>
+            <tr><th>debug: hashing: HASH256 of a 520-byte item, 65 times 2026</th><td>26.8</td><td>83.7</td><td class="bars"><i style="width:32.0%"></i><i class="ref"></i></td><td>3.1×</td></tr>
+            <tr><th>evaluate: stack: 49 x (rot, toalt, fromalt, swap) 2023</th><td>3.2</td><td>6.2</td><td class="bars"><i style="width:51.6%"></i><i class="ref"></i></td><td>1.9×</td></tr>
+            <tr><th>debug: stack: 49 x (rot, toalt, fromalt, swap) 2023</th><td>14.1</td><td>17.6</td><td class="bars"><i style="width:80.1%"></i><i class="ref"></i></td><td>1.2×</td></tr>
+            <tr><th>evaluate: stack: 49 x (rot, toalt, fromalt, swap) 2026</th><td>3.3</td><td>6.2</td><td class="bars"><i style="width:53.2%"></i><i class="ref"></i></td><td>1.9×</td></tr>
+            <tr><th>debug: stack: 49 x (rot, toalt, fromalt, swap) 2026</th><td>14.3</td><td>17.9</td><td class="bars"><i style="width:79.9%"></i><i class="ref"></i></td><td>1.3×</td></tr>
+            <tr><th>evaluate: bytes: 39 x (dup cat, split, drop, reverse) on 200 bytes 2023</th><td>8.0</td><td>9.8</td><td class="bars"><i style="width:81.6%"></i><i class="ref"></i></td><td>1.2×</td></tr>
+            <tr><th>debug: bytes: 39 x (dup cat, split, drop, reverse) on 200 bytes 2023</th><td>18.2</td><td>21.7</td><td class="bars"><i style="width:83.9%"></i><i class="ref"></i></td><td>1.2×</td></tr>
+            <tr><th>evaluate: bytes: 39 x (dup cat, split, drop, reverse) on 200 bytes 2026</th><td>8.1</td><td>9.7</td><td class="bars"><i style="width:83.5%"></i><i class="ref"></i></td><td>1.2×</td></tr>
+            <tr><th>debug: bytes: 39 x (dup cat, split, drop, reverse) on 200 bytes 2026</th><td>17.5</td><td>21.4</td><td class="bars"><i style="width:81.8%"></i><i class="ref"></i></td><td>1.2×</td></tr>
+            <tr><th>evaluate: introspection: 28 x (utxo value, output bytecode, version) 2023</th><td>4.3</td><td>7.7</td><td class="bars"><i style="width:55.8%"></i><i class="ref"></i></td><td>1.8×</td></tr>
+            <tr><th>debug: introspection: 28 x (utxo value, output bytecode, version) 2023</th><td>9.9</td><td>13.3</td><td class="bars"><i style="width:74.4%"></i><i class="ref"></i></td><td>1.3×</td></tr>
+            <tr><th>evaluate: introspection: 28 x (utxo value, output bytecode, version) 2026</th><td>4.5</td><td>7.8</td><td class="bars"><i style="width:57.7%"></i><i class="ref"></i></td><td>1.7×</td></tr>
+            <tr><th>debug: introspection: 28 x (utxo value, output bytecode, version) 2026</th><td>10.0</td><td>14.0</td><td class="bars"><i style="width:71.4%"></i><i class="ref"></i></td><td>1.4×</td></tr>
+            <tr><th>evaluate: signatures: pay to public key (Schnorr) 2023</th><td>13.7</td><td>37.5</td><td class="bars"><i style="width:36.5%"></i><i class="ref"></i></td><td>2.7×</td></tr>
+            <tr><th>debug: signatures: pay to public key (Schnorr) 2023</th><td>13.7</td><td>37.0</td><td class="bars"><i style="width:37.0%"></i><i class="ref"></i></td><td>2.7×</td></tr>
+            <tr><th>evaluate: signatures: pay to public key (Schnorr) 2026</th><td>13.8</td><td>37.3</td><td class="bars"><i style="width:37.0%"></i><i class="ref"></i></td><td>2.7×</td></tr>
+            <tr><th>debug: signatures: pay to public key (Schnorr) 2026</th><td>13.7</td><td>37.0</td><td class="bars"><i style="width:37.0%"></i><i class="ref"></i></td><td>2.7×</td></tr>
+            <tr><th>evaluate: signatures: CHECKDATASIG (Schnorr), 3 times 2023</th><td>39.5</td><td>106.0</td><td class="bars"><i style="width:37.3%"></i><i class="ref"></i></td><td>2.7×</td></tr>
+            <tr><th>debug: signatures: CHECKDATASIG (Schnorr), 3 times 2023</th><td>39.8</td><td>106.5</td><td class="bars"><i style="width:37.4%"></i><i class="ref"></i></td><td>2.7×</td></tr>
+            <tr><th>evaluate: signatures: CHECKDATASIG (Schnorr), 3 times 2026</th><td>39.2</td><td>105.6</td><td class="bars"><i style="width:37.1%"></i><i class="ref"></i></td><td>2.7×</td></tr>
+            <tr><th>debug: signatures: CHECKDATASIG (Schnorr), 3 times 2026</th><td>39.8</td><td>106.6</td><td class="bars"><i style="width:37.3%"></i><i class="ref"></i></td><td>2.7×</td></tr>
+            <tr><th>evaluate: signatures: 2-of-3 multisig (ECDSA) 2023</th><td>39.8</td><td>122.5</td><td class="bars"><i style="width:32.5%"></i><i class="ref"></i></td><td>3.1×</td></tr>
+            <tr><th>debug: signatures: 2-of-3 multisig (ECDSA) 2023</th><td>39.7</td><td>121.9</td><td class="bars"><i style="width:32.6%"></i><i class="ref"></i></td><td>3.1×</td></tr>
+            <tr><th>evaluate: signatures: 2-of-3 multisig (ECDSA) 2026</th><td>39.3</td><td>122.0</td><td class="bars"><i style="width:32.2%"></i><i class="ref"></i></td><td>3.1×</td></tr>
+            <tr><th>debug: signatures: 2-of-3 multisig (ECDSA) 2026</th><td>39.6</td><td>123.0</td><td class="bars"><i style="width:32.2%"></i><i class="ref"></i></td><td>3.1×</td></tr>
+            <tr><th>evaluate: signatures: 2-of-3 multisig (Schnorr) 2023</th><td>27.8</td><td>74.7</td><td class="bars"><i style="width:37.2%"></i><i class="ref"></i></td><td>2.7×</td></tr>
+            <tr><th>debug: signatures: 2-of-3 multisig (Schnorr) 2023</th><td>28.4</td><td>74.8</td><td class="bars"><i style="width:38.0%"></i><i class="ref"></i></td><td>2.6×</td></tr>
+            <tr><th>evaluate: signatures: 2-of-3 multisig (Schnorr) 2026</th><td>27.6</td><td>74.5</td><td class="bars"><i style="width:37.0%"></i><i class="ref"></i></td><td>2.7×</td></tr>
+            <tr><th>debug: signatures: 2-of-3 multisig (Schnorr) 2026</th><td>27.9</td><td>74.8</td><td class="bars"><i style="width:37.3%"></i><i class="ref"></i></td><td>2.7×</td></tr>
+            <tr><th>evaluate: big numbers: 256-byte x 256-byte multiply, 60 times 2026</th><td>97.6</td><td>131.6</td><td class="bars"><i style="width:74.2%"></i><i class="ref"></i></td><td>1.3×</td></tr>
+            <tr><th>debug: big numbers: 256-byte x 256-byte multiply, 60 times 2026</th><td>131.2</td><td>165.0</td><td class="bars"><i style="width:79.5%"></i><i class="ref"></i></td><td>1.3×</td></tr>
+            <tr><th>evaluate: big numbers: 512-byte / 256-byte divide and modulo, 20 times 2026</th><td>70.3</td><td>143.4</td><td class="bars"><i style="width:49.0%"></i><i class="ref"></i></td><td>2.0×</td></tr>
+            <tr><th>debug: big numbers: 512-byte / 256-byte divide and modulo, 20 times 2026</th><td>94.8</td><td>166.6</td><td class="bars"><i style="width:56.9%"></i><i class="ref"></i></td><td>1.8×</td></tr>
+          </tbody>
+        </table>
+      </details>
+      <h3>Versions and data</h3>
+      <p>Knuth 1.10.0 and libauth-rs be3ed16.</p>
+      <p><a href="https://github.com/k-nuth/benchmarks/tree/0f37e3465f7b1924e788ac9bd696e30b08464c91/script-wallet/results/2026-12-09-ryzen-9-9950x3d">Ryzen data on GitHub ↗</a> &nbsp; <a href="https://github.com/k-nuth/benchmarks/tree/0f37e3465f7b1924e788ac9bd696e30b08464c91/script-wallet/results/2026-12-09-apple-m6">Apple M6 data on GitHub ↗</a></p>
+    </details>
+  </section>
+  <section id="javascript">
+    <small>04</small>
+    <h2>Verifying payments, JavaScript</h2>
+    <div class="pair">
+      <div>
+        <p class="big"><b>2.1×</b> as fast as Libauth</p>
+        <p>The same work from JavaScript, as in a web wallet or a web service. Knuth’s package is its C++ library compiled to WebAssembly.</p>
+      </div>
+      <figure>
+        <figcaption>Payments per second</figcaption>
+        <div>Knuth <b>21,909</b></div><i></i>
+        <div>Libauth <b>10,497</b></div><i class="ref" style="width:47.9%"></i>
+      </figure>
+    </div>
+    <details class="all">
+      <summary>Details</summary>
+      <h3>How it was tested</h3>
+      <p>Knuth’s JavaScript package against Libauth, in Node.js, which runs JavaScript outside the browser, and in Chrome, inside a page. The chart shows a P2PKH payment signed with ECDSA, in Node.js. Median of three runs.</p>
+      <p>Payments are one of the 45 operations timed. Knuth was faster in all of them, on both machines. Two Schnorr multisig cases under the 2023 rules failed the initial agreement check and were excluded.</p>
+      <h3>Results</h3>
+      <table>
+        <caption>Knuth is faster by</caption>
+        <thead><tr><th>Machine</th><th>Payment</th><th>All 45 operations</th></tr></thead>
+        <tbody>
+          <tr><th>Ryzen 9 9950X3D, Node.js</th><td>2.1×</td><td>1.3× to 10.3×</td></tr>
+          <tr><th>Ryzen 9 9950X3D, Chrome</th><td>2.1×</td><td>1.4× to 9.1×</td></tr>
+          <tr><th>Apple M6, Node.js</th><td>2.1×</td><td>1.3× to 7.9×</td></tr>
+          <tr><th>Apple M6, Chrome</th><td>2.2×</td><td>1.2× to 8.4×</td></tr>
+        </tbody>
+      </table>
       <details>
         <summary>Ryzen 9 9950X3D · Node.js · 45 operations</summary>
         <table>
@@ -281,68 +381,6 @@
             <tr><th>debug: big numbers: 256-byte x 256-byte multiply, 60 times 2026</th><td>564.9</td><td>1940.3</td><td class="bars"><i style="width:29.1%"></i><i class="ref"></i></td><td>3.4×</td></tr>
             <tr><th>evaluate: big numbers: 512-byte / 256-byte divide and modulo, 20 times 2026</th><td>212.9</td><td>565.7</td><td class="bars"><i style="width:37.6%"></i><i class="ref"></i></td><td>2.7×</td></tr>
             <tr><th>debug: big numbers: 512-byte / 256-byte divide and modulo, 20 times 2026</th><td>392.8</td><td>1225.7</td><td class="bars"><i style="width:32.0%"></i><i class="ref"></i></td><td>3.1×</td></tr>
-          </tbody>
-        </table>
-      </details>
-      <details>
-        <summary>Apple M6 · Native · 53 operations</summary>
-        <table>
-          <caption>Microseconds per operation · lower is better</caption>
-          <thead><tr><th>Operation and rules</th><th>Knuth</th><th>libauth-rs</th><th>Relative time</th><th>Speedup</th></tr></thead>
-          <tbody>
-            <tr><th>wallet seed to first address</th><td>49.4</td><td>161.6</td><td class="bars"><i style="width:30.6%"></i><i class="ref"></i></td><td>3.3×</td></tr>
-            <tr><th>evaluate: verify P2PKH spend (ecdsa) 2023</th><td>14.6</td><td>41.6</td><td class="bars"><i style="width:35.1%"></i><i class="ref"></i></td><td>2.9×</td></tr>
-            <tr><th>debug: verify P2PKH spend (ecdsa) 2023</th><td>14.5</td><td>41.8</td><td class="bars"><i style="width:34.7%"></i><i class="ref"></i></td><td>2.9×</td></tr>
-            <tr><th>evaluate: verify P2PKH spend (ecdsa) 2026</th><td>14.2</td><td>41.7</td><td class="bars"><i style="width:34.1%"></i><i class="ref"></i></td><td>2.9×</td></tr>
-            <tr><th>debug: verify P2PKH spend (ecdsa) 2026</th><td>14.3</td><td>42.0</td><td class="bars"><i style="width:34.0%"></i><i class="ref"></i></td><td>2.9×</td></tr>
-            <tr><th>evaluate: verify P2PKH spend (schnorr) 2023</th><td>14.8</td><td>37.8</td><td class="bars"><i style="width:39.2%"></i><i class="ref"></i></td><td>2.6×</td></tr>
-            <tr><th>debug: verify P2PKH spend (schnorr) 2023</th><td>14.8</td><td>37.9</td><td class="bars"><i style="width:39.1%"></i><i class="ref"></i></td><td>2.6×</td></tr>
-            <tr><th>evaluate: verify P2PKH spend (schnorr) 2026</th><td>14.5</td><td>37.8</td><td class="bars"><i style="width:38.4%"></i><i class="ref"></i></td><td>2.6×</td></tr>
-            <tr><th>debug: verify P2PKH spend (schnorr) 2026</th><td>14.7</td><td>37.9</td><td class="bars"><i style="width:38.8%"></i><i class="ref"></i></td><td>2.6×</td></tr>
-            <tr><th>evaluate: arithmetic: 38 x (dup, 2 mul, swap, sub) 2023</th><td>5.7</td><td>9.8</td><td class="bars"><i style="width:58.2%"></i><i class="ref"></i></td><td>1.7×</td></tr>
-            <tr><th>debug: arithmetic: 38 x (dup, 2 mul, swap, sub) 2023</th><td>13.0</td><td>19.1</td><td class="bars"><i style="width:68.1%"></i><i class="ref"></i></td><td>1.5×</td></tr>
-            <tr><th>evaluate: arithmetic: 38 x (dup, 2 mul, swap, sub) 2026</th><td>4.8</td><td>10.0</td><td class="bars"><i style="width:48.0%"></i><i class="ref"></i></td><td>2.1×</td></tr>
-            <tr><th>debug: arithmetic: 38 x (dup, 2 mul, swap, sub) 2026</th><td>11.9</td><td>19.5</td><td class="bars"><i style="width:61.0%"></i><i class="ref"></i></td><td>1.6×</td></tr>
-            <tr><th>evaluate: hashing: SHA-256 chained 198 times 2023</th><td>7.2</td><td>26.2</td><td class="bars"><i style="width:27.5%"></i><i class="ref"></i></td><td>3.6×</td></tr>
-            <tr><th>debug: hashing: SHA-256 chained 198 times 2023</th><td>13.0</td><td>32.2</td><td class="bars"><i style="width:40.4%"></i><i class="ref"></i></td><td>2.5×</td></tr>
-            <tr><th>evaluate: hashing: SHA-256 chained 198 times 2026</th><td>7.2</td><td>26.1</td><td class="bars"><i style="width:27.6%"></i><i class="ref"></i></td><td>3.6×</td></tr>
-            <tr><th>debug: hashing: SHA-256 chained 198 times 2026</th><td>13.1</td><td>32.4</td><td class="bars"><i style="width:40.4%"></i><i class="ref"></i></td><td>2.5×</td></tr>
-            <tr><th>evaluate: hashing: HASH256 of a 520-byte item, 65 times 2023</th><td>15.7</td><td>71.1</td><td class="bars"><i style="width:22.1%"></i><i class="ref"></i></td><td>4.5×</td></tr>
-            <tr><th>debug: hashing: HASH256 of a 520-byte item, 65 times 2023</th><td>26.7</td><td>83.8</td><td class="bars"><i style="width:31.9%"></i><i class="ref"></i></td><td>3.1×</td></tr>
-            <tr><th>evaluate: hashing: HASH256 of a 520-byte item, 65 times 2026</th><td>15.8</td><td>71.1</td><td class="bars"><i style="width:22.2%"></i><i class="ref"></i></td><td>4.5×</td></tr>
-            <tr><th>debug: hashing: HASH256 of a 520-byte item, 65 times 2026</th><td>26.8</td><td>83.7</td><td class="bars"><i style="width:32.0%"></i><i class="ref"></i></td><td>3.1×</td></tr>
-            <tr><th>evaluate: stack: 49 x (rot, toalt, fromalt, swap) 2023</th><td>3.2</td><td>6.2</td><td class="bars"><i style="width:51.6%"></i><i class="ref"></i></td><td>1.9×</td></tr>
-            <tr><th>debug: stack: 49 x (rot, toalt, fromalt, swap) 2023</th><td>14.1</td><td>17.6</td><td class="bars"><i style="width:80.1%"></i><i class="ref"></i></td><td>1.2×</td></tr>
-            <tr><th>evaluate: stack: 49 x (rot, toalt, fromalt, swap) 2026</th><td>3.3</td><td>6.2</td><td class="bars"><i style="width:53.2%"></i><i class="ref"></i></td><td>1.9×</td></tr>
-            <tr><th>debug: stack: 49 x (rot, toalt, fromalt, swap) 2026</th><td>14.3</td><td>17.9</td><td class="bars"><i style="width:79.9%"></i><i class="ref"></i></td><td>1.3×</td></tr>
-            <tr><th>evaluate: bytes: 39 x (dup cat, split, drop, reverse) on 200 bytes 2023</th><td>8.0</td><td>9.8</td><td class="bars"><i style="width:81.6%"></i><i class="ref"></i></td><td>1.2×</td></tr>
-            <tr><th>debug: bytes: 39 x (dup cat, split, drop, reverse) on 200 bytes 2023</th><td>18.2</td><td>21.7</td><td class="bars"><i style="width:83.9%"></i><i class="ref"></i></td><td>1.2×</td></tr>
-            <tr><th>evaluate: bytes: 39 x (dup cat, split, drop, reverse) on 200 bytes 2026</th><td>8.1</td><td>9.7</td><td class="bars"><i style="width:83.5%"></i><i class="ref"></i></td><td>1.2×</td></tr>
-            <tr><th>debug: bytes: 39 x (dup cat, split, drop, reverse) on 200 bytes 2026</th><td>17.5</td><td>21.4</td><td class="bars"><i style="width:81.8%"></i><i class="ref"></i></td><td>1.2×</td></tr>
-            <tr><th>evaluate: introspection: 28 x (utxo value, output bytecode, version) 2023</th><td>4.3</td><td>7.7</td><td class="bars"><i style="width:55.8%"></i><i class="ref"></i></td><td>1.8×</td></tr>
-            <tr><th>debug: introspection: 28 x (utxo value, output bytecode, version) 2023</th><td>9.9</td><td>13.3</td><td class="bars"><i style="width:74.4%"></i><i class="ref"></i></td><td>1.3×</td></tr>
-            <tr><th>evaluate: introspection: 28 x (utxo value, output bytecode, version) 2026</th><td>4.5</td><td>7.8</td><td class="bars"><i style="width:57.7%"></i><i class="ref"></i></td><td>1.7×</td></tr>
-            <tr><th>debug: introspection: 28 x (utxo value, output bytecode, version) 2026</th><td>10.0</td><td>14.0</td><td class="bars"><i style="width:71.4%"></i><i class="ref"></i></td><td>1.4×</td></tr>
-            <tr><th>evaluate: signatures: pay to public key (Schnorr) 2023</th><td>13.7</td><td>37.5</td><td class="bars"><i style="width:36.5%"></i><i class="ref"></i></td><td>2.7×</td></tr>
-            <tr><th>debug: signatures: pay to public key (Schnorr) 2023</th><td>13.7</td><td>37.0</td><td class="bars"><i style="width:37.0%"></i><i class="ref"></i></td><td>2.7×</td></tr>
-            <tr><th>evaluate: signatures: pay to public key (Schnorr) 2026</th><td>13.8</td><td>37.3</td><td class="bars"><i style="width:37.0%"></i><i class="ref"></i></td><td>2.7×</td></tr>
-            <tr><th>debug: signatures: pay to public key (Schnorr) 2026</th><td>13.7</td><td>37.0</td><td class="bars"><i style="width:37.0%"></i><i class="ref"></i></td><td>2.7×</td></tr>
-            <tr><th>evaluate: signatures: CHECKDATASIG (Schnorr), 3 times 2023</th><td>39.5</td><td>106.0</td><td class="bars"><i style="width:37.3%"></i><i class="ref"></i></td><td>2.7×</td></tr>
-            <tr><th>debug: signatures: CHECKDATASIG (Schnorr), 3 times 2023</th><td>39.8</td><td>106.5</td><td class="bars"><i style="width:37.4%"></i><i class="ref"></i></td><td>2.7×</td></tr>
-            <tr><th>evaluate: signatures: CHECKDATASIG (Schnorr), 3 times 2026</th><td>39.2</td><td>105.6</td><td class="bars"><i style="width:37.1%"></i><i class="ref"></i></td><td>2.7×</td></tr>
-            <tr><th>debug: signatures: CHECKDATASIG (Schnorr), 3 times 2026</th><td>39.8</td><td>106.6</td><td class="bars"><i style="width:37.3%"></i><i class="ref"></i></td><td>2.7×</td></tr>
-            <tr><th>evaluate: signatures: 2-of-3 multisig (ECDSA) 2023</th><td>39.8</td><td>122.5</td><td class="bars"><i style="width:32.5%"></i><i class="ref"></i></td><td>3.1×</td></tr>
-            <tr><th>debug: signatures: 2-of-3 multisig (ECDSA) 2023</th><td>39.7</td><td>121.9</td><td class="bars"><i style="width:32.6%"></i><i class="ref"></i></td><td>3.1×</td></tr>
-            <tr><th>evaluate: signatures: 2-of-3 multisig (ECDSA) 2026</th><td>39.3</td><td>122.0</td><td class="bars"><i style="width:32.2%"></i><i class="ref"></i></td><td>3.1×</td></tr>
-            <tr><th>debug: signatures: 2-of-3 multisig (ECDSA) 2026</th><td>39.6</td><td>123.0</td><td class="bars"><i style="width:32.2%"></i><i class="ref"></i></td><td>3.1×</td></tr>
-            <tr><th>evaluate: signatures: 2-of-3 multisig (Schnorr) 2023</th><td>27.8</td><td>74.7</td><td class="bars"><i style="width:37.2%"></i><i class="ref"></i></td><td>2.7×</td></tr>
-            <tr><th>debug: signatures: 2-of-3 multisig (Schnorr) 2023</th><td>28.4</td><td>74.8</td><td class="bars"><i style="width:38.0%"></i><i class="ref"></i></td><td>2.6×</td></tr>
-            <tr><th>evaluate: signatures: 2-of-3 multisig (Schnorr) 2026</th><td>27.6</td><td>74.5</td><td class="bars"><i style="width:37.0%"></i><i class="ref"></i></td><td>2.7×</td></tr>
-            <tr><th>debug: signatures: 2-of-3 multisig (Schnorr) 2026</th><td>27.9</td><td>74.8</td><td class="bars"><i style="width:37.3%"></i><i class="ref"></i></td><td>2.7×</td></tr>
-            <tr><th>evaluate: big numbers: 256-byte x 256-byte multiply, 60 times 2026</th><td>97.6</td><td>131.6</td><td class="bars"><i style="width:74.2%"></i><i class="ref"></i></td><td>1.3×</td></tr>
-            <tr><th>debug: big numbers: 256-byte x 256-byte multiply, 60 times 2026</th><td>131.2</td><td>165.0</td><td class="bars"><i style="width:79.5%"></i><i class="ref"></i></td><td>1.3×</td></tr>
-            <tr><th>evaluate: big numbers: 512-byte / 256-byte divide and modulo, 20 times 2026</th><td>70.3</td><td>143.4</td><td class="bars"><i style="width:49.0%"></i><i class="ref"></i></td><td>2.0×</td></tr>
-            <tr><th>debug: big numbers: 512-byte / 256-byte divide and modulo, 20 times 2026</th><td>94.8</td><td>166.6</td><td class="bars"><i style="width:56.9%"></i><i class="ref"></i></td><td>1.8×</td></tr>
           </tbody>
         </table>
       </details>
@@ -454,49 +492,79 @@
           </tbody>
         </table>
       </details>
+      <h3>Versions and data</h3>
+      <p>Knuth JS-WASM 4.4.1, and Libauth 3.0.0 (2023 rules) or 3.1.0-next.8 (2026 rules).</p>
+      <p><a href="https://github.com/k-nuth/benchmarks/tree/0f37e3465f7b1924e788ac9bd696e30b08464c91/script-wallet/results/2026-12-09-ryzen-9-9950x3d">Ryzen data on GitHub ↗</a> &nbsp; <a href="https://github.com/k-nuth/benchmarks/tree/0f37e3465f7b1924e788ac9bd696e30b08464c91/script-wallet/results/2026-12-09-apple-m6">Apple M6 data on GitHub ↗</a></p>
     </details>
   </section>
   <section id="signatures">
-    <small>04 &nbsp; / &nbsp; VERIFICATION</small>
-    <h2>Signature throughput</h2>
+    <small>05</small>
+    <h2>Verifying signatures</h2>
     <div class="pair">
       <div>
-        <p>Knuth verified <strong>21× as many ECDSA signatures per second</strong> as BCHN on the same machine, and 19× as many Schnorr: 13.8 and 13.3 million per second. It verifies signatures in batches and spreads them over everything the machine has: the processor’s vector instructions and the graphics card.</p>
-        <p>BCHN’s verifier takes one signature at a time on each processor thread. On all 32 threads of the machine it verified 648,158 ECDSA signatures per second; on one thread, 35,606.</p>
-        <p>These rates cover the verifier alone, in batches of 16,384. Throughput depends on batch size, and the harness did not log which device ran each batch. Measured with Knuth 1.10.0 and BCHN 29.2.0.</p>
-      </div>
-      <div>
-        <figure>
-          <figcaption>ECDSA · signatures/s · higher is better</figcaption>
-          <div>Knuth <b>13,774,105</b></div><i></i>
-          <div>BCHN · 32 threads <b>648,158</b></div><i class="ref" style="width:4.7%"></i>
-        </figure>
-        <figure>
-          <figcaption>Schnorr · signatures/s · higher is better</figcaption>
-          <div>Knuth <b>13,315,579</b></div><i></i>
-          <div>BCHN · 32 threads <b>699,647</b></div><i class="ref" style="width:5.3%"></i>
-        </figure>
-      </div>
-    </div>
-    <a href="https://github.com/k-nuth/benchmarks/tree/0f37e3465f7b1924e788ac9bd696e30b08464c91/signatures/results/2026-12-09-ryzen-9-9950x3d">All batch sizes and verifier builds ↗</a> &nbsp; <a href="https://github.com/k-nuth/benchmarks/tree/0f37e3465f7b1924e788ac9bd696e30b08464c91/signatures/results/2026-12-21-ryzen-9-9950x3d-bchn-threads">BCHN by number of threads ↗</a>
-    <h3>Post-quantum signatures</h3>
-    <div class="pair">
-      <div>
-        <p>Knuth verified <strong>2.9 million SPHINCS+ signatures per second</strong> on this machine, in batches of 262,144. This standalone test used SLH-DSA-SHA2-128s (FIPS 205). Measured with Knuth 1.10.0.</p>
+        <p class="big"><b>21×</b> as fast as BCHN</p>
+        <p>Signature checks alone, without the rest of the transaction. Knuth verifies them in batches and uses everything the machine has, including its graphics card.</p>
       </div>
       <figure>
-        <figcaption>SLH-DSA-SHA2-128s · signatures/s</figcaption>
-        <div>Knuth <b>2,856,355</b></div><i></i>
+        <figcaption>ECDSA signatures per second</figcaption>
+        <div>Knuth <b>13,774,105</b></div><i></i>
+        <div>BCHN <b>648,158</b></div><i class="ref" style="width:4.7%"></i>
       </figure>
     </div>
-    <a href="https://github.com/k-nuth/benchmarks/tree/0f37e3465f7b1924e788ac9bd696e30b08464c91/post-quantum/results/2026-12-09-ryzen-9-9950x3d">Signing and verification runs ↗</a>
+    <details class="all">
+      <summary>Details</summary>
+      <h3>How it was tested</h3>
+      <p>The same 16,384 signatures for both verifiers. Knuth took them in one batch; its rate depends on the batch size, and the harness did not log which device ran each batch. BCHN’s verifier takes one signature at a time on each thread, and ran on all 32 threads of the machine. Median of three runs.</p>
+      <h3>Results</h3>
+      <table>
+        <thead><tr><th>Signature</th><th>Knuth</th><th>BCHN</th><th>Knuth is faster by</th></tr></thead>
+        <tbody>
+          <tr><th>ECDSA</th><td>13,774,105</td><td>648,158</td><td>21×</td></tr>
+          <tr><th>Schnorr</th><td>13,315,579</td><td>699,647</td><td>19×</td></tr>
+        </tbody>
+      </table>
+      <h3>Versions and data</h3>
+      <p>Knuth 1.10.0 and the signature library of BCHN 29.2.0.</p>
+      <p><a href="https://github.com/k-nuth/benchmarks/tree/0f37e3465f7b1924e788ac9bd696e30b08464c91/signatures/results/2026-12-09-ryzen-9-9950x3d">Knuth data on GitHub ↗</a> &nbsp; <a href="https://github.com/k-nuth/benchmarks/tree/0f37e3465f7b1924e788ac9bd696e30b08464c91/signatures/results/2026-12-21-ryzen-9-9950x3d-bchn-threads">BCHN data on GitHub ↗</a></p>
+    </details>
   </section>
-  <section>
-    <small>TEST ENVIRONMENT</small>
-    <h2>Reproduce the results</h2>
-    <p>AMD Ryzen 9 9950X3D, 16 cores, 64 GB RAM, Samsung 990 PRO NVMe, NVIDIA GeForce RTX 5070 Ti and Linux 7.1. The second library test machine was an Apple M6 with 12 cores and 24 GB RAM.</p>
-    <p>For sync and admission we built Knuth for the host CPU with GCC 16.2 and CUDA enabled, and used the official BCHN 29.2.0 Linux binary. The standalone verifier comparison built BCHN’s library from its release tag.</p>
-    <a href="https://github.com/k-nuth/benchmarks/tree/0f37e3465f7b1924e788ac9bd696e30b08464c91">Benchmark programs and instructions · 0f37e34 ↗</a>
+  <section id="post-quantum">
+    <small>06</small>
+    <h2>Verifying post-quantum signatures</h2>
+    <div class="pair">
+      <div>
+        <p class="big"><b>2.9M</b> signatures per second</p>
+        <p>Signatures designed to resist quantum computers. BCHN, Libauth and libauth-rs do not implement them, so there is no rival to measure.</p>
+      </div>
+      <figure>
+        <figcaption>SPHINCS+ signatures per second</figcaption>
+        <div>Knuth <b>2,856,355</b></div><i></i>
+        <div>BCHN, Libauth, libauth-rs <b>not implemented</b></div>
+      </figure>
+    </div>
+    <details class="all">
+      <summary>Details</summary>
+      <h3>How it was tested</h3>
+      <p>A standalone test of SLH-DSA-SHA2-128s (FIPS 205), the standard name of SPHINCS+. The chart shows batches of 262,144 signatures. Median of three runs.</p>
+      <h3>Results</h3>
+      <table>
+        <thead><tr><th>Operation</th><th>Knuth, per second</th></tr></thead>
+        <tbody>
+          <tr><th>Verify, whole machine</th><td>2,856,355</td></tr>
+          <tr><th>Verify, one core</th><td>10,631</td></tr>
+          <tr><th>Sign, one core</th><td>10</td></tr>
+        </tbody>
+      </table>
+      <h3>Versions and data</h3>
+      <p>Knuth 1.10.0. Checked against BCHN 29.2.0, Libauth 3.1.0-next.8 and libauth-rs be3ed16.</p>
+      <p><a href="https://github.com/k-nuth/benchmarks/tree/0f37e3465f7b1924e788ac9bd696e30b08464c91/post-quantum/results/2026-12-09-ryzen-9-9950x3d">Data on GitHub ↗</a></p>
+    </details>
+  </section>
+  <section id="machines">
+    <h2>Machines</h2>
+    <p>Every chart was measured on an AMD Ryzen 9 9950X3D with 16 cores, 64 GB of RAM, a Samsung 990 PRO NVMe disk, an NVIDIA GeForce RTX 5070 Ti and Linux 7.1. The payment tests also ran on an Apple M6 with 12 cores and 24 GB of RAM; its results are in their details.</p>
+    <p>Knuth was built for the processor of each machine. BCHN is the official 29.2.0 binary, except in the signature test, which builds its library from the release tag.</p>
+    <a href="https://github.com/k-nuth/benchmarks/tree/0f37e3465f7b1924e788ac9bd696e30b08464c91">Programs, data and instructions on GitHub ↗</a>
   </section>
 </main>
 </body>
