@@ -82,33 +82,38 @@
           <p id="amount-error" class="error" role="alert" hidden></p>
         </form>
 
-        <form id="step-address" hidden>
-          <button type="button" class="back" id="back-to-amount">← <span id="chosen"></span></button>
-          <label for="donor">Where should a refund go?</label>
-          <p class="fine">If the campaign does not reach its goal, the contract sends your pledge back to this address. Copy it from “Receive” in the wallet you will pay with.</p>
-          <div class="paste">
-            <input id="donor" autocapitalize="off" autocomplete="off" spellcheck="false" maxlength="120">
-            <button type="button" id="paste">Paste</button>
+        <div id="step-connect" hidden>
+          <button type="button" class="back" data-back>← Change amount</button>
+          <h3>Connect your wallet</h3>
+          <p class="fine center" id="connect-hint">Scan this code with a Bitcoin Cash wallet that supports WalletConnect, such as Cashonize or Paytaca.</p>
+          <div id="connect-qr" class="qr" role="img" aria-label="QR code of the connection"></div>
+          <div class="buttons" id="connect-buttons" hidden>
+            <button type="button" id="copy-link">Copy the link</button>
+            <a id="open-wallet" class="button">Open on this device</a>
           </div>
-          <p id="donor-check" role="status" class="check"></p>
-          <label class="tick"><input type="checkbox" id="mine"> <span>This address is in my own wallet, not in an exchange.</span></label>
-          <button type="submit" class="primary" id="pay-button" disabled>Continue to payment</button>
-          <p id="address-error" class="error" role="alert" hidden></p>
-        </form>
+          <p id="connect-status" class="status" role="status"></p>
+        </div>
 
         <div id="step-payment" hidden>
-          <button type="button" class="back" id="back-to-address">← Change amount or address</button>
-          <h3>Send <span id="payment"></span> <span data-unit></span></h3>
+          <button type="button" class="back" data-back>← Change amount</button>
+          <h3>Pledge <span id="chosen"></span></h3>
           <p class="fine center" id="payment-detail"></p>
-          <div id="qr" role="img" aria-label="QR code of the payment"></div>
-          <textarea id="deposit" readonly rows="2" aria-label="Payment address"></textarea>
-          <div class="buttons">
-            <button type="button" id="copy">Copy address</button>
-            <button type="button" id="copy-amount">Copy amount</button>
-          </div>
-          <a id="wallet-link" class="button wide">Open in wallet</a>
-          <p class="fine center" id="refund-to"></p>
-          <p id="payment-status" class="status" role="status"></p>
+          <dl>
+            <dt>Wallet</dt><dd><span id="wallet-name"></span> <button type="button" class="back" id="disconnect">Change</button></dd>
+            <dt>Refunds go to</dt><dd id="refund-to"></dd>
+          </dl>
+          <button type="button" class="primary" id="pay-button">Approve in your wallet</button>
+          <p id="payment-status" class="status" role="status" hidden></p>
+          <details id="by-hand">
+            <summary>Pay with a QR code instead</summary>
+            <p class="fine">Send exactly <b id="payment"></b> to this address, from any wallet. A refund still goes to the address of your connected wallet.</p>
+            <div id="qr" class="qr" role="img" aria-label="QR code of the payment"></div>
+            <textarea id="deposit" readonly rows="2" aria-label="Payment address"></textarea>
+            <div class="buttons">
+              <button type="button" id="copy">Copy address</button>
+              <button type="button" id="copy-amount">Copy amount</button>
+            </div>
+          </details>
         </div>
       </section>
 
@@ -122,7 +127,7 @@
         <details>
           <summary>Check a pledge or get a refund</summary>
           <form id="lookup">
-            <label for="lookup-address">Refund address you pledged with</label>
+            <label for="lookup-address">Address of the wallet you pledged with</label>
             <input id="lookup-address" autocapitalize="off" autocomplete="off" spellcheck="false" maxlength="120" required>
             <div class="buttons">
               <button type="submit" id="inspect">Check</button>
@@ -134,12 +139,12 @@
         </details>
         <details>
           <summary>How it works</summary>
-          <p>Your payment goes to a contract on the blockchain, not to a wallet of Knuth. If the goal is reached, the whole amount goes to Knuth. If the campaign ends below it, your pledge can only go back to your refund address.</p>
+          <p>Your payment goes to a contract on the blockchain, not to a wallet of Knuth. If the goal is reached, the whole amount goes to Knuth. If the campaign ends below it, your pledge can only go back to the address of the wallet you connected.</p>
           <p>There is no platform fee. A pledge cannot be withdrawn before the campaign ends.</p>
         </details>
         <details id="config" hidden>
           <summary>Verify the contract</summary>
-          <p>With this file and your refund address, the campaign’s command line tool checks the contract and sends your refund even if this page is gone.</p>
+          <p>With this file and the address of your wallet, the campaign’s command line tool checks the contract and sends your refund even if this page is gone.</p>
           <a href="manifest.json" download>Download the contract data</a>
           <pre><code id="manifest"></code></pre>
         </details>

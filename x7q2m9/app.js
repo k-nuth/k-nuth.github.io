@@ -7,13 +7,17 @@ const phases = {
   setup: 'Waiting for activation', active: '', settling: 'Goal reached. Paying out…',
   funded: 'Goal reached. Thank you!', expired: 'The campaign ended below its goal. Every pledge can be refunded.',
 };
-const saved = 'refund-address';
 let campaign;
 let price;
 let amount;
-let donor;
 let watched;
 let busy = false;
+// The connected wallet, and the pledge on the screen. A step that finishes after
+// the visitor has moved on finds another pledge there and changes nothing.
+let wallet;
+let pledge;
+let walletCode;
+const loadWallet = () => walletCode ??= import('./wallet.js').catch(error => { walletCode = undefined; throw error; });
 
 const unit = () => campaign.network.unit;
 const remaining = () => Math.max(campaign.minimum, campaign.goal - campaign.total - campaign.waiting);
@@ -26,7 +30,7 @@ function notify(id, message, error = false) {
 }
 
 function step(name) {
-  for (const id of ['step-amount', 'step-address', 'step-payment']) $(id).hidden = id !== name;
+  for (const id of ['step-amount', 'step-connect', 'step-payment']) $(id).hidden = id !== name;
 }
 
 // The amount. Slider, buttons and field always show the same figure.
@@ -56,74 +60,93 @@ $('slider').addEventListener('input', event => setAmount(sliderToAmount(Number(e
 $('amount').addEventListener('input', event => setAmount(parseAmount(event.target.value), 'field'));
 $('less').addEventListener('click', () => nudge(-1));
 $('more').addEventListener('click', () => nudge(1));
+const svg = text => new DOMParser().parseFromString(text, 'image/svg+xml').documentElement;
+
 $('step-amount').addEventListener('submit', event => {
   event.preventDefault();
   if ($('pledge-button').disabled) return;
-  $('chosen').textContent = `${fmt(amount)} ${unit()}` + (price ? ` · ${fiat(amount)}` : '');
-  step('step-address');
-  if (!$('donor').value) {
-    try { $('donor').value = localStorage.getItem(saved) ?? ''; } catch { /* Private browsing. */ }
-  }
-  void validate();
-  $('donor').focus();
+  void begin({ amount });
 });
+document.querySelectorAll('[data-back]').forEach(button => button.addEventListener('click', () => {
+  pledge = watched = undefined;
+  step('step-amount');
+}));
 
-// The refund address. Its checksum catches typing errors, and the answer names
-// the end of the address so that it can be compared with the wallet.
-async function validate() {
-  const text = $('donor').value.trim();
-  donor = undefined;
-  let message = '';
-  if (text) {
-    try {
-      const address = await checkAddress(text);
-      if ($('donor').value.trim() !== text) return;
-      donor = address;
-      message = `✓ Valid address, ending in ${address.slice(-6)}`;
-    } catch (error) { message = error.message; }
-  }
-  $('donor-check').textContent = message;
-  $('donor-check').classList.toggle('bad', Boolean(text) && !donor);
-  $('pay-button').disabled = busy || !donor || !$('mine').checked;
-}
-$('donor').addEventListener('input', validate);
-$('mine').addEventListener('change', validate);
-$('paste').addEventListener('click', async () => {
+// Connects the wallet if none is connected, then shows the pledge to approve.
+async function begin(current) {
+  pledge = current;
+  const stale = () => pledge !== current;
+  $('connect-qr').replaceChildren();
+  $('connect-buttons').hidden = true;
+  $('connect-status').textContent = 'Preparing the connection…';
+  step('step-connect');
   try {
-    $('donor').value = (await navigator.clipboard.readText()).trim();
-    await validate();
-  } catch { $('donor').focus(); }
-});
-$('back-to-amount').addEventListener('click', () => step('step-amount'));
-$('back-to-address').addEventListener('click', () => { watched = undefined; step('step-amount'); });
-
-$('step-address').addEventListener('submit', async event => {
-  event.preventDefault();
-  if (busy || !donor || !$('mine').checked) return;
-  busy = true;
-  $('pay-button').disabled = true;
-  $('pay-button').textContent = 'Preparing…';
-  notify('address-error', '');
-  try {
-    const before = await call('inspect', { donor });
-    const data = await call('prepare', { donor, amount });
-    try { localStorage.setItem(saved, data.donor); } catch { /* Private browsing. */ }
-    $('payment').textContent = fmt(data.payment);
-    $('payment-detail').textContent = `${fmt(amount)} pledge + ${fmt(data.payment - amount)} network costs`;
+    const code = await loadWallet();
+    const known = await code.connected();
+    if (stale()) return;
+    wallet = known;
+    if (!wallet) {
+      const session = await code.connect(({ uri, qr }) => {
+        if (stale()) return;
+        $('connect-qr').replaceChildren(svg(qr));
+        $('open-wallet').href = uri;
+        $('connect-buttons').hidden = false;
+        $('connect-status').textContent = 'Waiting for your wallet…';
+      });
+      wallet = session;
+      if (stale()) return;
+    }
+    const [before, data] = [await call('inspect', { donor: wallet.address }), await call('prepare', { donor: wallet.address, amount: current.amount })];
+    if (stale()) return;
+    Object.assign(current, { donor: data.donor, payment: data.payment });
+    $('chosen').textContent = `${fmt(current.amount)} ${unit()}` + (price ? ` · ${fiat(current.amount)}` : '');
+    $('payment-detail').textContent = `Plus ${fmt(data.payment - current.amount)} ${unit()} of network costs`;
+    $('wallet-name').textContent = wallet.name;
+    $('refund-to').textContent = data.donor;
+    $('pay-button').textContent = `Approve in ${wallet.name}`;
+    $('pay-button').hidden = $('pay-button').disabled = false;
+    $('payment').textContent = `${fmt(data.payment)} ${unit()}`;
     $('deposit').value = data.deposit;
-    $('wallet-link').href = data.uri;
-    $('qr').replaceChildren(new DOMParser().parseFromString(data.qr, 'image/svg+xml').documentElement);
-    $('refund-to').textContent = `Refunds go to the address ending in ${data.donor.slice(-6)}.`;
-    $('payment-status').textContent = 'Waiting for your payment…';
+    $('qr').replaceChildren(svg(data.qr));
+    $('by-hand').hidden = $('by-hand').open = false;
+    notify('payment-status', '');
     $('lookup-address').value = data.donor;
     watched = { donor: data.donor, credited: before.credited.length, known: before.pending.map(coin => coin.id) };
     step('step-payment');
-  } catch (error) { notify('address-error', error.message, true); }
-  finally {
-    busy = false;
-    $('pay-button').textContent = 'Continue to payment';
-    $('pay-button').disabled = !donor;
+  } catch (error) {
+    if (stale()) return;
+    $('connect-qr').replaceChildren();
+    $('connect-buttons').hidden = true;
+    $('connect-status').textContent = /reject/i.test(error.message) ? 'The wallet rejected the connection. Go back to try again.'
+      : /expire/i.test(error.message) ? 'The code expired. Go back to get a new one.' : error.message;
   }
+}
+
+$('pay-button').addEventListener('click', async () => {
+  const current = pledge;
+  $('pay-button').disabled = true;
+  $('by-hand').hidden = true;
+  notify('payment-status', `Approve the payment in ${wallet.name}…`);
+  try {
+    await (await loadWallet()).pay(wallet, campaign.config, current.amount);
+    if (pledge !== current) return;
+    notify('payment-status', 'Payment sent. Checking it…');
+    void watch();
+  } catch (error) {
+    if (pledge !== current) return;
+    $('pay-button').disabled = $('by-hand').hidden = false;
+    if (error.short) {
+      $('by-hand').open = true;
+      notify('payment-status', 'The connected address does not have enough coins. If your wallet keeps them in other addresses, pay with the QR code below.');
+    } else notify('payment-status', error.message, true);
+  }
+});
+$('disconnect').addEventListener('click', async () => {
+  const { topic } = wallet;
+  const { amount: chosen } = pledge;
+  wallet = watched = undefined;
+  await (await loadWallet()).disconnect(topic);
+  void begin({ amount: chosen });
 });
 
 // Follows the payment that was just prepared until it counts. Whatever amount
@@ -136,17 +159,24 @@ async function watch() {
     if (watched !== current) return;
     const fresh = status.pending.filter(coin => !current.known.includes(coin.id));
     if (status.credited.length > current.credited) {
-      $('payment-status').textContent = 'Your pledge is in the campaign. Thank you!';
+      finish('Your pledge is in the campaign. Thank you!');
       watched = undefined;
       void refresh();
     } else if (fresh.length) {
       const sum = fresh.reduce((total, coin) => total + coin.amount, 0);
-      $('payment-status').textContent = sum < campaign.minimum + campaign.cost
+      const message = sum < campaign.minimum + campaign.cost
         ? `Received ${fmt(sum)} ${unit()}, below the minimum. It does not count as a pledge, and you can get it back after the campaign ends.`
         : `Received ${fmt(sum)} ${unit()}. It joins the campaign after the next block, usually within 10 minutes. ` +
           (standalone ? 'Leave this page open, or open it again later on this device.' : 'You can close this page.');
+      finish(message);
     }
   } catch { /* The next round tries again. */ }
+}
+
+// Once a payment is seen there is nothing left to approve.
+function finish(message) {
+  $('pay-button').hidden = $('by-hand').hidden = true;
+  notify('payment-status', message);
 }
 
 async function copy(button, text, field) {
@@ -158,7 +188,8 @@ async function copy(button, text, field) {
   } catch { field?.select(); }
 }
 $('copy').addEventListener('click', event => copy(event.target, $('deposit').value, $('deposit')));
-$('copy-amount').addEventListener('click', event => copy(event.target, $('payment').textContent));
+$('copy-amount').addEventListener('click', event => copy(event.target, fmt(pledge.payment)));
+$('copy-link').addEventListener('click', event => copy(event.target, $('open-wallet').href));
 
 function timeLeft(deadline) {
   const seconds = deadline - Date.now() / 1000;
@@ -172,7 +203,7 @@ function show() {
   document.querySelectorAll('[data-unit]').forEach(elem => { elem.textContent = network.unit; });
   $('network').textContent = network.label + ' · test coins';
   $('network').hidden = network.name === 'mainnet';
-  $('donor').placeholder = $('lookup-address').placeholder = network.prefix + ':q…';
+  $('lookup-address').placeholder = network.prefix + ':q…';
   $('total').textContent = shown(total);
   $('goal').textContent = shown(goal);
   $('bar').style.width = Math.min(100, total / goal * 100) + '%';
