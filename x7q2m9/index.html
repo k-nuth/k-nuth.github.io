@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Fund Knuth with an ordinary Bitcoin Cash payment. If the goal is not reached, the contract returns it to you.">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Fund Knuth</title>
+  <link rel="icon" href="logo.svg">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=Space+Grotesk:wght@400;500;600&amp;family=Ubuntu+Mono&amp;display=swap">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header>
+    <div class="width">
+      <a href="https://kth.cash/"><img src="logo.svg" alt="Knuth" width="84" height="51"></a>
+      <span class="network" id="network" hidden></span>
+    </div>
+  </header>
+  <main class="width">
+    <div class="layout">
+      <section class="intro" aria-labelledby="title">
+        <p class="eyebrow"><i></i> NO PLUGIN. NO PLATFORM FEE.</p>
+        <h1 id="title">Fund Knuth.<br><span>Your wallet is enough.</span></h1>
+        <p class="lead">Pledge with an ordinary payment from your wallet. If the goal is not reached, the contract returns it to you.</p>
+        <div class="progress-label">
+          <div><strong id="total">—</strong> <span data-unit></span></div>
+          <span id="goal">Loading the campaign</span>
+        </div>
+        <progress id="progress" max="1" value="0" aria-label="Progress of the campaign"></progress>
+        <div class="progress-meta">
+          <span id="phase" role="status">Connecting…</span>
+          <span id="deadline"></span>
+        </div>
+        <p id="waiting" class="fine" hidden></p>
+        <a id="settlement" hidden target="_blank" rel="noopener noreferrer">See the payout transaction</a>
+        <details id="setup" class="help" hidden>
+          <summary>Activate this campaign</summary>
+          <p>Send at least 0.000065 <span data-unit></span> to <code id="seed"></code>. It pays for creating the contract.</p>
+        </details>
+        <details class="help">
+          <summary>How it works</summary>
+          <p>Your payment goes to a contract on the blockchain, not to a wallet of Knuth. The contract allows only two outcomes.</p>
+          <ul>
+            <li>The goal is reached: the whole amount goes to Knuth.</li>
+            <li>The campaign ends below the goal: your pledge can only go back to your refund address.</li>
+          </ul>
+          <p>There is no platform fee. A pledge cannot be withdrawn before the campaign ends.</p>
+        </details>
+        <details id="config" class="help" hidden>
+          <summary>Verify it, or get a refund without this site</summary>
+          <p>Keep this file and your refund address. With them, the campaign’s command line tool checks the contract and sends your refund even if this site is gone.</p>
+          <a href="manifest.json" download>Download the contract data</a>
+          <pre><code id="manifest"></code></pre>
+        </details>
+      </section>
+      <section class="card" aria-labelledby="pledge-title">
+        <h2 id="pledge-title">Make a pledge</h2>
+        <form id="prepare">
+          <label for="amount">Amount</label>
+          <div class="amount"><input id="amount" inputmode="decimal" autocomplete="off" required><span data-unit></span></div>
+          <div class="buttons"><button type="button" id="remaining">Complete the goal</button></div>
+          <p id="limits" class="fine"></p>
+          <label for="donor">Your refund address</label>
+          <input id="donor" autocapitalize="off" autocomplete="off" spellcheck="false" maxlength="90" required>
+          <p class="fine">Copy it from “Receive” in your own wallet. Do not use an address of an exchange.</p>
+          <button type="submit" class="primary" id="prepare-button" disabled>Continue</button>
+        </form>
+        <section id="payment" hidden aria-labelledby="payment-title">
+          <h3 id="payment-title">Send exactly <span id="selected"></span> <span data-unit></span></h3>
+          <div id="qr" role="img" aria-label="QR code of the payment"></div>
+          <label for="deposit">To this address</label>
+          <textarea id="deposit" readonly rows="3"></textarea>
+          <div class="buttons">
+            <button type="button" id="copy">Copy address</button>
+            <button type="button" id="copy-amount">Copy amount</button>
+            <a id="wallet-link" class="button">Open wallet</a>
+          </div>
+          <p id="payment-status" class="status" role="status"></p>
+        </section>
+        <p id="message" role="status" hidden></p>
+      </section>
+    </div>
+    <section class="help" aria-labelledby="lookup-title">
+      <h2 id="lookup-title">Check your pledge</h2>
+      <p>Enter the refund address you pledged with. After a campaign that ends below its goal, you can send your refund from here.</p>
+      <form id="lookup">
+        <label for="lookup-address">Refund address</label>
+        <input id="lookup-address" autocapitalize="off" autocomplete="off" spellcheck="false" maxlength="90" required>
+        <div class="buttons">
+          <button type="submit" id="inspect">Check</button>
+          <button type="button" id="refund" hidden>Send the refund to my address</button>
+        </div>
+        <p id="lookup-message" role="status"></p>
+        <a id="refund-link" hidden target="_blank" rel="noopener noreferrer">See the refund transaction</a>
+      </form>
+    </section>
+  </main>
+  <footer class="width">Knuth · Bitcoin Cash node and libraries</footer>
+</body>
+</html>
