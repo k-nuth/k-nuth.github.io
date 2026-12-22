@@ -5,7 +5,7 @@ import { amountToSlider, formatAmount as fmt, parseAmount, roundAmount, sliderTo
 const $ = id => document.getElementById(id);
 const shown = sats => (sats / 1e8).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: sats % 1e6 ? 8 : 2 });
 const phases = {
-  setup: 'Waiting for activation', active: '', settling: 'Goal reached. Paying out…',
+  setup: 'Waiting for activation', active: '', closing: 'The campaign has ended. Counting the last payments…', settling: 'Goal reached. Paying out…',
   funded: 'Goal reached. Thank you!', expired: 'The campaign ended below its goal. Every pledge can go back to its wallet.',
 };
 let campaign;
@@ -13,9 +13,9 @@ let price;
 let amount;
 let watched;
 let busy = false;
-// The connected wallet, and the pledge on the screen. A step that finishes after
-// the visitor has moved on finds another pledge there and changes nothing.
-let wallet;
+// The pledge on the screen, with everything it was prepared with: wallet, terms,
+// amount and address. A step that finishes after the visitor has moved on finds
+// another pledge here and changes nothing.
 let pledge;
 let walletCode;
 const loadWallet = () => walletCode ??= import('./wallet.js').catch(error => { walletCode = undefined; throw error; });
@@ -83,24 +83,23 @@ async function begin(current) {
   step('step-connect');
   try {
     const code = await loadWallet();
-    const known = await code.connected();
+    const { config } = campaign;
+    let wallet = await code.connected();
     if (stale()) return;
-    wallet = known;
     if (!wallet) {
-      const session = await code.connect(({ uri, qr }) => {
+      wallet = await code.connect(({ uri, qr }) => {
         if (stale()) return;
         $('connect-qr').replaceChildren(svg(qr));
         $('open-wallet').href = uri;
         $('connect-buttons').hidden = false;
         $('connect-status').textContent = 'Waiting for your wallet…';
       });
-      wallet = session;
       if (stale()) return;
     }
     const [before, data] = [await call('inspect', { donor: wallet.address }), await call('prepare', { donor: wallet.address, amount: current.amount })];
     if (stale()) return;
     if (!before.complete) throw new Error('The network did not answer. Go back to try again.');
-    Object.assign(current, { donor: data.donor, payment: data.payment });
+    Object.assign(current, { wallet, config, deposit: data.deposit, payment: data.payment });
     $('chosen').textContent = `${fmt(current.amount)} ${unit()}` + (price ? ` · ${fiat(current.amount)}` : '');
     $('payment-detail').textContent = `Plus ${fmt(data.payment - current.amount)} ${unit()} of network costs`;
     $('wallet-name').textContent = wallet.name;
@@ -128,10 +127,11 @@ $('pay-button').addEventListener('click', async () => {
   const current = pledge;
   $('pay-button').disabled = true;
   $('by-hand').hidden = true;
-  notify('payment-status', `Approve the payment in ${wallet.name}…`);
+  notify('payment-status', `Approve the payment in ${current.wallet.name}…`);
   try {
-    await (await loadWallet()).pay(wallet, campaign.config, current.amount);
+    const payment = await (await loadWallet()).pay(current.wallet, current.config, current.amount, current.deposit);
     if (pledge !== current) return;
+    if (watched) watched.payment = payment;
     notify('payment-status', 'Payment sent. Checking it…');
     void watch();
   } catch (error) {
@@ -144,9 +144,8 @@ $('pay-button').addEventListener('click', async () => {
   }
 });
 $('disconnect').addEventListener('click', async () => {
-  const { topic } = wallet;
-  const { amount: chosen } = pledge;
-  wallet = watched = undefined;
+  const { wallet: { topic }, amount: chosen } = pledge;
+  pledge = watched = undefined;
   await (await loadWallet()).disconnect(topic);
   void begin({ amount: chosen });
 });
@@ -156,9 +155,13 @@ async function watch() {
   if (!watched || busy || document.hidden) return;
   const current = watched;
   try {
-    const status = await call('inspect', { donor: current.donor });
-    if (watched !== current || !status.complete) return;
-    const { credited, joining, small } = follow(current.start, status, campaign);
+    const { payment } = current;
+    const status = await call('inspect', { donor: current.donor, payment });
+    if (watched !== current || !status.complete || payment !== current.payment) return;
+    // The payment that the wallet sent is known. One by hand is worked out.
+    const { credited, joining, small } = payment
+      ? { [{ credited: 'credited', pending: 'joining' }[status.payment]]: pledge.amount }
+      : follow(current.start, status, campaign);
     if (credited) {
       finish(`Your pledge of ${fmt(credited)} ${unit()} is in the campaign. Thank you!`);
       watched = undefined;
@@ -241,7 +244,13 @@ function show() {
 async function refresh() {
   try {
     const first = !campaign;
+    const terms = JSON.stringify(campaign?.config);
     campaign = await call('campaign');
+    // Whatever was prepared for other terms is not valid any more.
+    if (!first && terms !== JSON.stringify(campaign.config)) {
+      pledge = watched = undefined;
+      step('step-amount');
+    }
     show();
     if (!campaign.chainReady) $('phase').textContent = 'Connecting to the network…';
     if (first) setAmount(Math.min(roundAmount(1e8), remaining()));
